@@ -55,6 +55,7 @@ header p{margin:2px 0 0;color:#cfe3e8;font-size:15px}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block}
 .st{fill:var(--land);stroke:var(--border);stroke-width:.8;vector-effect:non-scaling-stroke}
 .sc{stroke-width:.9;vector-effect:non-scaling-stroke;fill-opacity:.16;stroke-opacity:.5;pointer-events:none;transition:fill-opacity .2s}
+.m-est .sc:not(.v){fill-opacity:0!important;stroke-opacity:0}
 .sc.v{fill-opacity:.68;stroke-opacity:1;stroke-width:2.2;filter:saturate(1.35)}
 .st.sel{stroke:#fff;stroke-width:2.5}
 .sl{font-family:"Barlow Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;fill:light-dark(#6b5d40,#bdb59c);pointer-events:none;text-anchor:middle;opacity:.8}
@@ -745,7 +746,7 @@ function pmLabels(){const k=curK,boxes=[];const T=gV.selectAll('text').nodes().m
   for(const t of T){const [x,y]=proj([t.d.lon,t.d.lat]);const X=x*k+7,Y=y*k-9,w=t.d.n.length*6.4+4,h=13;
     const hit=boxes.some(b=>X<b[0]+b[2]&&X+w>b[0]&&Y<b[1]+b[3]&&Y+h>b[1]);t.n.style.display=hit?'none':null;if(!hit)boxes.push([X,Y,w,h])}}
 function drawPlaces(noScale){
-  if(!proj)return;const k=curK;const ps=mode=='visitar'?[]:Object.entries(S.places).map(([id,p])=>Object.assign({id},p,{xy:proj([p.lon,p.lat])}));
+  if(!proj)return;const k=curK;const ps=mode!='rutas'?[]:Object.entries(S.places).map(([id,p])=>Object.assign({id},p,{xy:proj([p.lon,p.lat])}));
   const one=[],cl=[];
   if(k>=5)one.push(...ps);
   else{const cell=30/k,m=new Map();for(const p of ps){const key=Math.floor(p.xy[0]/cell)+','+Math.floor(p.xy[1]/cell);let c=m.get(key);if(!c)m.set(key,c={x:0,y:0,list:[]});c.x+=p.xy[0];c.y+=p.xy[1];c.list.push(p)}
@@ -765,7 +766,8 @@ function render(){
   if(path){
     gS.selectAll('path').classed('sel',d=>d.id.slice(3)==sel);
     gSc.selectAll('path').classed('v',d=>!!S.states[d.id.slice(3)]);
-    const segs=[];if(mode!='visitar')for(const [id,r] of Object.entries(S.routes))if(showRoute(id,r))segsOf(r).forEach((s,i)=>{if(edit==id||mode!='rutas'||!RF.t||s.t==RF.t)segs.push({k:id+'_'+i,id,s,c:rcol(id,r)})});
+    svg.classed('m-est',mode=='estados');
+    const segs=[];if(mode=='rutas')for(const [id,r] of Object.entries(S.routes))if(showRoute(id,r))segsOf(r).forEach((s,i)=>{if(edit==id||mode!='rutas'||!RF.t||s.t==RF.t)segs.push({k:id+'_'+i,id,s,c:rcol(id,r)})});
     const dimF=d=>(edit&&d.id!=edit)||(!edit&&focus&&d.id!=focus);
     const dline=d=>path({type:'LineString',coordinates:d.s.pts});
     gH.selectAll('path').data(segs,d=>d.k).join('path').attr('class','rh').attr('d',dline).attr('stroke',d=>d.c).classed('dim',dimF).on('click',routeClick);
@@ -781,7 +783,7 @@ function render(){
     gU.selectAll('circle').data(um,d=>d.n+d.lat).join('circle').attr('class',d=>'um'+(d.near?' near':'')).attr('cx',d=>proj([d.lon,d.lat])[0]).attr('cy',d=>proj([d.lon,d.lat])[1]).on('click',(e,d)=>{e.stopPropagation();pmSheet(d)});
     gV.selectAll('text').data(um,d=>d.n+d.lat).join('text').attr('class',d=>'lbu'+(d.near?' near':'')).text(d=>d.n).attr('x',d=>proj([d.lon,d.lat])[0]).attr('y',d=>proj([d.lon,d.lat])[1]).on('click',(e,d)=>{e.stopPropagation();pmSheet(d)});
     pmLabels();
-    const ws=mode=='visitar'||Object.keys(S.wish).length?Object.entries(S.wish).map(([id,w])=>Object.assign({id},w)):[];
+    const ws=mode=='visitar'||(mode=='rutas'&&Object.keys(S.wish).length)?Object.entries(S.wish).map(([id,w])=>Object.assign({id},w)):[];
     gW.selectAll('path').data(ws,d=>d.id).join('path').attr('class','wm').attr('d','M0,-9L2.6,-3.2L8.6,-2.8L4,1.2L5.4,7.2L0,4L-5.4,7.2L-4,1.2L-8.6,-2.8L-2.6,-3.2Z').on('click',(e,d)=>{e.stopPropagation();wishSheet(d)});
     // cortes visibles al editar
     const cuts=edit&&S.routes[edit]?segsOf(S.routes[edit]).slice(1).map(s=>s.pts[0]):[];
