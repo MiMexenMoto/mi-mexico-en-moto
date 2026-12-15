@@ -498,6 +498,7 @@ function write(col,id,obj){
 /* ---------- Firebase: sesión, registro y aprobación ---------- */
 const FB=firebase.initializeApp({apiKey:"AIzaSyA_URg3S_YsUOHB1TsBM5DwhPxDpDsbO3s",authDomain:"mi-mexico-en-moto.firebaseapp.com",projectId:"mi-mexico-en-moto",storageBucket:"mi-mexico-en-moto.firebasestorage.app",messagingSenderId:"383895252190",appId:"1:383895252190:web:8e43c2c5f01e114a12664f"});
 const AUTH=firebase.auth();AUTH.languageCode='es';
+try{AUTH.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{})}catch(e){}
 const FS=firebase.firestore();
 try{FS.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 let ME=null,PROFILE=null,isAdmin=false,started=false,regName='';
@@ -524,14 +525,14 @@ function authShow(view,msg){
   const err=msg?`<p class="aerr" role="alert">${esc(msg)}</p>`:'';
   const V={
    login:`${head}<p class="asub">Tu bitácora de motoviajero por la República</p>${err}
-     <form id="aF"><label>Correo<input id="aE" type="email" autocomplete="username" required></label><label>Contraseña<input id="aP" type="password" autocomplete="current-password" required minlength="6"></label>
+     <form id="aF" method="post" action="#"><label>Correo<input id="aE" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required></label><label>Contraseña<input id="aP" name="password" type="password" autocomplete="current-password" required minlength="6"></label>
      <button class="pri" type="submit">Entrar</button></form>
      <div class="alinks"><button id="aGoReg">Crear cuenta</button><button id="aGoRst">Olvidé mi contraseña</button></div>`,
    reg:`${head}<p class="asub">Crea tu cuenta. El administrador la revisa y te da acceso.</p>${err}
-     <form id="aF"><label>Nombre<input id="aN" autocomplete="name" required maxlength="60"></label><label>Correo<input id="aE" type="email" autocomplete="username" required></label><label>Contraseña (mínimo 6 caracteres)<input id="aP" type="password" autocomplete="new-password" required minlength="6"></label>
+     <form id="aF" method="post" action="#"><label>Nombre<input id="aN" autocomplete="name" required maxlength="60"></label><label>Correo<input id="aE" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required></label><label>Contraseña (mínimo 6 caracteres)<input id="aP" name="password" type="password" autocomplete="new-password" required minlength="6"></label>
      <button class="pri" type="submit">Crear cuenta</button></form><div class="alinks"><button id="aGoLog">Ya tengo cuenta</button></div>`,
    rst:`${head}<p class="asub">Te mandamos un correo para cambiar tu contraseña.</p>${err}
-     <form id="aF"><label>Correo<input id="aE" type="email" autocomplete="username" required></label><button class="pri" type="submit">Enviar correo</button></form><div class="alinks"><button id="aGoLog">Volver</button></div>`,
+     <form id="aF" method="post" action="#"><label>Correo<input id="aE" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required></label><button class="pri" type="submit">Enviar correo</button></form><div class="alinks"><button id="aGoLog">Volver</button></div>`,
    sent:`${head}<p class="asub">Listo: revisa tu correo (también en spam) y sigue el enlace para cambiar tu contraseña.</p><div class="alinks"><button id="aGoLog">Volver a entrar</button></div>`,
    verify:`${head}<p class="asub">Te enviamos un correo a <b>${esc(ME&&ME.email||'')}</b>. Abre el enlace para confirmar que es tuyo y luego toca «Ya lo confirmé».</p>${err}
      <button class="pri" id="aChk">Ya lo confirmé</button><div class="alinks"><button id="aResend">Reenviar correo</button><button id="aOut">Salir</button></div>`,
@@ -568,7 +569,26 @@ async function afterLogin(u,fresh){
   profUnsub=pref.onSnapshot(d=>{PROFILE=d.exists?d.data():null;const st=PROFILE&&PROFILE.status;
     if(isAdmin||st=='approved')openApp();else if(st=='blocked')authShow('blocked');else authShow('pending')},()=>{if(isAdmin)openApp()});
 }
-function openApp(){setTimeout(()=>{try{if(!dbRO)sessionStorage.removeItem('mmmRetry')}catch(e){}},15000);
+/* ---------- Face ID / Touch ID al abrir (bloqueo local de este dispositivo) ---------- */
+const LOCKK=()=>'motoMX.lock.'+(ME&&ME.uid);
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function bioAvail(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+const bioName=()=>/iPhone|iPad/.test(navigator.userAgent)?'Face ID':/Mac/.test(navigator.userAgent)?'Touch ID':'huella o rostro';
+async function bioRegister(){
+  const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Mi México en moto',id:location.hostname},
+    user:{id:new TextEncoder().encode(ME.uid),name:ME.email,displayName:(PROFILE&&PROFILE.name)||ME.email},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
+  localStorage.setItem(LOCKK(),b64(cred.rawId))}
+async function bioCheck(){const id=localStorage.getItem(LOCKK());if(!id)return true;
+  await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:'public-key',id:unb64(id)}],userVerification:'required',timeout:60000}});return true}
+let unlocked=false;
+function lockShow(msg){const box=$('#auth');box.hidden=false;document.documentElement.classList.add('locked');
+  $('#authCard').innerHTML=`<img class="alogo" alt="" src="${document.querySelector('.logo').src}"><h2>Mi México en moto</h2><p class="asub">Desbloquea con ${bioName()} para ver tu bitácora.</p>${msg?`<p class="aerr" role="alert">${esc(msg)}</p>`:''}
+  <button class="pri" id="aBio">Desbloquear con ${bioName()}</button><div class="alinks"><button id="aPwd">Entrar con contraseña</button></div>`;
+  $('#aBio').onclick=()=>bioCheck().then(()=>{unlocked=true;openApp()},e=>lockShow(e&&e.name=='NotAllowedError'?'No se pudo verificar. Intenta de nuevo.':'No se pudo usar '+bioName()+'.'));
+  $('#aPwd').onclick=()=>{localStorage.removeItem(LOCKK());AUTH.signOut()};
+  if(!msg)setTimeout(()=>{try{$('#aBio').click()}catch(e){}},300)}
+function openApp(){if(!unlocked&&ME&&localStorage.getItem(LOCKK())){lockShow();return}setTimeout(()=>{try{if(!dbRO)sessionStorage.removeItem('mmmRetry')}catch(e){}},15000);
   if(!myId){myId=ME.uid;loadLocal(myId);render()}
   authHide();const b=$('#acctBtn');b.hidden=false;b.textContent=((PROFILE&&PROFILE.name)||ME.email||'?').trim().charAt(0).toUpperCase();
   startData();
@@ -580,12 +600,15 @@ AUTH.onAuthStateChanged(u=>{
 $('#acctBtn').onclick=()=>acctSheet();
 function acctSheet(){
   sh.innerHTML=`<h3>Mi cuenta</h3><span class="lab">${esc((PROFILE&&PROFILE.name)||'')} · ${esc(ME.email)}${isAdmin?' · administrador':''}</span>
+  <label class="vchk" id="bioRow" hidden style="margin:12px 0 0;font-size:15px"><input type="checkbox" id="bioOn"> Pedir <span id="bioNm">Face ID</span> al abrir la app en este dispositivo</label>
   <div class="btns">${isAdmin?'<button class="pri" id="aAdm">Panel de administrador</button>':''}<button id="aPw">Cambiar contraseña</button><button id="aLo">Cerrar sesión</button><button id="fC">Cerrar</button></div>
   <p class="lab" style="margin-top:10px">Al cerrar sesión, tus datos siguen guardados en tu cuenta.</p>`;
   sheet.classList.add('on');$('#fC').onclick=close;
   $('#aLo').onclick=()=>{close();unsubs.forEach(f=>{try{f()}catch(e){}});AUTH.signOut()};
   $('#aPw').onclick=()=>AUTH.sendPasswordResetEmail(ME.email).then(()=>{close();toast('Te enviamos un correo para cambiar tu contraseña')},e=>toast(fbErr(e)));
   if($('#aAdm'))$('#aAdm').onclick=adminSheet;
+  bioAvail().then(ok=>{if(!ok)return;$('#bioRow').hidden=false;$('#bioNm').textContent=bioName();$('#bioOn').checked=!!localStorage.getItem(LOCKK());
+    $('#bioOn').onchange=async e=>{if(e.target.checked){try{await bioRegister();unlocked=true;toast(bioName()+' activado: se pedirá al abrir la app')}catch(er){e.target.checked=false;toast('No se activó '+bioName())}}else{localStorage.removeItem(LOCKK());toast(bioName()+' desactivado')}}});
 }
 /* ---------- panel de administrador ---------- */
 let admFilter='pending';
