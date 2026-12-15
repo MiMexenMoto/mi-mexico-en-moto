@@ -1,10 +1,10 @@
 // Mi México en moto: funciona sin señal guardando en el teléfono los archivos de la app.
 // Al publicar una versión nueva, sube el número de VERSION para que todos la reciban.
-const VERSION = 'mmm-v7';
+const VERSION = 'mmm-v9';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'd3.min.js', 'mexico.json',
   'casetas.json', 'gasolina.json', 'places.txt', 'pm-info.json',
-  'vias.txt', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
+  'vias.txt', 'poi.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
 
 self.addEventListener('install', e => {
@@ -24,6 +24,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // Firebase (sesión y base de datos) siempre va directo a internet; su caché la maneja Firebase
   if (url.hostname.includes('googleapis.com') || url.hostname.includes('firebaseapp.com')) return;
+  // mapa detallado, búsquedas y rutas en línea: siempre directo a internet (no se guardan aquí)
+  if (/openfreemap\.org|komoot\.io|openstreetmap\.de|wikipedia\.org/.test(url.hostname)) return;
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/');
   if (isPage) {
     // la página: primero internet (para recibir mejoras), si no hay señal la guardada
