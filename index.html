@@ -180,6 +180,7 @@ header p{display:none}
 .plist button{display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;min-height:40px;font-size:14px;padding:0 4px}
 .plist small{color:var(--mut);white-space:nowrap}
 .um{fill:#fff;stroke:var(--acc);stroke-width:1.6;vector-effect:non-scaling-stroke;opacity:.85;cursor:pointer}
+.lbu{font-family:"Barlow Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-linejoin:round;cursor:pointer}.lbu.near{fill:var(--acc);font-weight:700}
 .um.near{fill:#d6edf3}
 .wm{fill:var(--acc);stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}
 #ebar{display:none;padding:0 0 10px;gap:6px;flex-wrap:wrap;align-items:center}
@@ -658,7 +659,7 @@ function statesOfSegs(segs){
 }
 
 /* ---------- mapa ---------- */
-const svg=d3.select('#map'),g=svg.append('g'),gS=g.append('g'),gSc=g.append('g'),gL=g.append('g'),gH=g.append('g'),gC=g.append('g'),gR=g.append('g'),gN=g.append('g'),gX=g.append('g'),gA=g.append('g'),gU=g.append('g'),gW=g.append('g'),gP=g.append('g'),gK=g.append('g'),gT=g.append('g');
+const svg=d3.select('#map'),g=svg.append('g'),gS=g.append('g'),gSc=g.append('g'),gL=g.append('g'),gH=g.append('g'),gC=g.append('g'),gR=g.append('g'),gN=g.append('g'),gX=g.append('g'),gA=g.append('g'),gU=g.append('g'),gV=g.append('g'),gW=g.append('g'),gP=g.append('g'),gK=g.append('g'),gT=g.append('g');
 function rewind(f){
   const fix=poly=>{if(d3.geoArea({type:'Polygon',coordinates:poly})>2*Math.PI)poly.forEach(r=>r.reverse())};
   const gm=f.geometry;if(gm.type=='Polygon')fix(gm.coordinates);else if(gm.type=='MultiPolygon')gm.coordinates.forEach(fix);
@@ -678,7 +679,7 @@ function fit(){
   render();
 }
 let lastK=1;
-zoomB=d3.zoom().scaleExtent([1,80]).on('zoom',e=>{g.attr('transform',e.transform);curK=e.transform.k;scaleMarks()}).on('end',()=>{if(Math.abs(curK-lastK)/lastK>.15){lastK=curK;drawPlaces()}});
+zoomB=d3.zoom().scaleExtent([1,80]).on('zoom',e=>{g.attr('transform',e.transform);curK=e.transform.k;scaleMarks()}).on('end',()=>{pmLabels();if(Math.abs(curK-lastK)/lastK>.15){lastK=curK;drawPlaces()}});
 svg.call(zoomB).on('dblclick.zoom',null);
 $('#zin').onclick=()=>svg.transition().duration(250).call(zoomB.scaleBy,1.8);
 $('#zout').onclick=()=>svg.transition().duration(250).call(zoomB.scaleBy,1/1.8);
@@ -702,6 +703,7 @@ function scaleMarks(){
   gN.selectAll('path.pc').attr('stroke-width',w*2.2+3);gN.selectAll('path.pr').attr('stroke-width',w*1.4);
   gN.selectAll('g.ps').attr('transform',d=>{const [x,y]=proj([d.lon,d.lat]);return `translate(${x},${y}) scale(${1/k})`});
   gU.selectAll('circle').attr('r',d=>(d.near?4.6:3.6)/k);
+  gV.selectAll('text').style('stroke-width',(3/k)+'px').attr('font-size',12/k).attr('dx',7/k).attr('dy',4/k);
   gW.selectAll('path').attr('transform',d=>{const [x,y]=proj([d.lon,d.lat]);return `translate(${x},${y}) scale(${1/k})`});
   gT.selectAll('text').style('stroke-width',(3/k)+'px').attr('font-size',13/k).attr('dx',8/k).attr('dy',4/k).style('display',k>=3.5?null:'none');
   gL.selectAll('text').attr('font-size',Math.max(11/k,1)).style('display',k<3.5?null:'none');
@@ -736,8 +738,13 @@ const showRoute=(id,r)=>{if(edit==id)return true;if(r.hid)return false;if(mode!=
 let placing=false;
 
 /* ---------- lugares agrupados ---------- */
+// nombres de Pueblos Mágicos sin encimarse: se muestran los que caben (primero los cercanos a tus rutas)
+function pmLabels(){const k=curK,boxes=[];const T=gV.selectAll('text').nodes().map(n=>({n,d:n.__data__}));
+  T.sort((a,b)=>(b.d.near-a.d.near)||((a.d.dist||1e9)-(b.d.dist||1e9))||a.d.n.localeCompare(b.d.n,'es'));
+  for(const t of T){const [x,y]=proj([t.d.lon,t.d.lat]);const X=x*k+7,Y=y*k-9,w=t.d.n.length*6.4+4,h=13;
+    const hit=boxes.some(b=>X<b[0]+b[2]&&X+w>b[0]&&Y<b[1]+b[3]&&Y+h>b[1]);t.n.style.display=hit?'none':null;if(!hit)boxes.push([X,Y,w,h])}}
 function drawPlaces(noScale){
-  if(!proj)return;const k=curK;const ps=Object.entries(S.places).map(([id,p])=>Object.assign({id},p,{xy:proj([p.lon,p.lat])}));
+  if(!proj)return;const k=curK;const ps=mode=='visitar'?[]:Object.entries(S.places).map(([id,p])=>Object.assign({id},p,{xy:proj([p.lon,p.lat])}));
   const one=[],cl=[];
   if(k>=5)one.push(...ps);
   else{const cell=30/k,m=new Map();for(const p of ps){const key=Math.floor(p.xy[0]/cell)+','+Math.floor(p.xy[1]/cell);let c=m.get(key);if(!c)m.set(key,c={x:0,y:0,list:[]});c.x+=p.xy[0];c.y+=p.xy[1];c.list.push(p)}
@@ -757,7 +764,7 @@ function render(){
   if(path){
     gS.selectAll('path').classed('sel',d=>d.id.slice(3)==sel);
     gSc.selectAll('path').classed('v',d=>!!S.states[d.id.slice(3)]);
-    const segs=[];for(const [id,r] of Object.entries(S.routes))if(showRoute(id,r))segsOf(r).forEach((s,i)=>{if(edit==id||mode!='rutas'||!RF.t||s.t==RF.t)segs.push({k:id+'_'+i,id,s,c:rcol(id,r)})});
+    const segs=[];if(mode!='visitar')for(const [id,r] of Object.entries(S.routes))if(showRoute(id,r))segsOf(r).forEach((s,i)=>{if(edit==id||mode!='rutas'||!RF.t||s.t==RF.t)segs.push({k:id+'_'+i,id,s,c:rcol(id,r)})});
     const dimF=d=>(edit&&d.id!=edit)||(!edit&&focus&&d.id!=focus);
     const dline=d=>path({type:'LineString',coordinates:d.s.pts});
     gH.selectAll('path').data(segs,d=>d.k).join('path').attr('class','rh').attr('d',dline).attr('stroke',d=>d.c).classed('dim',dimF).on('click',routeClick);
@@ -771,6 +778,8 @@ function render(){
     // Pueblos Mágicos que faltan y lista de deseos
     const um=mode=='visitar'&&showPM?missingPM():[];
     gU.selectAll('circle').data(um,d=>d.n+d.lat).join('circle').attr('class',d=>'um'+(d.near?' near':'')).attr('cx',d=>proj([d.lon,d.lat])[0]).attr('cy',d=>proj([d.lon,d.lat])[1]).on('click',(e,d)=>{e.stopPropagation();pmSheet(d)});
+    gV.selectAll('text').data(um,d=>d.n+d.lat).join('text').attr('class',d=>'lbu'+(d.near?' near':'')).text(d=>d.n).attr('x',d=>proj([d.lon,d.lat])[0]).attr('y',d=>proj([d.lon,d.lat])[1]).on('click',(e,d)=>{e.stopPropagation();pmSheet(d)});
+    pmLabels();
     const ws=mode=='visitar'||Object.keys(S.wish).length?Object.entries(S.wish).map(([id,w])=>Object.assign({id},w)):[];
     gW.selectAll('path').data(ws,d=>d.id).join('path').attr('class','wm').attr('d','M0,-9L2.6,-3.2L8.6,-2.8L4,1.2L5.4,7.2L0,4L-5.4,7.2L-4,1.2L-8.6,-2.8L-2.6,-3.2Z').on('click',(e,d)=>{e.stopPropagation();wishSheet(d)});
     // cortes visibles al editar
