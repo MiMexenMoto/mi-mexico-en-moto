@@ -479,7 +479,9 @@ const ADMIN_EMAIL='mimexicoenmoto@gmail.com';
 const enc=o=>({__j:JSON.stringify(o)}),dec=d=>d&&typeof d.__j=='string'?JSON.parse(d.__j):d;
 // cada motociclista guarda en su propio espacio privado: data/users/<id>/mx/<lista>
 const ref=col=>db.doc('data/users/'+myId+'/mx').collection(col);
-function readOnly(){if(dbRO)return;dbRO=true;pending=[];savePend();synced()}
+function readOnly(){if(dbRO)return;
+  if(ME&&!sessionStorage.getItem('mmmRetry')){sessionStorage.setItem('mmmRetry','1');ME.getIdToken(true).then(()=>location.reload(),()=>{});return}
+  dbRO=true;synced()}
 function pushOne(col,id,obj){if(dbRO){synced();return Promise.resolve()}const d=ref(col).doc(id);
   return (obj?d.set(enc(obj)):d.delete()).then(()=>{pending=pending.filter(p=>!(p[0]==col&&p[1]==id&&JSON.stringify(p[2])==JSON.stringify(obj)));savePend();synced()},e=>{if(e&&e.code=='permission-denied'){readOnly();return}queue(col,id,obj);synced()})}
 function flush(){if(!db||dbRO||!pending.length)return;for(const [c,i,ob] of pending.slice())pushOne(c,i,ob)}
@@ -557,6 +559,7 @@ async function afterLogin(u,fresh){
   ME=u;isAdmin=(u.email||'').toLowerCase()==ADMIN_EMAIL;
   if(isAdmin&&!u.emailVerified){authShow('verify');return}
   authShow('wait');
+  try{await u.getIdToken(true)}catch(e){}
   const pref=FS.doc('profiles/'+u.uid);
   try{let snap=await pref.get();
     if(!snap.exists){await pref.set({email:u.email,name:regName||(u.email||'').split('@')[0],status:'pending',t:Date.now()});snap=await pref.get()}
@@ -565,7 +568,7 @@ async function afterLogin(u,fresh){
   profUnsub=pref.onSnapshot(d=>{PROFILE=d.exists?d.data():null;const st=PROFILE&&PROFILE.status;
     if(isAdmin||st=='approved')openApp();else if(st=='blocked')authShow('blocked');else authShow('pending')},()=>{if(isAdmin)openApp()});
 }
-function openApp(){
+function openApp(){setTimeout(()=>{try{if(!dbRO)sessionStorage.removeItem('mmmRetry')}catch(e){}},15000);
   if(!myId){myId=ME.uid;loadLocal(myId);render()}
   authHide();const b=$('#acctBtn');b.hidden=false;b.textContent=((PROFILE&&PROFILE.name)||ME.email||'?').trim().charAt(0).toUpperCase();
   startData();
