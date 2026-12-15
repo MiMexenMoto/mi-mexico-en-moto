@@ -1,0 +1,43 @@
+// Mi México en moto: funciona sin señal guardando en el teléfono los archivos de la app.
+// Al publicar una versión nueva, sube el número de VERSION para que todos la reciban.
+const VERSION = 'mmm-v1';
+const CORE = [
+  './', 'index.html', 'manifest.webmanifest', 'lib/d3.min.js', 'mexico.json',
+  'casetas.json', 'gasolina.json', 'places.txt', 'pm-info.json',
+  'vias.txt', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  // Firebase (sesión y base de datos) siempre va directo a internet; su caché la maneja Firebase
+  if (url.hostname.includes('googleapis.com') || url.hostname.includes('firebaseapp.com')) return;
+  const isPage = req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/');
+  if (isPage) {
+    // la página: primero internet (para recibir mejoras), si no hay señal la guardada
+    e.respondWith(
+      fetch(req).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put(req, cp)); return r; })
+        .catch(() => caches.match(req).then(r => r || caches.match('index.html')))
+    );
+    return;
+  }
+  // lo demás (mapas, carreteras, librerías): primero lo guardado, y se guarda lo nuevo
+  e.respondWith(
+    caches.match(req).then(hit => hit || fetch(req).then(r => {
+      if (r.ok || r.type === 'opaque') { const cp = r.clone(); caches.open(VERSION).then(c => c.put(req, cp)); }
+      return r;
+    }))
+  );
+});

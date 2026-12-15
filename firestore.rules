@@ -1,0 +1,47 @@
+rules_version = '2';
+// Reglas de seguridad de "Mi México en moto"
+// - Cada motociclista solo puede leer y escribir su propia bitácora, y solo si el administrador lo aprobó.
+// - El administrador (correo confirmado) aprueba o bloquea cuentas y fija el precio de la gasolina.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == 'mimexicoenmoto@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function approved() {
+      return isAdmin() || (signedIn()
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.status == 'approved');
+    }
+
+    // Perfil de cada motociclista (nombre, correo y estado de aprobación)
+    match /profiles/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      // al registrarse, uno mismo crea su perfil siempre "en revisión"
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.email == request.auth.token.email;
+      // el administrador cambia el estado; el usuario solo puede cambiar su nombre
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid
+            && request.resource.data.status == resource.data.status
+            && request.resource.data.email == resource.data.email);
+      allow delete: if isAdmin();
+    }
+
+    // Bitácora privada de cada motociclista
+    match /data/users/{uid}/{rest=**} {
+      allow read, write: if signedIn() && request.auth.uid == uid && approved();
+    }
+
+    // Configuración común (precio de la gasolina)
+    match /config/{doc} {
+      allow read: if approved();
+      allow write: if isAdmin();
+    }
+  }
+}
