@@ -152,6 +152,7 @@ header p{display:none}
 .pwhy{margin:10px 0 0;font-size:16px}.see{margin:12px 0 4px;font:700 18px "Barlow Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif}
 .sees{margin:0;padding-left:22px;font-size:15px}.sees li{margin:4px 0}
 [data-for][hidden],#secStats[hidden],#secMore[hidden]{display:none!important}
+.navl{display:grid;gap:8px;margin-top:8px}.navl button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 14px;min-height:56px;gap:2px}.navl button b{font-size:16px}.navl button small{color:var(--acc);font-weight:600}.navl button span{color:var(--mut);font-size:13.5px;line-height:1.3}.navl button.pref{border-color:var(--acc);border-width:2px}
 .pmini{grid-template-columns:150px minmax(0,1fr)}
 .pbig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}.pbig div{display:flex;flex-direction:column}.pbig b{font:700 24px "Barlow Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif}.pbig span{font-size:13px;color:var(--mut)}
 .plans{list-style:none;margin:6px 0 0;padding:0}.plans li{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.plans li div{display:flex;flex-direction:column}
@@ -1798,12 +1799,48 @@ function planResult(){
   ${st.length?`<p class="lab" style="margin:8px 0 0">Estados: ${st.map(x=>esc(ST[x])).join(', ')}</p>`:''}
   ${pm.length?`<p class="lab" style="margin:4px 0 0">Pueblos Mágicos en el camino: ${pm.map(l=>esc(l.n)).join(', ')}</p>`:''}
   <p class="lab" style="margin:8px 0 0">Calculado con la red principal de carreteras de OpenStreetMap incluida en la app: no incluye calles dentro de las ciudades ni la mayoría de los caminos de terracería. Revisa el trazo antes de salir.</p>
-  <div class="btns">${PL.sel?`<button id="pSv2">Ya la recorrí</button><button id="pDel" class="del">Borrar plan</button>`:'<button class="pri" id="pSv">Guardar plan</button>'}<button id="pGpx">Exportar GPX</button></div></div>`;
+  <div class="btns">${PL.sel?`<button id="pSv2">Ya la recorrí</button><button id="pDel" class="del">Borrar plan</button>`:'<button class="pri" id="pSv">Guardar plan</button>'}<button id="pNav" class="pri">🧭 Navegar</button><button id="pGpx">Exportar GPX</button></div></div>`;
   const name=R.n||(R.stops[0].n+' → '+R.stops[R.stops.length-1].n);
+  $('#pNav').onclick=()=>navSheet(R,name);
   $('#pGpx').onclick=()=>{const x=gpxOf({n:name,segs:R.segs});saveFile(safeName(name)+'.gpx',new Blob([x],{type:'application/gpx+xml'}),x)};
   if($('#pSv'))$('#pSv').onclick=()=>{const id=uid();write('plans',id,{n:name,segs:R.segs,stops:R.stops,pref:R.pref,km:Math.round(tot),h:Math.round(h*100)/100,t:Date.now()});PL.sel=id;PL.res=null;planUI();planDraw();toast('Plan guardado en «Mis planes»',()=>{write('plans',id,null);PL.sel=null;planUI();planDraw()})};
   if($('#pSv2'))$('#pSv2').onclick=()=>{const p=S.plans[PL.sel];importFiles([new File([gpxOf({n:p.n,segs:p.segs})],safeName(p.n)+'.gpx',{type:'application/gpx+xml'})])};
   if($('#pDel'))$('#pDel').onclick=()=>{const id=PL.sel,p=S.plans[id];write('plans',id,null);PL.sel=null;planUI();planDraw();toast('Plan borrado',()=>write('plans',id,p))};
+}
+/* ---------- navegar con otra app ---------- */
+const ll=p=>(+p[1]).toFixed(5)+','+(+p[0]).toFixed(5);
+// puntos a lo largo de la ruta para que el navegador vaya por las mismas carreteras
+function viaPts(segs,n){const all=[];segs.forEach((s,i)=>s.pts.forEach((p,j)=>{if(i&&!j)return;all.push(p)}));if(all.length<3||n<1)return [];
+  const cum=[0];for(let i=1;i<all.length;i++)cum.push(cum[i-1]+kmXY(all[i-1],all[i]));const tot=cum[cum.length-1],out=[];let j=0;
+  for(let k=1;k<=n;k++){const t=tot*k/(n+1);while(j<all.length-1&&cum[j]<t)j++;out.push(all[j])}return out}
+const NAVS={
+  gmaps:{n:'Google Maps',d:'Sigue tu ruta: va por las mismas carreteras (hasta 8 puntos de paso).'},
+  osmand:{n:'OsmAnd',d:'Ruta exacta: abre el GPX en OsmAnd y elige «Seguir ruta». Ideal para terracería.'},
+  waze:{n:'Waze',d:'Solo el destino: Waze elige el camino (puede no respetar cuota o libre).'},
+  apple:{n:'Apple Maps',d:'Origen, paradas y destino: Apple elige el camino entre ellos.'}};
+function navURL(app,R,fromHere){const st=R.stops||[],o=st[0],d=st[st.length-1],mid=st.slice(1,-1);const O=[o.lon,o.lat],D=[d.lon,d.lat];
+  if(app=='gmaps'){const km=kmR({segs:R.segs});const n=Math.max(0,Math.min(8-mid.length,Math.round(km/60)));
+    // paradas y puntos de paso en el orden en que se recorren
+    const all=[];R.segs.forEach((s,i)=>s.pts.forEach((p,j)=>{if(i&&!j)return;all.push(p)}));const cum=[0];for(let i=1;i<all.length;i++)cum.push(cum[i-1]+kmXY(all[i-1],all[i]));
+    const at=q=>{let bi=0,bd=1e9;all.forEach((p,i)=>{const dd=kmXY(p,q);if(dd<bd){bd=dd;bi=i}});return cum[bi]};
+    const via=mid.map(s=>[s.lon,s.lat]).concat(viaPts(R.segs,n)).map(q=>({q,c:at(q)})).sort((x,y)=>x.c-y.c).map(x=>x.q);
+    return 'https://www.google.com/maps/dir/?api=1'+(fromHere?'':'&origin='+ll(O))+'&destination='+ll(D)+(via.length?'&waypoints='+encodeURIComponent(via.map(ll).join('|')):'')+'&travelmode=driving'}
+  if(app=='waze')return 'https://waze.com/ul?ll='+ll(D)+'&navigate=yes';
+  if(app=='apple'){let u='https://maps.apple.com/?'+(fromHere?'':'saddr='+ll(O)+'&')+'daddr='+ll(D)+'&dirflg=d';
+    if(mid.length)u='https://maps.apple.com/?'+(fromHere?'':'saddr='+ll(O)+'&')+'daddr='+mid.map(s=>ll([s.lon,s.lat])).concat([ll(D)]).map(encodeURIComponent).join('+to:')+'&dirflg=d';return u}
+  return null}
+function navSheet(R,name){
+  let pref='';try{pref=localStorage.getItem('motoMX.nav')||''}catch(e){}
+  const order=Object.keys(NAVS).sort((a,b)=>(b==pref)-(a==pref));
+  sh.innerHTML=`<h3>Navegar</h3><span class="lab">${esc(name)} · ${fmt(kmR({segs:R.segs}))} km</span>
+  <label class="vchk" style="margin:10px 0 4px;font-size:15px"><input type="checkbox" id="nHere" checked> Salir desde donde estoy ahora</label>
+  <div class="navl">${order.map(k=>`<button data-nav="${k}"${k==pref?' class="pref"':''}><b>${NAVS[k].n}${k==pref?' <small>· la que más usas</small>':''}</b><span>${NAVS[k].d}</span></button>`).join('')}</div>
+  <p class="lab" style="margin:8px 0 0">Las casetas, el tiempo y la gasolina calculados aquí son de tu ruta; la app de navegación puede mostrar otros si elige otro camino.</p>
+  <div class="btns"><button id="fC">Cerrar</button></div>`;
+  sheet.classList.add('on');$('#fC').onclick=close;
+  sh.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;try{localStorage.setItem('motoMX.nav',k)}catch(e){}
+    if(k=='osmand'){const x=gpxOf({n:name,segs:R.segs});saveFile(safeName(name)+'.gpx',new Blob([x],{type:'application/gpx+xml'}),x).then(ok=>{if(ok)toast('Abre el GPX con OsmAnd (elígelo en «Compartir» o desde Archivos) y toca «Seguir ruta»')});return}
+    const u=navURL(k,R,$('#nHere').checked);const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()});
 }
 function planSheet(id){const p=S.plans[id];if(!p)return;PL.sel=id;PL.res=null;PL.stops=p.stops.map(s=>Object.assign({},s));PL.pc=p.pref&&p.pref.c||'n';PL.pt=p.pref&&p.pref.t||'e';planUI();planDraw();zoomSegs(p.segs);$('#pRes').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function planDraw(){
