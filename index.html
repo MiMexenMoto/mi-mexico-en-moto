@@ -362,7 +362,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px}
 <button role="tab" data-s="aju" data-for="rutas" aria-selected="false">Ajustes</button>
 </div>
 <div class="spane" id="s-bit">
-<div class="dbf"><input id="dbQ" type="search" placeholder="Buscar ruta, ciudad o pueblo…" aria-label="Buscar en la bitácora"><select id="dbSt" aria-label="Estado"><option value="">Todos los estados</option></select><select id="dbY" aria-label="Año"><option value="">Todos los años</option></select></div>
+<div class="dbf"><input id="dbQ" type="search" placeholder="Buscar ruta, ciudad o pueblo…" aria-label="Buscar en la bitácora"><select id="dbSt" aria-label="Estado"><option value="">Todos los estados</option></select><select id="dbY" aria-label="Año"><option value="">Todos los años</option></select><select id="dbO" aria-label="Ordenar"><option value="">Más recientes</option><option value="curvas">Más sabrosas (curvas)</option></select></div>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div id="dbSum"></div><div class="btns" style="margin:0"><button id="dbAll">Mostrar / ocultar todas</button></div></div>
 <table class="stack" id="dbT"><thead><tr><th>Fecha</th><th>Ruta</th><th>Inicio → destino</th><th class="num">Cuota</th><th class="num">Libre</th><th class="num">Terracería</th><th class="num">Total</th><th class="num">Gastos</th><th>Pasaste por</th><th>Mapa</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
 </div>
@@ -850,15 +850,15 @@ function render(){
   $('#sPM').textContent=pl.filter(p=>p.k=='pm').length;
   $('#sCd').textContent=pl.filter(p=>p.k=='ciudad').length;$('#sPb').textContent=pl.filter(p=>p.k=='pueblo'||p.k=='otro').length;$('#sRt').textContent=rt.length;
   const km={cuota:0,libre:0,terra:0};rt.forEach(r=>segsOf(r).forEach(s=>km[s.t]+=s.km||0));
-  $('#sKm').innerHTML=odo(km.cuota+km.libre+km.terra);$('#sKm').setAttribute('aria-label',fmt(km.cuota+km.libre+km.terra)+' km');
+  setOdo($('#sKm'),km.cuota+km.libre+km.terra);$('#sKm').setAttribute('aria-label',fmt(km.cuota+km.libre+km.terra)+' km');
   const mx=Math.max(1,km.cuota,km.libre,km.terra);
   $('#kmBars').innerHTML=Object.entries(RT).map(([k,r])=>`<div class="r"><span>${r.l}</span><div class="t"><b style="width:${km[k]/mx*100}%;background:${r.c}"></b></div><span class="n">${fmt(km[k])} km</span></div>`).join('');
   $('#g32').innerHTML=Object.entries(ST).sort((a,b)=>a[1].localeCompare(b[1],'es')).map(([c,n])=>`<button data-c="${c}" style="--c:${SCOL[c]}" aria-pressed="${!!S.states[c]}">${n}</button>`).join('');
   const fl=Object.entries(S.places).filter(([i,p])=>filt=='all'||p.k==filt).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||'')||a[1].n.localeCompare(b[1].n,'es'));
   $('#pList').innerHTML=fl.length?fl.map(([i,p])=>`<li><div class="m"><b>${esc(p.n)}</b><span>${esc(ST[p.st]||'')}${p.d?' · '+esc(p.d):''}${(p.r||[]).length?' · '+p.r.length+' ruta(s)':''}</span></div><span class="tag" style="background:${PK[p.k].c};color:#fff">${PK[p.k].l}</span><button data-p="${esc(i)}" aria-label="Ver ${esc(p.n)}">Ver</button></li>`).join(''):`<li class="empty">${pl.length?'Nada en este filtro.':'Aún no marcas lugares. Búscalos arriba o elige “Lugar” y toca el mapa.'}</li>`;
-  const rl=Object.entries(S.routes).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
+  const rl=Object.entries(S.routes).sort(RSORT=='curvas'?(a,b)=>curvOf(b[0],b[1]).cpk-curvOf(a[0],a[1]).cpk:(a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
   $('#rList').innerHTML=rl.length?rl.map(([i,r])=>{const sg=segsOf(r),tot=kmR(r)||1;const by={cuota:0,libre:0,terra:0};sg.forEach(s=>by[s.t]+=s.km||0);
-    return `<li><div class="m"><b><span class="dot" style="background:${rcol(i,r)}"></span>${esc(r.n)}${r.hid?' <small style="color:var(--mut);font-weight:400">(oculta)</small>':''}</b><span>${iniFin(r)?iniFin(r)+' · ':''}${fmt(kmR(r))} km${r.d?' · '+esc(r.d):''}${(r.st||[]).length?' · '+r.st.length+' estado(s)':''}</span><div class="mix">${Object.entries(by).filter(e=>e[1]>0).map(([t,v])=>`<b style="width:${v/tot*100}%;background:${RT[t].c}" title="${RT[t].l}"></b>`).join('')}</div></div><button data-r="${esc(i)}">Ver</button></li>`}).join(''):'<li class="empty">Aún no subes rutas. Pulsa “Subir GPX”.</li>';
+    return `<li><div class="m"><b><span class="dot" style="background:${rcol(i,r)}"></span>${esc(r.n)}${r.hid?' <small style="color:var(--mut);font-weight:400">(oculta)</small>':''}</b><span>${iniFin(r)?iniFin(r)+' · ':''}${fmt(kmR(r))} km${r.d?' · '+esc(r.d):''}${(r.st||[]).length?' · '+r.st.length+' estado(s)':''}</span><div class="mix">${Object.entries(by).filter(e=>e[1]>0).map(([t,v])=>`<b style="width:${v/tot*100}%;background:${RT[t].c}" title="${RT[t].l}"></b>`).join('')}</div>${(()=>{const c=curvOf(i,r);return `<span class="rcs" role="img" aria-label="${c.sc} de 5 cascos: ${CTAG[c.sc]}">${cascosSVG(c.sc,16)}<em>${CTAG[c.sc]}</em></span>`})()}</div><button data-r="${esc(i)}">Ver</button></li>`}).join(''):'<li class="empty">Aún no subes rutas. Pulsa “Subir GPX”.</li>';
   renderDB();renderPanel();if(secTab=='log')renderLog();if(secTab=='ano')renderYearSoon();
   $('#bk').value=JSON.stringify(S);
 }
@@ -921,7 +921,9 @@ function cleanStates(){ // estados marcados solos que ya no tienen ruta ni lugar
   const gone=Object.entries(S.states).filter(([c,v])=>v.auto&&!keep.has(c));gone.forEach(([c])=>write('states',c,null));return gone}
 
 /* ---------- bitácora ---------- */
+let RSORT='';
 function renderDB(){
+  RSORT=$('#dbO')?$('#dbO').value:'';
   const qs=norm($('#dbQ').value.trim()),fs=$('#dbSt').value,fy=$('#dbY').value;
   const all=Object.entries(S.routes);
   const yrs=[...new Set(all.map(([i,r])=>(r.d||'').slice(0,4)).filter(Boolean))].sort().reverse();
@@ -931,7 +933,7 @@ function renderDB(){
     if(fs&&!(r.st||[]).includes(fs))return false;
     if(fy&&(r.d||'').slice(0,4)!=fy)return false;
     if(qs){const txt=norm([r.n,r.ini&&r.ini.n,r.fin&&r.fin.n,r.o,...(r.pl||[]).map(i=>S.places[i]&&S.places[i].n)].filter(Boolean).join(' '));if(!txt.includes(qs))return false}
-    return true}).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
+    return true}).sort(RSORT=='curvas'?(a,b)=>curvOf(b[0],b[1]).cpk-curvOf(a[0],a[1]).cpk:(a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
   const by={cuota:0,libre:0,terra:0};const pls=new Set();const sts=new Set();
   rows.forEach(([i,r])=>{segsOf(r).forEach(s=>by[s.t]+=s.km||0);(r.pl||[]).forEach(p=>pls.add(p));(r.st||[]).forEach(c=>sts.add(c))});
   const pm=[...pls].filter(i=>S.places[i]&&S.places[i].k=='pm').length;
@@ -939,7 +941,7 @@ function renderDB(){
   $('#dbT tfoot').innerHTML=rows.length>1?`<tr><td></td><td>Total (${rows.length})</td><td></td><td class="num">${fmt1(by.cuota)}</td><td class="num">${fmt1(by.libre)}</td><td class="num">${fmt1(by.terra)}</td><td class="num">${fmt1(by.cuota+by.libre+by.terra)}</td><td class="num">${money(rows.reduce((a,[i,r])=>a+gTot(r),0))}</td><td>${pls.size} lugar(es)</td><td></td></tr>`:'';
   $('#dbT tbody').innerHTML=rows.map(([i,r])=>{const ps=(r.pl||[]).map(x=>S.places[x]).filter(Boolean);const pmN=ps.filter(p=>p.k=='pm').map(p=>p.n);
     const kb=kmBy(r);
-    return `<tr data-r="${esc(i)}"${r.hid?' class="off"':''}><td>${esc(r.d||'—')}</td><td><span class="dot" style="background:${rcol(i,r)}"></span><b>${esc(r.n)}</b><br><small>${(r.st||[]).map(c=>esc(ST[c]||c)).join(', ')}</small></td><td>${iniFin(r)||'—'}</td><td class="num" style="color:var(--cuota)">${kb.cuota?fmt1(kb.cuota):'—'}</td><td class="num" style="color:var(--libre)">${kb.libre?fmt1(kb.libre):'—'}</td><td class="num" style="color:var(--terra)">${kb.terra?fmt1(kb.terra):'—'}</td><td class="num"><b>${fmt1(kmR(r))}</b></td><td class="num">${gTot(r)?money(gTot(r)):'—'}</td><td>${ps.length?ps.length+' lugar(es)'+(pmN.length?'<br><small>PM: '+pmN.map(esc).join(', ')+'</small>':''):'—'}</td><td><button class="vis" data-v="${esc(i)}" aria-pressed="${!r.hid}">${r.hid?'Mostrar':'Ocultar'}</button></td></tr>`}).join('');
+    return `<tr data-r="${esc(i)}"${r.hid?' class="off"':''}><td>${esc(r.d||'—')}</td><td><span class="dot" style="background:${rcol(i,r)}"></span><b>${esc(r.n)}</b> <span class="rcs" role="img" aria-label="${curvOf(i,r).sc} de 5 cascos">${cascosSVG(curvOf(i,r).sc,14)}</span><br><small>${(r.st||[]).map(c=>esc(ST[c]||c)).join(', ')}</small></td><td>${iniFin(r)||'—'}</td><td class="num" style="color:var(--cuota)">${kb.cuota?fmt1(kb.cuota):'—'}</td><td class="num" style="color:var(--libre)">${kb.libre?fmt1(kb.libre):'—'}</td><td class="num" style="color:var(--terra)">${kb.terra?fmt1(kb.terra):'—'}</td><td class="num"><b>${fmt1(kmR(r))}</b></td><td class="num">${gTot(r)?money(gTot(r)):'—'}</td><td>${ps.length?ps.length+' lugar(es)'+(pmN.length?'<br><small>PM: '+pmN.map(esc).join(', ')+'</small>':''):'—'}</td><td><button class="vis" data-v="${esc(i)}" aria-pressed="${!r.hid}">${r.hid?'Mostrar':'Ocultar'}</button></td></tr>`}).join('');
 }
 $('#dbQ').oninput=renderDB;$('#dbSt').onchange=renderDB;$('#dbY').onchange=renderDB;
 const setHid=(id,h)=>{const r=S.routes[id];if(r)write('routes',id,Object.assign({},r,{hid:h}))};
@@ -1357,23 +1359,32 @@ function importSheet(rid,wpts,nSt,undo){
   $('#fE').onclick=()=>{save();close();startEdit(rid)};
   $('#fX').onclick=()=>{undo();close();toast('Ruta descartada')};
 }
+let RTID=null,RTAB=0;
 function routeSheet(id){
   const r=S.routes[id];const sg=segsOf(r);const by={cuota:0,libre:0,terra:0};sg.forEach(s=>by[s.t]+=s.km||0);
-  sh.innerHTML=`<h3><span class="dot" style="background:${rcol(id,r)}"></span>${esc(r.n)}</h3><span class="lab">${iniFin(r)?iniFin(r)+' · ':''}${fmt1(kmR(r))} km · ${sg.length} tramo(s)${r.d?' · '+esc(r.d):''}</span>
-  <div class="btns"><button class="pri" id="fP">▶ Recorrer ruta</button><button id="fG">Exportar GPX</button></div>
+  if(RTID!=id){RTID=id;RTAB=0}
+  const shield=(r.st&&r.st[0])||'MX',dur=r.stats&&(r.stats.tMov||r.stats.tTot);
+  const TB=[['KM','Resumen'],['$','Casetas'],['M','Altitud'],['FOTO','Fotos'],['✎','Datos']];
+  sh.innerHTML=`<div class="rsign"><div class="rs1"><span class="shield">${esc(shield)}</span><h3>${esc(r.n)}</h3></div><div class="rs2"><span>${r.d?esc(fechaTxt(r.d)||r.d):'Sin fecha'}</span><span>${fmt1(kmR(r))} km${dur?' · '+hm(dur):''}</span></div></div>
+  <div class="rtabs" role="tablist" aria-label="Detalle de la rodada">${TB.map(([k,l],i)=>`<button type="button" role="tab" data-rt="${i}" aria-selected="${i==RTAB}"><small>${k}</small>${l}</button>`).join('')}</div>
+  <div class="rdash"></div>
+  <div class="rtp" data-tp="0">${iniFin(r)?`<p class="lab" style="margin:0 0 6px">${iniFin(r)} · ${sg.length} tramo(s)</p>`:''}${curvHTML(id,r)}
   <div class="km" style="padding:8px 0 0">${Object.entries(RT).map(([k,v])=>`<div class="r"><span>${v.l}</span><div class="t"><b style="width:${by[k]/(kmR(r)||1)*100}%;background:${v.c}"></b></div><span class="n">${fmt1(by[k])} km</span></div>`).join('')}</div>
-  ${statsHTML(r)}${profSVG(r)}
-  ${!r.stats&&!r.prof?'<p class="lab" style="margin:6px 0 0">Altitud, tiempos y velocidad aparecen en las rutas subidas desde ahora, si el GPX trae esos datos.</p>':''}
   ${(r.st||[]).length?`<p class="lab" style="margin:8px 0 0">Estados: ${r.st.map(c=>esc(ST[c]||c)).join(', ')}</p>`:''}
-  <div class="sec2"><b>Lugares</b>${plLine(r.pl)}</div>
-  <div class="sec2"><b>Fotos</b>${fotosHTML(r.fotos)}</div>
-  <div class="sec2"><b>Gastos ${gTot(r)?'· '+money(gTot(r)):''}</b>${gastosHTML(r)}</div>
+  <div class="sec2"><b>Pueblos y lugares que cruzaste</b>${plLine(r.pl)}</div></div>
+  <div class="rtp" data-tp="1">${tollsHTML(r).replace('<details class="tolls">','<details class="tolls" open>')}</div>
+  <div class="rtp" data-tp="2">${statsHTML(r)}${profSVG(r)}${!r.stats&&!r.prof?'<p class="lab" style="margin:6px 0 0">Altitud, tiempos y velocidad aparecen en las rutas subidas desde ahora, si el GPX trae esos datos.</p>':''}</div>
+  <div class="rtp" data-tp="3"><div class="sec2" style="border:0;margin-top:0;padding-top:0"><b>Fotos</b>${fotosHTML(r.fotos)}</div></div>
+  <div class="rtp" data-tp="4"><div class="sec2" style="border:0;margin-top:0;padding-top:0"><b>Gastos ${gTot(r)?'· '+money(gTot(r)):''}</b>${gastosHTML(r)}</div>
   <div class="sec2"><b>Datos de la ruta</b>
   <label>Nombre<input id="fN" value="${esc(r.n)}"></label>
   <label>Fecha<input id="fD" type="date" value="${esc(r.d||'')}"></label>
   <label>Notas<textarea id="fO" placeholder="Estado del camino, curvas, retenes…">${esc(r.o||'')}</textarea></label></div>
-  <div class="btns"><button class="pri" id="fS">Guardar</button><button id="fC">Cerrar</button></div>
-  <div class="btns"><button id="fE">Editar tramos</button><button id="fT">Detectar tipo de camino</button><button id="fR">Volver a detectar lugares</button><button class="del" id="fX">Eliminar ruta</button></div>`;
+  <div class="btns"><button class="pri" id="fS">Guardar</button></div>
+  <div class="btns"><button id="fE">Editar tramos</button><button id="fT">Detectar tipo de camino</button><button id="fR">Volver a detectar lugares</button><button class="del" id="fX">Eliminar ruta</button></div></div>
+  <div class="btns rbot"><button class="pri" id="fP">Revivir la rodada</button><button id="fG">Exportar GPX</button><button id="fC">Cerrar</button></div>`;
+  const showTab=i=>{RTAB=i;sh.querySelectorAll('[data-rt]').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.rt==i)));sh.querySelectorAll('.rtp').forEach(d=>d.hidden=+d.dataset.tp!=i)};
+  sh.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>showTab(+b.dataset.rt));showTab(RTAB);
   sheet.classList.add('on');
   bindFotos('routes',id,()=>routeSheet(id));
   $('#fP').onclick=()=>{close();window.scrollTo({top:0,behavior:'smooth'});playRoute(id)};
@@ -1396,6 +1407,32 @@ function routeSheet(id){
     write('routes',id,Object.assign({},prev,{st,pl:[...new Set((prev.pl||[]).concat(lk.ids))],ini:prev.ini||(dt.ini?{n:dt.ini.n,k:dt.ini.k}:null),fin:prev.fin||(dt.fin?{n:dt.fin.n,k:dt.fin.k}:null)}));
     close();toast(lk.created.length+' lugar(es) nuevos'+(ns.length?' · +'+ns.length+' estado(s)':''),()=>{lk.created.forEach(i=>write('places',i,null));lk.touched.forEach(([i,p])=>write('places',i,p));write('routes',id,prev);ns.forEach(c=>write('states',c,null))});setTimeout(()=>routeSheet(id),50)};
 }
+
+/* ---------- curvómetro: curvas por cada 10 km medidas en el GPX ---------- */
+const CURVC={};
+const CTAG=['','Recta y tranquila','Algunas curvas','Buen ritmo','Muy sabrosa','Chicharrón de curvas'];
+function curvOf(id,r){const key=id+':'+(r.kmT?r.kmT.total:0)+':'+segsOf(r).length;if(CURVC[id]&&CURVC[id].key==key)return CURVC[id];
+  const pts=segsOf(r).flatMap((sg,i)=>i?sg.pts.slice(1):sg.pts);
+  // remuestreo cada 100 m para quitar el ruido del GPS
+  const R=[];let acc=0;if(pts.length)R.push(pts[0]);
+  for(let i=1;i<pts.length;i++){let a=pts[i-1];const b=pts[i];let d=kmXY(a,b)*1000;
+    while(acc+d>=100){const t=(100-acc)/d;const q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];R.push(q);d-=100-acc;acc=0;a=q}acc+=d}
+  const H=[];for(let i=1;i<R.length;i++){const c=Math.cos(R[i][1]*Math.PI/180);H.push(Math.atan2(R[i][1]-R[i-1][1],(R[i][0]-R[i-1][0])*c)*180/Math.PI)}
+  const dT=[];for(let i=1;i<H.length;i++){let x=H[i]-H[i-1];while(x>180)x-=360;while(x<-180)x+=360;dT.push(x)}
+  // una curva = giro de 40° o más en 400 m (o menos)
+  const at=[];for(let i=0;i<dT.length;){let sum=0,hit=-1;for(let j=i;j<Math.min(dT.length,i+4);j++){sum+=dT[j];if(Math.abs(sum)>=40){hit=j;break}}
+    if(hit>=0){at.push(i);i=hit+1}else i++}
+  const km=Math.max(.1,R.length/10),cpk=at.length/km*10;
+  const sc=cpk<3?1:cpk<8?2:cpk<15?3:cpk<25?4:5;
+  const N=30,bins=new Array(N).fill(0);at.forEach(i=>{bins[Math.min(N-1,Math.floor(i/Math.max(1,dT.length)*N))]++});
+  const mx=Math.max(3,...bins);let pk=bins.indexOf(Math.max(...bins));
+  return CURVC[id]={key,sc,cpk:Math.round(cpk*10)/10,n:at.length,bins:bins.map(b=>b/mx),peak:at.length?Math.round(pk/N*kmR(r))+'–'+Math.round((pk+1)/N*kmR(r))+' km':''}}
+setTimeout(()=>{const o=document.getElementById('dbO');if(o)o.onchange=()=>render()},0);
+const cascosSVG=(n,sz=20)=>[1,2,3,4,5].map(k=>`<svg class="casco${k<=n?' on':''}" width="${sz}" height="${sz*.92}" viewBox="0 0 24 22" aria-hidden="true"><path d="M3 15a9 9 0 0 1 18 0v2H3z"/><path class="v" d="M12 8h8.5"/><path d="M3 17h18"/></svg>`).join('');
+function curvHTML(id,r){const c=curvOf(id,r);
+  return `<div class="curv"><div class="ch"><span class="cs" role="img" aria-label="${c.sc} de 5 cascos">${cascosSVG(c.sc)}</span><b>${CTAG[c.sc]}</b><span class="cn">${c.cpk<1&&c.n?'menos de 1':fmt1(c.cpk)} curvas/10 km</span></div>
+  <div class="cb" aria-hidden="true">${c.bins.map(v=>`<i style="height:${Math.max(6,Math.round(v*100))}%;background:${v>.7?'#ff6a13':v>.35?'#ffc61a':'#5d6266'}"></i>`).join('')}</div>
+  <div class="cl"><span>Salida</span><span>${c.peak?'Tramo más curvo: '+c.peak:'Sin curvas marcadas'}</span><span>Llegada</span></div></div>`}
 /* ---------- km por estado ---------- */
 const KS={};
 function routeKmByState(id,r){
@@ -1663,6 +1700,10 @@ const RANKS=[[0,'Novato'],[2500,'Rodador'],[10000,'Lobo de carretera'],[25000,'L
 function rankOf(km){let i=0;RANKS.forEach((r,j)=>{if(km>=r[0])i=j});const nx=RANKS[i+1];return {i,n:RANKS[i][1],next:nx&&nx[1],goal:nx&&nx[0],from:RANKS[i][0]}}
 const kmTotal=()=>{let t=0;for(const r of Object.values(S.routes)){const b=kmBy(r);t+=b.cuota+b.libre+b.terra}return t};
 const odo=v=>[...String(Math.round(v)).padStart(5,'0')].map(d=>`<i>${d}</i>`).join('');
+// odómetro que gira: cada rodillo sube hasta su número, los de la derecha giran más tiempo
+function setOdo(el,v){const s=String(Math.round(v)).padStart(5,'0');let cols=el.querySelectorAll('.oc');
+  const roll=()=>[...s].forEach((d,i)=>{const sp=cols[i].firstElementChild;sp.style.transitionDuration=(0.7+i*0.3)+'s';sp.style.transform='translateY('+(-d*42)+'px)'});
+  if(cols.length!=s.length){el.innerHTML=[...s].map(()=>`<i class="oc"><span>${[0,1,2,3,4,5,6,7,8,9].map(d=>`<b>${d}</b>`).join('')}</span></i>`).join('');cols=el.querySelectorAll('.oc');requestAnimationFrame(()=>requestAnimationFrame(roll))}else roll()}
 const VSLOT=[[46,60],[46,140],[46,220],[46,300],[230,60],[230,140],[230,220],[230,300]];
 function vestHTML(L){const km=kmTotal(),R=rankOf(km);const ord=['car','sel','pm','camp','lug','km'];
   const won=L.filter(x=>x.ok).sort((a,b)=>ord.indexOf(a.cat)-ord.indexOf(b.cat)||b.goal-a.goal);
@@ -2339,6 +2380,33 @@ html.locked #bnav{display:none}
 .ranks b{font:700 15px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif}.ranks span{font-size:11px;color:#b6bab5}
 .ranks .on{background:var(--yel);color:#1c1e1f;opacity:1}.ranks .on span{color:#1c1e1f}
 .ranks .next{border:1px dashed #6b7072;background:none}
+</style>
+<style id="motoTheme2">
+.rsign{background:#0f6b3a;border:3px solid #f4f1ea;border-radius:10px;padding:9px 12px;box-shadow:0 0 0 3px #0f6b3a;margin:4px 3px 12px;display:grid;gap:4px}
+.rs1{display:flex;align-items:center;gap:10px}.rs1 h3{margin:0;font:800 22px/1.05 "Barlow Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#f4f1ea}
+.shield{flex:none;display:grid;place-items:center;width:44px;height:38px;padding-bottom:7px;background:#f4f1ea;color:#0f6b3a;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%);font:800 14px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif}
+.rs2{display:flex;justify-content:space-between;gap:8px;font:600 16px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;color:#f4f1ea}
+.rtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.rtabs button{min-height:48px;padding:3px 2px;border-radius:8px;border:2px solid #f4f1ea;background:#121314;color:#f4f1ea;box-shadow:0 0 0 2px #121314;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font:800 13px/1.1 "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;letter-spacing:.4px;text-transform:uppercase}
+.rtabs button small{font-size:10.5px;opacity:.85}
+.rtabs button[aria-selected=true]{background:var(--yel);color:#1c1e1f;border-color:#1c1e1f;box-shadow:0 0 0 2px var(--yel)}
+.rdash{height:0;border-top:3px dashed color-mix(in srgb,var(--yel) 55%,transparent);margin:12px 0}
+.rtp[hidden]{display:none}
+.rbot{position:sticky;bottom:-1px;background:var(--card);padding:8px 0 4px;margin-top:12px;display:grid!important;grid-template-columns:1.25fr 1fr .8fr;gap:6px}.rbot button{min-width:0;padding:0 8px;font-size:15px}
+.curv{background:#121314;border:1px solid #34383a;border-radius:14px;padding:10px 12px;display:grid;gap:8px}
+.ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ch b{font:800 17px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;color:#ff8a3d}.ch .cn{margin-left:auto;font:800 16px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;color:var(--yel)}
+.cs,.rcs{display:inline-flex;gap:2px;align-items:center;vertical-align:middle}
+.casco path{fill:none;stroke:#5d6266;stroke-width:1.6;stroke-linejoin:round}.casco .v{stroke-width:2.4;stroke-linecap:round}
+.casco.on path:first-child{fill:#ffc61a;stroke:#1c1e1f}.casco.on path{stroke:#1c1e1f}
+.cb{display:flex;align-items:flex-end;gap:2px;height:52px}.cb i{flex:1;border-radius:2px 2px 0 0}
+.cl{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:#b6bab5}
+.rcs em{font-style:normal;font:700 13px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;color:#ff8a3d;margin-left:5px}
+#rList .rcs{margin-top:4px}
+.odo i.oc{display:block;position:relative;overflow:hidden;height:42px}
+.odo i.oc>span{display:flex;flex-direction:column;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.odo i.oc b{height:42px;display:grid;place-items:center;font-weight:800}
+.odo i.oc::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.5),transparent 35%,transparent 65%,rgba(0,0,0,.5));pointer-events:none}
+.odo i.oc:last-child{background:#f4f1ea;color:#1c1e1f}
 </style>
 </body>
 </html>
