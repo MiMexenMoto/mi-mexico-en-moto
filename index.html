@@ -53,8 +53,154 @@ button.badge{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;a
 .selh{display:grid;gap:2px}.selbig{width:100%;max-height:60vh;object-fit:contain;border-radius:12px;margin-top:10px;background:#0002;cursor:zoom-in}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mi México en moto">
+<meta property="og:title" content="Mi México en moto">
+<meta property="og:description" content="Tu bitácora de motoviajero: rutas, estados, Pueblos Mágicos, logros y rodadas en grupo por la República Mexicana.">
+<meta property="og:url" content="https://mimexenmoto.com/">
+<meta property="og:image" content="https://mimexenmoto.com/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mimexenmoto.com/">
+<script>/* bienvenida: solo para quien llega por primera vez desde el navegador */
+(function(){try{var s=location.search,h=location.hash,sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(/[?&]hola\b/.test(s)||h=='#hola'){document.documentElement.classList.add('hola');return}
+if(sa||/[?&](app|rodada)\b/.test(s)||h=='#app')return;
+if(!localStorage.getItem('mmm.dentro'))document.documentElement.classList.add('hola')}catch(e){}})();</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"b0c0bf10558d4ad5a5b74e1cb128b448"}'></script>
+<style id="holaCss">
+#hola{display:none}
+html.hola{overflow:hidden}html.hola body{overflow:hidden}
+html.hola #hola{display:block;position:fixed;inset:0;z-index:95;overflow:auto;-webkit-overflow-scrolling:touch;background:#141615;color:#f1ede4;font:16px/1.5 Barlow,system-ui,sans-serif;color-scheme:dark}
+#hola *{box-sizing:border-box}
+#hola .hw{max-width:1080px;margin:0 auto;padding:0 20px}
+#hola .hcond{font-family:"Barlow Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.5px}
+#hola .road{height:8px;background:repeating-linear-gradient(90deg,#ffc61a 0 34px,transparent 34px 56px)}
+#hola .hnav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top)) 0 14px}
+#hola .hbrand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;line-height:1}
+#hola .hbrand img{width:40px;height:40px;border-radius:10px}
+#hola .hbrand b{color:#ffc61a}
+#hola .hbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid #3a3d3b;background:#1e2120;color:#f1ede4;font:inherit;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer}
+#hola .hbtn.pri{background:#ff6a13;border-color:#ff6a13;color:#fff}
+#hola .hbtn.sm{min-height:40px;padding:0 14px;font-size:15px;white-space:nowrap;flex:none}#hola .hbrand span{white-space:nowrap}
+#hola .hbtn:focus-visible{outline:3px solid #ffc61a;outline-offset:2px}
+#hola .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;padding:28px 0 40px}
+#hola .hero h1{font-size:clamp(46px,9vw,88px);line-height:.92;margin:0}
+#hola .hero h1 span{color:#ffc61a;display:block}
+#hola .hero p{font-size:clamp(18px,2.4vw,21px);color:#c9c6bd;margin:16px 0 0;max-width:34em}
+#hola .hcta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+#hola .hnote{font-size:14px;color:#a9aaa4;margin-top:12px}
+#hola .phones{position:relative;height:520px}
+#hola .phones img{position:absolute;width:240px;border-radius:28px;border:6px solid #2c2f2e;box-shadow:0 18px 50px #000b}
+#hola .phones img:first-child{left:4%;top:10px;transform:rotate(-5deg)}
+#hola .phones img:last-child{right:4%;top:50px;transform:rotate(5deg)}
+#hola section{padding:40px 0}
+#hola h2{font-size:clamp(32px,5vw,46px);line-height:1;margin:0 0 8px}
+#hola h2 b{color:#ffc61a;font-weight:inherit}
+#hola .lead{color:#a9aaa4;margin:0 0 22px;font-size:17px}
+#hola .feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+#hola .feat{background:#1e2120;border:1px solid #323634;border-radius:16px;padding:18px}
+#hola .feat svg{width:34px;height:34px;stroke:#ffc61a;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hola .feat h3{font-size:20px;margin:8px 0 4px;line-height:1.15}
+#hola .feat p{margin:0;color:#b9b7af;font-size:15px;line-height:1.45}
+#hola .shots{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
+#hola .shots figure{flex:0 0 220px;margin:0;scroll-snap-align:start}
+#hola .shots img{width:100%;border-radius:22px;border:5px solid #2c2f2e;display:block}
+#hola .shots figcaption{font-size:14px;color:#a9aaa4;margin-top:8px;text-align:center}
+#hola .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#hola .box{background:#1e2120;border:1px solid #323634;border-radius:16px;padding:20px}
+#hola .box h3{margin:0 0 8px;font-size:20px}
+#hola .box ol{margin:0;padding-left:22px;color:#c9c6bd}#hola .box li{margin:4px 0}
+#hola .qrw{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;background:#1e2120;border:1px solid #323634;border-radius:20px;padding:22px}
+#hola .qr{width:200px;height:200px;background:#fff;border-radius:16px;padding:10px;box-shadow:0 0 0 5px #ff6a13}
+#hola .qr svg{width:100%;height:100%;display:block}
+#hola .qrw p{color:#c9c6bd;margin:0 0 14px}
+#hola .qrw .hcta{margin-top:0}
+#hola footer{padding:30px 0 max(30px,env(safe-area-inset-bottom));color:#a9aaa4;font-size:15px;border-top:1px solid #2c2f2e;margin-top:20px}
+#hola footer a{color:#ffc61a}
+#hola .flinks{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:8px}
+#hola .hsheet{position:fixed;left:0;right:0;bottom:0;z-index:2;background:#1e2120;border-top:2px solid #ffc61a;border-radius:18px 18px 0 0;padding:20px 20px max(20px,env(safe-area-inset-bottom));box-shadow:0 -10px 40px #000a}
+#hola .hsheet[hidden]{display:none}
+#hola .hsheet h3{margin:0 0 8px;font-size:21px}#hola .hsheet ol{padding-left:22px;color:#c9c6bd}
+@media(max-width:760px){
+ #hola .hbrand{font-size:17px}#hola .hbrand img{width:34px;height:34px}
+ #hola .hero{grid-template-columns:1fr;padding-top:10px}
+ #hola .phones{height:330px;margin-top:6px}#hola .phones img{width:160px;border-radius:20px;border-width:5px}#hola .phones img:first-child{left:6%}#hola .phones img:last-child{right:6%}
+ #hola .two{grid-template-columns:1fr}
+ #hola .qrw{grid-template-columns:1fr;justify-items:center;text-align:center}#hola .qrw .hcta{justify-content:center}
+}
+@media (prefers-reduced-motion:no-preference){#hola .phones img{transition:transform .6s}#hola .phones:hover img:first-child{transform:rotate(-2deg) translateY(-6px)}}
+</style>
 </head>
 <body>
+<div id="hola" role="dialog" aria-label="Bienvenida a Mi México en moto">
+<div class="road" aria-hidden="true"></div>
+<div class="hw">
+<nav class="hnav"><div class="hbrand"><img src="icon.svg" alt=""><span class="hcond">Mi México <b>en moto</b></span></div><button class="hbtn sm pri" data-hopen>Abrir la app</button></nav>
+<div class="hero">
+ <div>
+  <h1 class="hcond">Rueda México.<span>Guárdalo todo.</span></h1>
+  <p>La bitácora del motoviajero mexicano: sube tus rutas GPX y la app pinta tu mapa, cuenta estados y Pueblos Mágicos, mide qué tan sabrosas estuvieron las curvas y te cose parches en el chaleco.</p>
+  <div class="hcta"><button class="hbtn pri" data-hopen>Abrir la app</button><button class="hbtn" data-hinst>Instalar en mi teléfono</button></div>
+  <p class="hnote">Gratis. Te registras con tu correo y el administrador aprueba tu cuenta para cuidar a la comunidad.</p>
+ </div>
+ <div class="phones" aria-hidden="true"><img src="img/app-rutas.jpg" alt="" loading="lazy"><img src="img/app-chaleco.jpg" alt="" loading="lazy"></div>
+</div>
+</div>
+<section><div class="hw">
+ <h2 class="hcond">Hecha <b>para rodar</b></h2><p class="lead">Todo lo que un motoviajero quiere tener a la mano, en una sola app.</p>
+ <div class="feats">
+  <div class="feat"><svg viewBox="0 0 24 24"><path d="M4 20c4-1 4-6 8-8s4-6 8-8"/><circle cx="4" cy="20" r="1.5"/><circle cx="20" cy="4" r="1.5"/></svg><h3>Tu mapa de rodadas</h3><p>Sube tus GPX y cada ruta se dibuja por tramos de cuota, libre y terracería, con altitud, tiempos, casetas y gasolina.</p></div>
+  <div class="feat"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><h3>32 estados, 177 Pueblos Mágicos</h3><p>Se marcan solos los estados que cruzas y los pueblos que visitas, y te dice cuáles te quedan cerca.</p></div>
+  <div class="feat"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg><h3>Planea y navega</h3><p>Arma tu ruta con casa y favoritos, coordenadas o búsqueda, y navégala con voz en el modo tablero, o pásala a tu app de GPS.</p></div>
+  <div class="feat"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.5-4 3-6 5.5-6s5 2 5.5 6M14 14.5c2.5-.5 5 1 5.5 5"/></svg><h3>Rodadas en grupo</h3><p>Crea la rodada, comparte la invitación y ve quién confirmó, quién anda en duda y por dónde va la ruta.</p></div>
+  <div class="feat"><svg viewBox="0 0 24 24"><path d="M12 2.5l8 2.8v6.6c0 5-3.3 8.4-8 10.6-4.7-2.2-8-5.6-8-10.6V5.3z"/><path d="M8 14l2.2-4.6L12 12l1.8-3.4L16 14"/></svg><h3>Logros y chaleco</h3><p>Carreteras legendarias, selfies en las letras de los Pueblos Mágicos, acampadas y rangos de Novato a Leyenda.</p></div>
+  <div class="feat"><svg viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/></svg><h3>Funciona sin señal</h3><p>En la sierra no hay cobertura: la app, tu bitácora y el mapa siguen funcionando en el teléfono.</p></div>
+ </div>
+</div></section>
+<section><div class="hw">
+ <h2 class="hcond">Así <b>se ve</b></h2><p class="lead">Capturas de la app con un recorrido de ejemplo.</p>
+ <div class="shots">
+  <figure><img src="img/app-rutas.jpg" alt="Mapa con rutas de cuota, libre y terracería y el odómetro de kilómetros" loading="lazy"><figcaption>Tus rutas y kilómetros</figcaption></figure>
+  <figure><img src="img/app-estados.jpg" alt="Mapa de México con los estados recorridos pintados" loading="lazy"><figcaption>Estados recorridos</figcaption></figure>
+  <figure><img src="img/app-chaleco.jpg" alt="Chaleco con parches de logros y rango de motociclista" loading="lazy"><figcaption>Tu chaleco de parches</figcaption></figure>
+ </div>
+</div></section>
+<section id="hInst"><div class="hw">
+ <h2 class="hcond">Instálala <b>en tu teléfono</b></h2><p class="lead">No pasa por tienda de apps: se agrega a tu pantalla de inicio desde el navegador y se abre como cualquier app.</p>
+ <div class="two">
+  <div class="box"><h3>iPhone</h3><ol><li>Abre <b>mimexenmoto.com</b> en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (el cuadro con la flecha hacia arriba).</li><li>Elige <b>«Agregar a pantalla de inicio»</b> y toca <b>Agregar</b>.</li></ol></div>
+  <div class="box"><h3>Android</h3><ol><li>Abre <b>mimexenmoto.com</b> en <b>Chrome</b>.</li><li>Toca el botón <b>«Instalar en mi teléfono»</b> de arriba, o el menú <b>⋮</b>.</li><li>Elige <b>«Instalar app»</b> o <b>«Agregar a pantalla principal»</b>.</li></ol></div>
+ </div>
+</div></section>
+<section><div class="hw">
+ <div class="qrw">
+  <div class="qr" role="img" aria-label="Código QR de mimexenmoto.com"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 33 33" shape-rendering="crispEdges"><rect x="-4" y="-4" width="33" height="33" fill="#fff"/><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM13 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM19 9h1v1h-1zM23 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM19 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM24 11h1v1h-1zM1 12h1v1h-1zM3 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM0 13h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM10 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM0 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM24 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM24 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1z" fill="#111"/></svg></div>
+  <div><h2 class="hcond">Compártela <b>en la rodada</b></h2><p>Que tus compas escaneen el código con la cámara del teléfono y entren directo. Descárgalo para imprimirlo o pegarlo en tu casco, maleta o tanque.</p>
+  <div class="hcta"><a class="hbtn pri" href="img/qr-mimexenmoto.png" download="QR Mi Mexico en moto.png">Descargar el QR</a><button class="hbtn" data-hshare>Compartir enlace</button></div></div>
+ </div>
+</div></section>
+<div class="hw"><footer>
+ <div class="flinks"><a href="privacidad/">Aviso de privacidad</a><a href="mailto:contacto@mimexenmoto.com">contacto@mimexenmoto.com</a><a href="#app" data-hopen>Abrir la app</a></div>
+ <div>© 2026 Mi México en moto · Hecho en México para motociclistas.</div>
+</footer></div>
+<div class="hsheet" id="hSheet" hidden role="dialog" aria-label="Instalar en iPhone"><h3>Instalar en tu iPhone</h3><ol><li>Toca <b>Compartir</b> (el cuadro con la flecha hacia arriba).</li><li>Elige <b>«Agregar a pantalla de inicio»</b>.</li><li>Toca <b>Agregar</b>.</li></ol><button class="hbtn pri" data-hclose>Entendido</button></div>
+</div>
+<script>(function(){var H=document.getElementById('hola'),ev=null;
+window.addEventListener('beforeinstallprompt',function(e){ev=e});
+window.holaShow=function(){document.documentElement.classList.add('hola');H.scrollTop=0};
+window.holaHide=function(){try{localStorage.setItem('mmm.dentro','1')}catch(e){};document.documentElement.classList.remove('hola');if(location.hash=='#hola'||location.hash=='#app')history.replaceState(null,'',location.pathname+location.search.replace(/[?&]hola\b/,''))};
+H.addEventListener('click',function(e){var t=e.target.closest('[data-hopen],[data-hinst],[data-hshare],[data-hclose]');if(!t)return;
+ if(t.hasAttribute('data-hopen')){e.preventDefault();holaHide()}
+ else if(t.hasAttribute('data-hclose'))document.getElementById('hSheet').hidden=true;
+ else if(t.hasAttribute('data-hshare')){var d={title:'Mi México en moto',text:'La bitácora del motoviajero mexicano',url:'https://mimexenmoto.com'};if(navigator.share)navigator.share(d).catch(function(){});else navigator.clipboard.writeText(d.url).then(function(){t.textContent='¡Enlace copiado!'})}
+ else if(ev){ev.prompt();ev.userChoice.finally(function(){ev=null})}
+ else if(/iPhone|iPad|iPod/.test(navigator.userAgent))document.getElementById('hSheet').hidden=false;
+ else document.getElementById('hInst').scrollIntoView({behavior:'smooth'})});
+})();</script>
+
 
 <style>
 header{background:var(--sea);color:#fff;padding:14px 0 10px}
@@ -611,6 +757,7 @@ function authHide(){$('#auth').hidden=true;document.documentElement.classList.re
 function fbErr(e){const c=e&&e.code||'';return({'auth/invalid-email':'Ese correo no es válido.','auth/user-not-found':'No hay una cuenta con ese correo.','auth/wrong-password':'Contraseña incorrecta.','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/invalid-login-credentials':'Correo o contraseña incorrectos.','auth/email-already-in-use':'Ya existe una cuenta con ese correo: entra o recupera tu contraseña.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos.','auth/network-request-failed':'Sin conexión. Revisa tu internet.'}[c])||('No se pudo: '+(e&&e.message||c))}
 let profUnsub=null;
 async function afterLogin(u,fresh){
+  try{localStorage.setItem('mmm.dentro','1')}catch(e){};if(window.holaHide&&document.documentElement.classList.contains('hola')&&!/[?&]hola\b/.test(location.search)&&location.hash!='#hola')holaHide();
   ME=u;isAdmin=(u.email||'').toLowerCase()==ADMIN_EMAIL;
   if(isAdmin&&!u.emailVerified){authShow('verify');return}
   authShow('wait');
@@ -656,8 +803,8 @@ function acctSheet(){
   sh.innerHTML=`<h3>Mi cuenta</h3><span class="lab">${esc((PROFILE&&PROFILE.name)||'')} · ${esc(ME.email)}${isAdmin?' · administrador':''}</span>
   <label class="vchk" id="bioRow" hidden style="margin:12px 0 0;font-size:15px"><input type="checkbox" id="bioOn"> Pedir <span id="bioNm">Face ID</span> al abrir la app en este dispositivo</label>
   <div class="btns">${isAdmin?'<button class="pri" id="aAdm">Panel de administrador</button>':''}<button id="aPw">Cambiar contraseña</button><button id="aLo">Cerrar sesión</button><button id="fC">Cerrar</button></div>
-  <p class="lab" style="margin-top:10px">Al cerrar sesión, tus datos siguen guardados en tu cuenta.</p>`;
-  sheet.classList.add('on');$('#fC').onclick=close;
+  <p class="lab" style="margin-top:10px">Al cerrar sesión, tus datos siguen guardados en tu cuenta.</p><p class="lab" style="margin-top:6px"><a href="privacidad/" style="color:inherit">Aviso de privacidad</a> · <a href="#hola" id="aHola" style="color:inherit">Conoce la app y compártela</a></p>`;
+  sheet.classList.add('on');$('#fC').onclick=close;$('#aHola').onclick=e=>{e.preventDefault();close();holaShow()};
   $('#aLo').onclick=()=>{close();unsubs.forEach(f=>{try{f()}catch(e){}});AUTH.signOut()};
   $('#aPw').onclick=()=>AUTH.sendPasswordResetEmail(ME.email).then(()=>{close();toast('Te enviamos un correo para cambiar tu contraseña')},e=>toast(fbErr(e)));
   if($('#aAdm'))$('#aAdm').onclick=adminSheet;
