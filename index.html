@@ -55,6 +55,7 @@ header p{margin:2px 0 0;color:#cfe3e8;font-size:15px}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block}
 .st{fill:var(--land);stroke:var(--border);stroke-width:.8;vector-effect:non-scaling-stroke}
 .sc{stroke-width:.9;vector-effect:non-scaling-stroke;fill-opacity:.16;stroke-opacity:.5;pointer-events:none;transition:fill-opacity .2s}
+.m-plan .sc{fill-opacity:0!important;stroke-opacity:0!important}.m-plan .sl{display:none}
 .m-est .sc:not(.v){fill-opacity:0!important;stroke-opacity:0}
 .sc.v{fill-opacity:.68;stroke-opacity:1;stroke-width:2.2;filter:saturate(1.35)}
 .st.sel{stroke:#fff;stroke-width:2.5}
@@ -764,7 +765,7 @@ function pmLabels(){const k=curK,boxes=[];const T=gV.selectAll('text').nodes().m
   for(const t of T){const [x,y]=proj([t.d.lon,t.d.lat]);const X=x*k+7,Y=y*k-9,w=t.d.n.length*6.4+4,h=13;
     const hit=boxes.some(b=>X<b[0]+b[2]&&X+w>b[0]&&Y<b[1]+b[3]&&Y+h>b[1]);t.n.style.display=hit?'none':null;if(!hit)boxes.push([X,Y,w,h])}}
 function drawPlaces(noScale){
-  if(!proj)return;const k=curK;const ps=mode!='rutas'?[]:Object.entries(S.places).map(([id,p])=>Object.assign({id},p,{xy:proj([p.lon,p.lat])}));
+  if(!proj)return;const k=curK;const ps=mode!='rutas'||($('#plan')&&!$('#plan').hidden)?[]:Object.entries(S.places).map(([id,p])=>Object.assign({id},p,{xy:proj([p.lon,p.lat])}));
   const one=[],cl=[];
   if(k>=5)one.push(...ps);
   else{const cell=30/k,m=new Map();for(const p of ps){const key=Math.floor(p.xy[0]/cell)+','+Math.floor(p.xy[1]/cell);let c=m.get(key);if(!c)m.set(key,c={x:0,y:0,list:[]});c.x+=p.xy[0];c.y+=p.xy[1];c.list.push(p)}
@@ -784,8 +785,8 @@ function render(){
   if(path){
     gS.selectAll('path').classed('sel',d=>d.id.slice(3)==sel);
     gSc.selectAll('path').classed('v',d=>!!S.states[d.id.slice(3)]);
-    svg.classed('m-est',mode=='estados');
-    const segs=[];if(mode=='rutas')for(const [id,r] of Object.entries(S.routes))if(showRoute(id,r))segsOf(r).forEach((s,i)=>{if(edit==id||mode!='rutas'||!RF.t||s.t==RF.t)segs.push({k:id+'_'+i,id,s,c:rcol(id,r)})});
+    const planOn=!!($('#plan')&&!$('#plan').hidden);svg.classed('m-est',mode=='estados'&&!planOn).classed('m-plan',planOn);
+    const segs=[];if(mode=='rutas'&&!planOn)for(const [id,r] of Object.entries(S.routes))if(showRoute(id,r))segsOf(r).forEach((s,i)=>{if(edit==id||mode!='rutas'||!RF.t||s.t==RF.t)segs.push({k:id+'_'+i,id,s,c:rcol(id,r)})});
     const dimF=d=>(edit&&d.id!=edit)||(!edit&&focus&&d.id!=focus);
     const dline=d=>path({type:'LineString',coordinates:d.s.pts});
     gH.selectAll('path').data(segs,d=>d.k).join('path').attr('class','rh').attr('d',dline).attr('stroke',d=>d.c).classed('dim',dimF).on('click',routeClick);
@@ -794,14 +795,14 @@ function render(){
       .attr('stroke',d=>RT[d.s.t].c).attr('stroke-dasharray',d=>RT[d.s.t].d).attr('stroke-linecap',d=>RT[d.s.t].cap).classed('dim',dimF)
       .on('click',routeClick);
     // mapa de calor por km en Mis estados
-    if(mode=='estados'&&heat){const km=kmByState();const mx=Math.max(1,...Object.values(km).map(o=>o.tot));gSc.selectAll('path').style('fill-opacity',d=>{const v=(km[d.id.slice(3)]||{}).tot||0;return v?(.12+.7*Math.sqrt(v/mx)).toFixed(2):'.05'})}
+    if(mode=='estados'&&heat&&!planOn){const km=kmByState();const mx=Math.max(1,...Object.values(km).map(o=>o.tot));gSc.selectAll('path').style('fill-opacity',d=>{const v=(km[d.id.slice(3)]||{}).tot||0;return v?(.12+.7*Math.sqrt(v/mx)).toFixed(2):'.05'})}
     else gSc.selectAll('path').style('fill-opacity',null);
     // Pueblos Mágicos que faltan y lista de deseos
-    const um=mode=='visitar'&&showPM?missingPM():[];
+    const um=mode=='visitar'&&showPM&&!planOn?missingPM():[];
     gU.selectAll('circle').data(um,d=>d.n+d.lat).join('circle').attr('class',d=>'um'+(d.near?' near':'')).attr('cx',d=>proj([d.lon,d.lat])[0]).attr('cy',d=>proj([d.lon,d.lat])[1]).on('click',(e,d)=>{e.stopPropagation();pmSheet(d)});
     gV.selectAll('text').data(um,d=>d.n+d.lat).join('text').attr('class',d=>'lbu'+(d.near?' near':'')).text(d=>d.n).attr('x',d=>proj([d.lon,d.lat])[0]).attr('y',d=>proj([d.lon,d.lat])[1]).on('click',(e,d)=>{e.stopPropagation();pmSheet(d)});
     pmLabels();
-    const ws=mode=='visitar'||(mode=='rutas'&&Object.keys(S.wish).length)?Object.entries(S.wish).map(([id,w])=>Object.assign({id},w)):[];
+    const ws=!planOn&&(mode=='visitar'||(mode=='rutas'&&Object.keys(S.wish).length))?Object.entries(S.wish).map(([id,w])=>Object.assign({id},w)):[];
     gW.selectAll('path').data(ws,d=>d.id).join('path').attr('class','wm').attr('d','M0,-9L2.6,-3.2L8.6,-2.8L4,1.2L5.4,7.2L0,4L-5.4,7.2L-4,1.2L-8.6,-2.8L-2.6,-3.2Z').on('click',(e,d)=>{e.stopPropagation();wishSheet(d)});
     // cortes visibles al editar
     const cuts=edit&&S.routes[edit]?segsOf(S.routes[edit]).slice(1).map(s=>s.pts[0]):[];
@@ -1628,7 +1629,7 @@ function showFor(){const planning=PL.open;$('#panel').style.display=planning?'no
   if(!planning&&mode!='visitar'){const ok=[...document.querySelectorAll('#stabs button[data-for="'+mode+'"]')];
     if(!ok.some(b=>b.dataset.s==secTab))ok[0].click()}}
 function paintTabs(){showFor();const g=$('#gpxBtn').getAttribute('aria-pressed')=='true';document.querySelector('.tools').classList.toggle('alt',g||PL.open)}
-function hidePlan(){if(PL.open){PL.open=false;PL.pick=-1;glShow(false);planUI();planDraw()}}
+function hidePlan(){if(PL.open){setTimeout(render,0);PL.open=false;PL.pick=-1;glShow(false);planUI();planDraw()}}
 function setMode(m){
   hidePlan();if(edit)endEdit();
   mode=m;placing=false;focus=null;sel=null;document.querySelectorAll('.modes button[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));
@@ -1738,15 +1739,18 @@ function planUI(){
   const st=PL.stops,lab=i=>i==0?'Origen':i==st.length-1?'Destino':'Parada '+i;
   box.innerHTML=`<div class="phead"><b>Planear ruta</b><button id="pX" aria-label="Cerrar planificador">×</button></div>
   <div id="pStops">${st.map((s,i)=>`<div class="pst" data-i="${i}"><span class="pn">${i==0?'A':i==st.length-1?'B':i}</span><div class="pin"><input data-i="${i}" value="${esc(stopName(s))}" placeholder="${lab(i)}: dirección, ciudad o lugar…" autocomplete="off" aria-label="${lab(i)}"><div class="psug" data-i="${i}"></div></div>${i==0?`<button class="pme" data-me="1" aria-label="Usar mi ubicación">📍</button>`:''}<button class="pk" data-i="${i}" aria-pressed="${PL.pick==i}" aria-label="Tocar ${lab(i)} en el mapa">Mapa</button>${i>0&&i<st.length-1?`<button class="prm" data-i="${i}" aria-label="Quitar parada">×</button>`:''}</div>`).join('')}</div>
-  <div class="btns" style="margin-top:4px"><button id="pAdd">+ Agregar parada</button>${st.length>2||st.some(Boolean)?'<button id="pRev">Invertir</button>':''}</div>
+  <div class="btns" style="margin-top:4px"><button id="pAdd">+ Agregar parada</button>${st.length>2||st.some(Boolean)?'<button id="pRev">Invertir</button><button id="pClr" class="del">🧹 Limpiar ruta</button>':''}</div>
   <div class="pprefs"><div><span>Cuota</span><div class="pf">${[['p','Preferir'],['n','Normal'],['e','Evitar']].map(([k,l])=>`<button data-pc="${k}" aria-pressed="${PL.pc==k}">${l}</button>`).join('')}</div></div>
   <div><span>Terracería</span><div class="pf">${[['e','Evitar'],['n','Normal'],['p','Preferir']].map(([k,l])=>`<button data-pt="${k}" aria-pressed="${PL.pt==k}">${l}</button>`).join('')}</div></div></div>
   <div class="btns"><button class="pri" id="pGo">Trazar ruta</button></div>
   <div id="pRes"></div>
   ${Object.keys(S.plans).length?`<div class="sec2"><b>Mis planes</b><ul class="plans">${Object.entries(S.plans).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).map(([id,p])=>`<li><div><b>${esc(p.n)}</b><span class="lab">${fmt(p.km||0)} km · ${hm((p.h||0)*3600)}</span></div><button data-pv="${id}">Ver</button></li>`).join('')}</ul></div>`:''}`;
   if(PL.res||PL.sel)planResult();
-  $('#pX').onclick=()=>{PL.open=false;PL.pick=-1;PL.res=null;PL.sel=null;PL.alts=null;glShow(false);planUI();planDraw();setHint()};
+  $('#pX').onclick=()=>{setTimeout(render,0);PL.open=false;PL.pick=-1;PL.res=null;PL.sel=null;PL.alts=null;glShow(false);planUI();planDraw();setHint()};
   $('#pAdd').onclick=()=>{st.splice(st.length-1,0,null);planUI()};
+  if($('#pClr'))$('#pClr').onclick=()=>{PL.stops=[null,null];PL.res=null;PL.alts=null;PL.sel=null;PL.pick=0;planUI();planDraw();
+    if(typeof glMap!='undefined'&&glMap&&$('#mapbox').classList.contains('glon'))glMap.flyTo({center:[-101.5,23.4],zoom:3.9,duration:600});else $('#zreset').click();
+    $('#hint').textContent='Ruta borrada. Escribe el origen o tócalo en el mapa.';const i=$('#plan input[data-i="0"]');if(i)i.focus()};
   if($('#pRev'))$('#pRev').onclick=()=>{st.reverse();PL.res=null;planUI();planDraw()};
   box.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{PL.pc=b.dataset.pc;planUI();if(PL.res)planGo()});
   box.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{PL.pt=b.dataset.pt;planUI();if(PL.res)planGo()});
@@ -1898,7 +1902,7 @@ function planDraw(){
   const gg=gN.selectAll('g.ps').data(st,d=>d.i+d.lab).join(en=>{const q=en.append('g').attr('class','ps');q.append('circle').attr('r',11);q.append('text').attr('dy',4);return q});
   gg.select('text').text(d=>d.lab);gg.classed('b',d=>d.lab=='B');
   scaleMarks()}
-$('#planBtn').onclick=()=>{PL.open=!PL.open;glShow(PL.open);if(PL.open&&!PL.stops.some(Boolean)){PL.pick=0;$('#hint').textContent='Escribe el origen o tócalo en el mapa.'}planUI();planDraw();if(PL.open)$('#plan').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('#planBtn').onclick=()=>{PL.open=!PL.open;setTimeout(render,0);if(PL.open&&!PL.res&&!PL.sel)setTimeout(()=>{const z=$('#zreset');if(z)z.click()},0);glShow(PL.open);if(PL.open&&!PL.stops.some(Boolean)){PL.pick=0;$('#hint').textContent='Escribe el origen o tócalo en el mapa.'}planUI();planDraw();if(PL.open)$('#plan').scrollIntoView({behavior:'smooth',block:'nearest'})};
 
 {const ua=navigator.userAgent;const os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(ua)?'and':/Mac/.test(ua)?'mac':/Windows/.test(ua)?'pc':'';
   if(os){const li=document.querySelector('.inst li[data-os="'+os+'"]');if(li){li.classList.add('me');li.parentNode.prepend(li)}}}
@@ -1981,8 +1985,8 @@ async function glEnsure(){
   for(const t of ['cuota','libre','terra'])glMap.addLayer({id:'ruta-'+t,type:'line',source:'ruta',filter:['==',['get','t'],t],
     paint:{'line-color':col[t],'line-width':['interpolate',['linear'],['zoom'],4,3,12,7],...(t=='cuota'?{}:{'line-dasharray':[2,1.2]})},layout:{'line-join':'round'}});
   glMap.addLayer({id:'pois',type:'circle',source:'pois',paint:{'circle-radius':['case',['get','near'],7,4.5],'circle-color':['get','col'],'circle-stroke-color':'#fff','circle-stroke-width':1.6,'circle-opacity':['case',['get','near'],1,.75]},
-    filter:['any',['get','near'],['>=',['zoom'],8]]});
-  glMap.addLayer({id:'pois-nom',type:'symbol',source:'pois',minzoom:8,filter:['any',['get','near'],['>=',['zoom'],10]],
+    filter:['==',['get','near'],true]});
+  glMap.addLayer({id:'pois-nom',type:'symbol',source:'pois',minzoom:8,filter:['==',['get','near'],true],
     layout:{'text-field':['concat',['get','ico'],' ',['get','n']],'text-font':['Noto Sans Regular'],'text-size':12,'text-offset':[0,1.1],'text-anchor':'top','text-optional':true,'text-max-width':10},
     paint:{'text-color':'#1c1f1e','text-halo-color':'#fff','text-halo-width':1.6}});
   glMap.on('click','pois',e=>{const f=e.features[0];poiPopup(f.properties,f.geometry.coordinates)});
