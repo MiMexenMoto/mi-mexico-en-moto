@@ -29,6 +29,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+button.badge{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.badge:focus-visible{outline:3px solid #17a2a6;outline-offset:2px}
+.lf{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;margin-bottom:8px;scrollbar-width:none}
+.lf button{flex:0 0 auto;white-space:nowrap}.lf button small{opacity:.7;font-size:12px}
+.lgx{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);margin-bottom:10px;display:grid;gap:8px}
+.lgx p{margin:0;color:var(--mut);font-size:14px;line-height:1.35}
+.lgx .bar{margin:4px 0 0}
+.lgx .vctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.clist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.clist button{width:100%;text-align:left;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
+.clist small{color:var(--mut)}
+.lgh{display:flex;gap:12px;align-items:center}.lgh svg{width:56px;height:56px;flex:0 0 auto}.lgh h3{margin:0}
+.cpl{list-style:none;margin:10px 0 6px;padding:0;display:grid;gap:4px;font-size:15px}.cpl li{color:var(--mut)}.cpl li.ok{color:var(--ink);font-weight:600}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:112px;gap:8px;max-height:460px;overflow:auto;padding:2px}
+.stile{position:relative;height:112px;padding-bottom:20px!important;border:1px solid var(--line);border-radius:12px;background:light-dark(#fff8ee,#24221f);padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;color:inherit;cursor:pointer;overflow:hidden}
+.stile .let{font-family:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:15px;line-height:1.05;text-align:center;letter-spacing:.5px;word-break:break-word}
+.stile .let i{font-style:normal;text-shadow:0 1px 0 rgba(0,0,0,.12)}
+.stile .let.sm{font-size:12.5px}.stile .cam{font-size:11px;color:var(--mut)}
+.stile small{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;line-height:1.2;padding:3px 4px;background:rgba(0,0,0,.04);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stile.has{padding:0!important;border-color:#17a2a6}.stile.has img{width:100%;height:100%;object-fit:cover}
+.stile.has small{background:rgba(0,0,0,.55);color:#fff}
+.selh{display:grid;gap:2px}.selbig{width:100%;max-height:60vh;object-fit:contain;border-radius:12px;margin-top:10px;background:#0002;cursor:zoom-in}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -55,7 +77,7 @@ header p{margin:2px 0 0;color:#cfe3e8;font-size:15px}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block}
 .st{fill:var(--land);stroke:var(--border);stroke-width:.8;vector-effect:non-scaling-stroke}
 .sc{stroke-width:.9;vector-effect:non-scaling-stroke;fill-opacity:.16;stroke-opacity:.5;pointer-events:none;transition:fill-opacity .2s}
-.m-plan .sc{fill-opacity:0!important;stroke-opacity:0!important}.m-plan .sl{display:none}
+.m-plan .sc,.m-rut .sc{fill-opacity:0!important;stroke-opacity:0!important}.m-plan .sl{display:none}
 .m-est .sc:not(.v){fill-opacity:0!important;stroke-opacity:0}
 .sc.v{fill-opacity:.68;stroke-opacity:1;stroke-width:2.2;filter:saturate(1.35)}
 .st.sel{stroke:#fff;stroke-width:2.5}
@@ -349,7 +371,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px}
 <ul class="list" id="pList"></ul>
 </div>
 <div class="spane" id="s-est" hidden><div class="grid32" id="g32"></div></div>
-<div class="spane" id="s-log" hidden><div class="badges" id="logros"></div></div>
+<div class="spane" id="s-log" hidden><div class="pf lf" id="logF"></div><div id="logX"></div><div class="badges" id="logros"></div><input type="file" accept="image/*" id="selfIn" hidden></div>
 <div class="spane" id="s-ano" hidden>
 <div class="pf"><select id="anoY" aria-label="Año"></select><button id="anoImg">Descargar imagen</button><button id="anoCopy">Copiar resumen</button><span id="anoMsg" class="lab"></span></div>
 <p class="lab" style="margin:6px 0 10px">En el celular también puedes mantener presionada la imagen para guardarla o compartirla.</p>
@@ -464,7 +486,7 @@ const SPAL=['#ff6fae','#b57bff','#ffa24c','#f5c518','#ff5e57','#e05ff0'];
 const SCOL=(()=>{const nb={};for(const [a,l] of Object.entries(ADJ))for(const b of l.split(' ')){(nb[a]=nb[a]||[]).push(b);(nb[b]=nb[b]||[]).push(a)}
   const out={};const order=Object.keys(nb).sort((a,b)=>nb[b].length-nb[a].length);
   order.forEach((c,i)=>{const used=new Set(nb[c].map(n=>out[n]));let k=i%SPAL.length;while(used.has(SPAL[k]))k=(k+1)%SPAL.length;out[c]=SPAL[k]});return out})();
-const PK={pm:{l:'Pueblo Mágico',c:'#e4007c'},ciudad:{l:'Ciudad',c:'#0e5468'},pueblo:{l:'Pueblo',c:'#7b4a1e'},otro:{l:'Lugar',c:'#5e625f'}};
+const PK={pm:{l:'Pueblo Mágico',c:'#e4007c'},ciudad:{l:'Ciudad',c:'#0e5468'},pueblo:{l:'Pueblo',c:'#7b4a1e'},otro:{l:'Lugar',c:'#5e625f'},camp:{l:'Acampada',c:'#2e7d32'}};
 const PRE=`Aguascalientes,21.88,-102.29,c,AGU;Mexicali,32.62,-115.45,c,BCN;Tijuana,32.51,-117.04,c,BCN;Ensenada,31.87,-116.60,c,BCN;La Paz,24.14,-110.31,c,BCS;Los Cabos,22.89,-109.91,c,BCS;Campeche,19.85,-90.53,c,CAM;Tuxtla Gutiérrez,16.75,-93.12,c,CHP;Chihuahua,28.63,-106.07,c,CHH;Ciudad Juárez,31.69,-106.42,c,CHH;Saltillo,25.42,-101.00,c,COA;Torreón,25.54,-103.41,c,COA;Colima,19.24,-103.72,c,COL;Ciudad de México,19.43,-99.13,c,CMX;Durango,24.02,-104.66,c,DUR;Guanajuato,21.02,-101.26,c,GUA;León,21.12,-101.68,c,GUA;San Miguel de Allende,20.91,-100.74,c,GUA;Chilpancingo,17.55,-99.50,c,GRO;Acapulco,16.85,-99.88,c,GRO;Pachuca,20.10,-98.76,c,HID;Guadalajara,20.67,-103.35,c,JAL;Puerto Vallarta,20.65,-105.23,c,JAL;Toluca,19.29,-99.66,c,MEX;Morelia,19.70,-101.19,c,MIC;Cuernavaca,18.92,-99.23,c,MOR;Tepic,21.50,-104.89,c,NAY;Monterrey,25.67,-100.31,c,NLE;Oaxaca,17.07,-96.72,c,OAX;Puerto Escondido,15.86,-97.07,c,OAX;Huatulco,15.77,-96.13,c,OAX;Puebla,19.04,-98.21,c,PUE;Querétaro,20.59,-100.39,c,QUE;Chetumal,18.50,-88.30,c,ROO;Cancún,21.16,-86.85,c,ROO;San Luis Potosí,22.15,-100.98,c,SLP;Culiacán,24.81,-107.39,c,SIN;Mazatlán,23.22,-106.42,c,SIN;Hermosillo,29.07,-110.96,c,SON;Villahermosa,17.99,-92.93,c,TAB;Ciudad Victoria,23.74,-99.14,c,TAM;Tampico,22.23,-97.86,c,TAM;Nuevo Laredo,27.48,-99.51,c,TAM;Tlaxcala,19.32,-98.24,c,TLA;Xalapa,19.54,-96.91,c,VER;Veracruz,19.17,-96.13,c,VER;Mérida,20.97,-89.62,c,YUC;Zacatecas,22.77,-102.58,c,ZAC;Acaxochitlán,20.16,-98.20,p,HID;Aculco,20.10,-99.83,p,MEX;Ahuacatlán,21.05,-104.49,p,NAY;Ajijic,20.30,-103.26,p,JAL;Álamos,27.03,-108.94,p,SON;Amatlán de Cañas,20.81,-104.40,p,NAY;Amealco,20.19,-100.14,p,QUE;Angangueo,19.62,-100.29,p,MIC;Aquismón,21.62,-99.02,p,SLP;Arteaga,25.45,-100.85,p,COA;Atlixco,18.91,-98.44,p,PUE;Bacalar,18.68,-88.39,p,ROO;Batopilas,27.03,-107.74,p,CHH;Bernal,20.74,-99.94,p,QUE;Bustamante,26.53,-100.51,p,NLE;Cadereyta,20.69,-99.82,p,QUE;Calvillo,21.85,-102.72,p,AGU;Candela,26.84,-100.66,p,COA;Candelaria,18.18,-91.05,p,CAM;Capulálpam,17.31,-96.45,p,OAX;Casas Grandes,30.37,-107.95,p,CHH;Chiapa de Corzo,16.71,-93.01,p,CHP;Chignahuapan,19.84,-98.03,p,PUE;Cholula,19.06,-98.30,p,PUE;Ciudad del Maíz,22.40,-99.60,p,SLP;Coatepec,19.45,-96.96,p,VER;Cocula,20.36,-103.82,p,JAL;Comala,19.32,-103.76,p,COL;Comitán,16.25,-92.13,p,CHP;Comonfort,20.72,-100.76,p,GUA;Compostela,21.24,-104.90,p,NAY;Copainalá,17.09,-93.21,p,CHP;Córdoba,18.88,-96.93,p,VER;Cosalá,24.41,-106.69,p,SIN;Coscomatepec,19.07,-97.05,p,VER;Cotija,19.81,-102.70,p,MIC;Cozumel,20.51,-86.95,p,ROO;Creel,27.75,-107.64,p,CHH;Cuatro Ciénegas,26.99,-102.07,p,COA;Cuetzalan,20.02,-97.52,p,PUE;Cuitzeo del Porvenir,19.97,-101.14,p,MIC;Dolores Hidalgo,21.16,-100.93,p,GUA;El Fuerte,26.42,-108.62,p,SIN;El Oro,19.80,-100.13,p,MEX;El Rosario,22.99,-105.86,p,SIN;Espita,21.01,-88.30,p,YUC;Frontera,18.53,-92.65,p,TAB;General Cepeda,25.38,-101.47,p,COA;General Terán,25.26,-99.68,p,NLE;General Zaragoza,23.97,-99.77,p,NLE;Guachochi,26.82,-107.07,p,CHH;Guadalupe,22.75,-102.52,p,ZAC;Guerrero,28.31,-100.38,p,COA;Hidalgo del Parral,26.93,-105.67,p,CHH;Huamantla,19.31,-97.92,p,TLA;Huasca de Ocampo,20.20,-98.58,p,HID;Huauchinango,20.18,-98.05,p,PUE;Huautla de Jiménez,18.13,-96.84,p,OAX;Huejotzingo,19.16,-98.41,p,PUE;Huichapan,20.38,-99.65,p,HID;Isla Aguada,18.78,-91.49,p,CAM;Isla Mujeres,21.23,-86.73,p,ROO;Ixcateopan de Cuauhtémoc,18.50,-99.79,p,GRO;Ixtapan de la Sal,18.84,-99.68,p,MEX;Ixtenco,19.25,-97.89,p,TLA;Ixtlán del Río,21.04,-104.37,p,NAY;Izamal,20.93,-89.02,p,YUC;Jala,21.10,-104.44,p,NAY;Jalpa de Cánovas,21.40,-101.94,p,GUA;Jalpan de Serra,21.22,-99.47,p,QUE;Jerez,22.65,-102.99,p,ZAC;Jilotepec,19.95,-99.53,p,MEX;Jiquilpan,19.99,-102.72,p,MIC;Juquila,16.24,-97.29,p,OAX;Lagos de Moreno,21.36,-101.93,p,JAL;Linares,24.86,-99.57,p,NLE;Loreto,26.01,-111.35,p,BCS;Magdalena de Kino,30.63,-110.96,p,SON;Malinalco,18.95,-99.49,p,MEX;Maní,20.39,-89.39,p,YUC;Mapimí,25.83,-103.85,p,DUR;Mascota,20.53,-104.79,p,JAL;Mazamitla,19.91,-103.02,p,JAL;Mazunte,15.67,-96.55,p,OAX;Metepec,19.26,-99.60,p,MEX;Metztitlán,20.60,-98.76,p,HID;Mexcaltitán,21.90,-105.48,p,NAY;Mier,26.43,-99.15,p,TAM;Mineral de Pozos,21.22,-100.50,p,GUA;Mineral del Chico,20.21,-98.73,p,HID;Mocorito,25.48,-107.92,p,SIN;Motul,21.10,-89.28,p,YUC;Múzquiz,27.88,-101.52,p,COA;Naolinco de Victoria,19.65,-96.87,p,VER;Nochistlán,21.36,-102.85,p,ZAC;Nombre de Dios,23.85,-104.25,p,DUR;Ocozocoautla de Espinosa,16.76,-93.37,p,CHP;Orizaba,18.85,-97.10,p,VER;Otumba,19.70,-98.76,p,MEX;Pabellón de Hidalgo,22.18,-102.35,p,AGU;Pahuatlán,20.28,-98.15,p,PUE;Palenque,17.51,-91.98,p,CHP;Palizada,18.25,-92.09,p,CAM;Papantla,20.45,-97.32,p,VER;Paracho,19.65,-102.05,p,MIC;Parras,25.44,-102.18,p,COA;Pátzcuaro,19.51,-101.61,p,MIC;Pinal de Amoles,21.13,-99.63,p,QUE;Pinos,22.30,-101.58,p,ZAC;Puerto Balleto (Islas Marías),21.65,-106.54,p,NAY;Real de Asientos,22.24,-102.09,p,AGU;Real de Catorce,23.69,-100.89,p,SLP;Real del Monte,20.14,-98.67,p,HID;Salvatierra,20.21,-100.88,p,GUA;San Blas,21.54,-105.29,p,NAY;San Carlos,27.96,-111.05,p,SON;San Cristóbal de las Casas,16.74,-92.64,p,CHP;San Ignacio,23.94,-106.42,p,SIN;San Joaquín,20.92,-99.57,p,QUE;San José de Gracia,22.15,-102.42,p,AGU;San Juan Teotihuacán y San Martín de las Pirámides,19.69,-98.86,p,MEX;San Pablo Villa de Mitla,16.92,-96.36,p,OAX;San Pedro y San Pablo Teposcolula,17.51,-97.49,p,OAX;San Sebastián del Oeste,20.76,-104.85,p,JAL;Santa Clara del Cobre,19.41,-101.64,p,MIC;Santa María del Río,21.80,-100.74,p,SLP;Santa Rosalía,27.34,-112.27,p,BCS;Santiago,25.42,-100.15,p,NLE;Sayula,19.88,-103.60,p,JAL;Sayulita,20.87,-105.44,p,NAY;Sisal,21.17,-90.03,p,YUC;Sombrerete,23.63,-103.64,p,ZAC;Tacámbaro,19.23,-101.46,p,MIC;Talpa de Allende,20.38,-104.82,p,JAL;Tapalpa,19.94,-103.76,p,JAL;Tapijulapa,17.46,-92.78,p,TAB;Taxco,18.56,-99.60,p,GRO;Teapa,17.55,-92.95,p,TAB;Tecate,32.57,-116.63,p,BCN;Tecozautla,20.53,-99.63,p,HID;Tekax,20.20,-89.29,p,YUC;Temacapulín,21.17,-102.73,p,JAL;Tepotzotlán,19.71,-99.22,p,MEX;Tepoztlán,18.98,-99.10,p,MOR;Tequila,20.88,-103.84,p,JAL;Tequisquiapan,20.52,-99.89,p,QUE;Tetela de Ocampo,19.82,-97.81,p,PUE;Teúl,21.46,-103.46,p,ZAC;Teziutlán,19.82,-97.36,p,PUE;Tierra Nueva,21.67,-100.57,p,SLP;Tlalpujahua,19.81,-100.17,p,MIC;Tlaltizapán de Zapata,18.69,-99.12,p,MOR;Tlaquepaque,20.64,-103.31,p,JAL;Tlatlauquitepec,19.85,-97.49,p,PUE;Tlaxco,19.61,-98.12,p,TLA;Tlayacapan,18.96,-98.98,p,MOR;Todos Santos,23.45,-110.22,p,BCS;Tonatico,18.80,-99.67,p,MEX;Tula,23.00,-99.72,p,TAM;Tulum,20.21,-87.47,p,ROO;Tzintzuntzan,19.63,-101.58,p,MIC;Ures,29.43,-110.39,p,SON;Valladolid,20.69,-88.20,p,YUC;Valle de Bravo,19.19,-100.13,p,MEX;Viesca,25.34,-102.80,p,COA;Villa del Carbón,19.73,-99.46,p,MEX;Villanueva,22.35,-102.88,p,ZAC;Xico,19.42,-97.01,p,VER;Xicotepec,20.28,-97.96,p,PUE;Xilitla,21.39,-98.99,p,SLP;Xochitepec,18.78,-99.23,p,MOR;Yuriria,20.21,-101.13,p,GUA;Zacatlán de las Manzanas,19.93,-97.96,p,PUE;Zempoala,19.92,-98.67,p,HID;Zihuatanejo,17.64,-101.55,p,GRO;Zimapán,20.74,-99.38,p,HID;Zozocolco,20.14,-97.58,p,VER`.split(';').map(s=>{const a=s.split(',');return{n:a[0],lat:+a[1],lon:+a[2],k:a[3]=='p'?'pm':'ciudad',s:a[4]}});
 
 let S={places:{},routes:{},states:{},wish:{},cfg:{},plans:{}};
@@ -790,7 +812,7 @@ function render(){
   if(path){
     gS.selectAll('path').classed('sel',d=>d.id.slice(3)==sel);
     gSc.selectAll('path').classed('v',d=>!!S.states[d.id.slice(3)]);
-    const planOn=!!($('#plan')&&!$('#plan').hidden);svg.classed('m-est',mode=='estados'&&!planOn).classed('m-plan',planOn||mode=='rutas');
+    const planOn=!!($('#plan')&&!$('#plan').hidden);svg.classed('m-est',mode=='estados'&&!planOn).classed('m-plan',planOn).classed('m-rut',mode=='rutas'&&!planOn);
     const segs=[];if(mode=='rutas'&&!planOn)for(const [id,r] of Object.entries(S.routes))if(showRoute(id,r))segsOf(r).forEach((s,i)=>{if(edit==id||mode!='rutas'||!RF.t||s.t==RF.t)segs.push({k:id+'_'+i,id,s,c:rcol(id,r)})});
     const dimF=d=>(edit&&d.id!=edit)||(!edit&&focus&&d.id!=focus);
     const dline=d=>path({type:'LineString',coordinates:d.s.pts});
@@ -1272,19 +1294,19 @@ const close=()=>{sheet.classList.remove('on');sh.innerHTML=''};
 sheet.onclick=e=>{if(e.target==sheet)close()};
 document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let pendingName='';
+let pendingName='',pendingKind='';
 function placeSheet(p){
   if(!p.id&&!p.n&&pendingName){p.n=pendingName;pendingName=''}
   const isNew=!p.id;
   sh.innerHTML=`<h3>${isNew?'Marcar lugar':'Editar lugar'}</h3><span class="lab">${esc(ST[p.st]||'')}</span>
   <label>Nombre<input id="fN" value="${esc(p.n||'')}" placeholder="Ej. Real de Catorce"></label>
-  <label>Tipo<select id="fK">${Object.entries(PK).map(([k,v])=>`<option value="${k}"${(p.k||'ciudad')==k?' selected':''}>${v.l}</option>`).join('')}</select></label>
+  <label>Tipo<select id="fK">${Object.entries(PK).map(([k,v])=>`<option value="${k}"${(p.k||pendingKind||'ciudad')==k?' selected':''}>${v.l}</option>`).join('')}</select></label>
   <label>Fecha de visita<input id="fD" type="date" value="${esc(p.d||today())}"></label>
   <label>Notas<textarea id="fO" placeholder="Dónde dormiste, gasolina, clima…">${esc(p.o||'')}</textarea></label>
   ${isNew?'':`<div class="sec2"><b>Fotos</b>${fotosHTML(p.fotos)}</div>`}
   ${(p.r||[]).filter(i=>S.routes[i]).length?`<p class="lab" style="margin:10px 0 0">Pasaste en: ${p.r.filter(i=>S.routes[i]).map(i=>esc(S.routes[i].n)+(S.routes[i].d?' ('+esc(S.routes[i].d)+')':'')).join(' · ')}</p>`:''}
   <div class="btns"><button class="pri" id="fS">${isNew?'Guardar':'Guardar cambios'}</button><button id="fC">Cancelar</button>${isNew?'':'<button class="del" id="fX">Eliminar</button>'}</div>`;
-  sheet.classList.add('on');if(isNew)setTimeout(()=>$('#fN').focus(),50);
+  sheet.classList.add('on');if(isNew)setTimeout(()=>$('#fN').focus(),50);pendingKind='';
   if(!isNew)bindFotos('places',p.id,()=>placeSheet(Object.assign({id:p.id},S.places[p.id])));
   $('#fC').onclick=close;
   $('#fS').onclick=()=>{
@@ -1516,25 +1538,184 @@ $('#stabs').onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const bs=[.
 /* ---------- logros ---------- */
 const REG={'Bajío':['AGU','GUA','QUE'],'Península de Yucatán':['CAM','YUC','ROO'],'Frontera norte':['BCN','SON','CHH','COA','NLE','TAM'],'Baja California completa':['BCN','BCS'],'Centro':['CMX','MEX','MOR','HID','TLA','PUE'],'Sureste':['OAX','CHP','TAB','VER']};
 const PAC=['BCN','BCS','SON','SIN','NAY','JAL','COL','MIC','GRO','OAX','CHP'],GOLF=['TAM','VER','TAB','CAM','YUC','ROO'];
+// carreteras legendarias: se logran al pasar (con tus GPX) cerca de todos sus puntos de control
+const ROADS=[
+['espinazo','Espinazo del Diablo','Carretera libre 40 Durango–Mazatlán, sobre el filo de la Sierra Madre Occidental','DUR',[['El Salto',-105.361,23.776],['La Ciudad',-105.692,23.727],['El Palmito',-105.833,23.567]]],
+['baluarte','Puente Baluarte','Autopista 40D Durango–Mazatlán: el puente atirantado sobre el río Baluarte','SIN',[['Puente Baluarte',-105.766,23.533]]],
+['milcumbres','Mil Cumbres','Carretera 15 de Morelia a Ciudad Hidalgo, curva tras curva entre bosques','MIC',[['Charo',-101.045,19.747],['Mirador Mil Cumbres',-100.801,19.667],['Ciudad Hidalgo',-100.556,19.693]]],
+['pasocortes','Paso de Cortés','El paso entre el Popocatépetl y el Iztaccíhuatl, a unos 3,600 m','MEX',[['Amecameca',-98.766,19.126],['Paso de Cortés',-98.6454,19.0853]]],
+['maltrata','Cumbres de Maltrata','Autopista 150D: la bajada de la meseta poblana hacia Orizaba','VER',[['Esperanza',-97.36,18.858],['Cumbres de Maltrata',-97.286,18.827],['Ciudad Mendoza',-97.18,18.80]]],
+['acultzingo','Cumbres de Acultzingo','Carretera libre 150 Tehuacán–Orizaba, la cuesta de carriles cruzados','VER',[['Puerto del Aire',-97.337,18.697],['Acultzingo',-97.312,18.716],['Ciudad Mendoza',-97.18,18.80]]],
+['sierragorda','Sierra Gorda','Carretera 120 hacia Jalpan, entre bosque de niebla y misiones','QUE',[['Vizarrón',-99.719,20.834],['Pinal de Amoles',-99.63,21.131],['Jalpan de Serra',-99.472,21.217]]],
+['huasteca','Huasteca Potosina','Carretera 85 de Ciudad Valles a Tamazunchale, entre selva y ríos','SLP',[['Ciudad Valles',-99.006,21.981],['Axtla',-98.872,21.433],['Tamazunchale',-98.788,21.26]]],
+['rumorosa','La Rumorosa','Carretera 2 Tecate–Mexicali: la bajada de la Sierra de Juárez a la Laguna Salada','BCN',[['Tecate',-116.618,32.574],['La Rumorosa',-116.049,32.541],['Bajada a la Laguna Salada',-115.975,32.58]]],
+['escenica','Escénica Tijuana–Ensenada','Autopista 1D pegada a los acantilados del Pacífico','BCN',[['Rosarito',-117.056,32.36],['La Misión',-116.87,32.103],['El Sauzal',-116.691,31.889]]],
+['transpeninsular','La Transpeninsular','Carretera 1: toda la península, de Ensenada a Cabo San Lucas (puede ser en varios viajes)','BCS',[['Ensenada',-116.601,31.875],['Cataviña',-114.716,29.727],['Guerrero Negro',-114.04,27.97],['Loreto',-111.353,26.007],['La Paz',-110.312,24.142],['Cabo San Lucas',-109.919,22.889]]],
+['divisadero','Barrancas del Cobre','De Creel a Divisadero, al borde de las barrancas','CHH',[['Creel',-107.635,27.75],['Divisadero',-107.82,27.53]]],
+['batopilas','Bajada a Batopilas','De Creel al fondo de la barranca, pasando por La Bufa','CHH',[['Creel',-107.635,27.75],['Samachique',-107.54,27.30],['Batopilas',-107.74,27.03]]],
+['mex16','Sierra de Basaseachi','Carretera 16 Chihuahua–Hermosillo cruzando la Sierra Madre','SON',[['Basaseachi',-108.212,28.211],['Maycoba',-108.669,28.396],['Yécora',-108.925,28.366]]],
+['sanjose','San José del Pacífico','Carretera 175 de Oaxaca a Pochutla por la Sierra Sur','OAX',[['Miahuatlán',-96.596,16.336],['San José del Pacífico',-96.502,16.161],['Pochutla',-96.477,15.749]]],
+['soladevega','Sola de Vega','Carretera 131 Oaxaca–Puerto Escondido, de las más sinuosas del sur','OAX',[['Sola de Vega',-96.981,16.514],['San Gabriel Mixtepec',-97.078,16.092],['Puerto Escondido',-97.07,15.862]]],
+['palenque199','San Cristóbal–Palenque','Carretera 199 por Ocosingo y Agua Azul, de la montaña a la selva','CHP',[['San Cristóbal',-92.64,16.735],['Ocosingo',-92.097,16.902],['Palenque',-91.985,17.508]]],
+['fronteriza','Fronteriza del Sur','Carretera 307 junto a Guatemala, de Montebello a la Selva Lacandona','CHP',[['Lagos de Montebello',-91.705,16.104],['Benemérito de las Américas',-90.656,16.507],['Crucero Corozal',-91.055,16.817]]],
+['costamich','Costa de Michoacán','Carretera 200 entre acantilados y playas vírgenes','MIC',[['Caleta de Campos',-102.743,18.075],['Maruata',-103.334,18.27],['Faro de Bucerías',-103.503,18.36]]],
+['tresmarias','Tres Marías','La subida entre la Ciudad de México y Cuernavaca, rodada clásica de fin de semana','MOR',[['Topilejo',-99.138,19.201],['Tres Marías',-99.236,19.046]]],
+['mazamitla','Tuxcueca–Mazamitla','De la orilla del Lago de Chapala a la Sierra del Tigre','JAL',[['Tuxcueca',-103.186,20.152],['Mazamitla',-103.02,19.915]]],
+['catorce','Túnel de Real de Catorce','El túnel Ogarrio y el empedrado al pueblo minero','SLP',[['Real de Catorce',-100.885,23.69]]],
+['cuetzalan','Sierra Norte de Puebla','De Zacapoaxtla a Cuetzalan entre neblina y cafetales','PUE',[['Zacapoaxtla',-97.588,19.869],['Cuetzalan',-97.522,20.02]]],
+['tuito','Vallarta–El Tuito','Carretera 200 al sur de Puerto Vallarta, del mar a la sierra','JAL',[['Mismaloya',-105.289,20.532],['El Tuito',-105.317,20.318]]],
+].map(([id,n,d,s,cp])=>({id,n,d,s,cp:cp.map(([n,lon,lat])=>({n,lon,lat}))}));
+const CAPS=[['AGU','Aguascalientes',-102.29,21.88],['BCN','Mexicali',-115.45,32.62],['BCS','La Paz',-110.31,24.14],['CAM','Campeche',-90.53,19.85],['CHP','Tuxtla Gutiérrez',-93.12,16.75],['CHH','Chihuahua',-106.07,28.63],['COA','Saltillo',-101.00,25.42],['COL','Colima',-103.72,19.24],['CMX','Ciudad de México',-99.13,19.43],['DUR','Durango',-104.66,24.02],['GUA','Guanajuato',-101.26,21.02],['GRO','Chilpancingo',-99.50,17.55],['HID','Pachuca',-98.74,20.12],['JAL','Guadalajara',-103.35,20.67],['MEX','Toluca',-99.66,19.29],['MIC','Morelia',-101.19,19.70],['MOR','Cuernavaca',-99.23,18.92],['NAY','Tepic',-104.89,21.50],['NLE','Monterrey',-100.31,25.67],['OAX','Oaxaca',-96.72,17.06],['PUE','Puebla',-98.20,19.04],['QUE','Querétaro',-100.39,20.59],['ROO','Chetumal',-88.30,18.50],['SLP','San Luis Potosí',-100.98,22.15],['SIN','Culiacán',-107.39,24.80],['SON','Hermosillo',-110.96,29.07],['TAB','Villahermosa',-92.93,17.99],['TAM','Ciudad Victoria',-99.15,23.74],['TLA','Tlaxcala',-98.24,19.32],['VER','Xalapa',-96.91,19.54],['YUC','Mérida',-89.62,20.97],['ZAC','Zacatecas',-102.58,22.77]].map(([s,n,lon,lat])=>({s,n,lon,lat}));
+const pts_=a=>a.map(([n,lon,lat])=>({n,lon,lat}));
+const ARQ=pts_([['Teotihuacán',-98.844,19.692],['Chichén Itzá',-88.569,20.683],['Palenque',-92.046,17.484],['Monte Albán',-96.768,17.044],['Tulum',-87.429,20.215],['El Tajín',-97.378,20.448],['Uxmal',-89.771,20.359],['Calakmul',-89.811,18.105],['Paquimé',-107.947,30.367],['Mitla',-96.359,16.926],['Cholula',-98.302,19.057],['Xochicalco',-99.296,18.804],['Ek Balam',-88.137,20.891],['Toniná',-92.009,16.898]]);
+const NAT=pts_([['Cañón del Sumidero',-93.08,16.80],['Hierve el Agua',-96.276,16.866],['Cascadas de Agua Azul',-92.113,17.257],['Grutas de Tolantongo',-98.999,20.65],['Peña de Bernal',-99.94,20.74],['Cascada de Basaseachi',-108.208,28.177],['Laguna de Bacalar',-88.39,18.67],['Nevado de Toluca',-99.77,19.12],['Santuario de la Mariposa Monarca',-100.27,19.59],['Lagos de Montebello',-91.68,16.11],['Cañón de la Huasteca',-100.47,25.62],['Las Pozas de Xilitla',-98.99,21.40],['Barrancas del Cobre',-107.82,27.53],['Sótano de las Golondrinas',-99.10,21.60]]);
+const EXT=pts_([['Tijuana (noroeste)',-117.03,32.53],['Los Algodones (norte)',-114.73,32.72],['Ciudad Hidalgo, Chiapas (sur)',-92.15,14.68],['Cancún (este)',-86.85,21.16]]);
+const FNORTE=pts_([['Tijuana',-117.03,32.53],['Mexicali',-115.45,32.62],['Nogales',-110.94,31.31],['Ciudad Juárez',-106.42,31.69],['Piedras Negras',-100.52,28.70],['Nuevo Laredo',-99.51,27.48],['Reynosa',-98.29,26.08],['Matamoros',-97.50,25.87]]);
+const FSUR=pts_([['Ciudad Hidalgo',-92.15,14.68],['Ciudad Cuauhtémoc',-91.99,15.66],['Chetumal',-88.30,18.50]]);
+
+// índice de los lugares por donde has pasado (rutas cada ~1 km y lugares marcados)
+let VIX=null;
+function visitIndex(){
+  const key=Object.entries(S.routes).map(([i,r])=>i+':'+(r.kmT?r.kmT.total:0)).join('|')+'#'+Object.keys(S.places).length;
+  if(VIX&&VIX.key==key)return VIX;
+  const G=new Map();const put=(lon,lat)=>{const k=Math.floor(lon*10)+','+Math.floor(lat*10);let a=G.get(k);if(!a)G.set(k,a=[]);a.push(lon,lat)};
+  for(const r of Object.values(S.routes))for(const sg of segsOf(r)){const p=sg.pts;
+    for(let i=0;i<p.length;i++){put(p[i][0],p[i][1]);if(i){const d=kmXY(p[i-1],p[i]);if(d>1){const n=Math.ceil(d);for(let j=1;j<n;j++)put(p[i-1][0]+(p[i][0]-p[i-1][0])*j/n,p[i-1][1]+(p[i][1]-p[i-1][1])*j/n)}}}}
+  for(const p of Object.values(S.places))if(isFinite(p.lon)&&isFinite(p.lat))put(+p.lon,+p.lat);
+  return VIX={key,G};
+}
+function wasNear(lon,lat,R){const {G}=visitIndex();const cx=Math.floor(lon*10),cy=Math.floor(lat*10),c=Math.cos(lat*Math.PI/180);
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=G.get((cx+i)+','+(cy+j));if(!a)continue;
+    for(let k=0;k<a.length;k+=2)if(Math.hypot((a[k]-lon)*c,a[k+1]-lat)*111.2<=R)return true}
+  return false}
+const LGc=()=>(S.cfg&&S.cfg.logros)||{};
+const SELF=()=>((S.cfg&&S.cfg.selfies)||{}).m||{};
+const roadDone=rd=>{const hit=rd.cp.map(p=>wasNear(p.lon,p.lat,p.n=='Paso de Cortés'?2.5:3));const man=!!(LGc().m||{})[rd.id];return {hit,man,ok:man||hit.every(Boolean),v:man?rd.cp.length:hit.filter(Boolean).length}};
+const PMALL=()=>PRE.filter(p=>p.k=='pm');
+const LCAT={all:'Todos',car:'Carreteras',pm:'Pueblos Mágicos',sel:'Selfies',camp:'Acampadas',lug:'Lugares',km:'Kilómetros'};
+let LF='all';
 function logros(){
   const rt=Object.values(S.routes),st=Object.keys(S.states).filter(c=>ST[c]);
   const pm=PRE.filter(p=>p.k=='pm'&&visitedPM(p)).length;const km={cuota:0,libre:0,terra:0};rt.forEach(r=>{const b=kmBy(r);for(const k in km)km[k]+=b[k]});const tot=km.cuota+km.libre+km.terra;
   const eMax=Math.max(0,...rt.map(r=>r.stats&&r.stats.eMax||0)),longest=Math.max(0,...rt.map(kmR));
-  const L=[];const add=(t,d,v,goal,ic)=>L.push({t,d,v:Math.min(v,goal),goal,ic,ok:v>=goal});
-  [[1,'Primer Pueblo Mágico'],[5,'5 Pueblos Mágicos'],[10,'10 Pueblos Mágicos'],[25,'25 Pueblos Mágicos'],[50,'50 Pueblos Mágicos'],[100,'100 Pueblos Mágicos'],[177,'Los 177 Pueblos Mágicos']].forEach(([g,t])=>add(t,'Pueblos Mágicos visitados',pm,g,'PM'));
-  [[5,'5 estados'],[10,'10 estados'],[20,'20 estados'],[32,'Las 32 entidades']].forEach(([g,t])=>add(t,'Estados recorridos',st.length,g,'MX'));
-  [[1000,'1,000 km'],[5000,'5,000 km'],[10000,'10,000 km'],[25000,'25,000 km']].forEach(([g,t])=>add(t,'Km rodados en total',tot,g,'KM'));
-  [[100,'100 km de terracería'],[500,'500 km de terracería'],[1000,'Rey de la terracería']].forEach(([g,t])=>add(t,'Km de terracería',km.terra,g,'TR'));
-  for(const [n,l] of Object.entries(REG))add(n,'Todos sus estados',l.filter(c=>S.states[c]).length,l.length,'RG');
-  add('Costa a costa','Un estado del Pacífico y uno del Golfo o Caribe',(PAC.some(c=>S.states[c])?1:0)+(GOLF.some(c=>S.states[c])?1:0),2,'CC');
-  add('Gran travesía','Una sola ruta de 1,000 km o más',longest,1000,'GT');
-  add('Techo de México','Pasar por encima de 3,000 m de altitud',eMax,3000,'AL');
-  add('Viajero frecuente','10 rutas en la bitácora',rt.length,10,'RT');
+  const L=[];const add=(cat,t,d,v,goal,ic,x)=>L.push(Object.assign({cat,t,d,v:Math.min(v,goal),goal,ic,ok:v>=goal},x||{}));
+  // Pueblos Mágicos
+  [[1,'Primer Pueblo Mágico'],[5,'5 Pueblos Mágicos'],[10,'10 Pueblos Mágicos'],[25,'25 Pueblos Mágicos'],[50,'50 Pueblos Mágicos'],[100,'100 Pueblos Mágicos'],[177,'Los 177 Pueblos Mágicos']].forEach(([g,t])=>add('pm',t,'Pueblos Mágicos visitados',pm,g,'PM'));
+  const stPM=Object.keys(ST).filter(c=>pmOf(c).length&&pmOf(c).every(visitedPM)).length;
+  add('pm','Estado mágico completo','Todos los Pueblos Mágicos de un estado',stPM,1,'✨');
+  // selfies con las letras
+  const sm=SELF(),PA=PMALL(),ns=PA.filter(p=>sm[p.n]).length;
+  [[1,'Primera selfie con las letras'],[10,'10 selfies con letras'],[25,'25 selfies con letras'],[50,'50 selfies con letras'],[100,'100 selfies con letras'],[177,'Las 177 letras']].forEach(([g,t])=>add('sel',t,'Selfies con las letras de los Pueblos Mágicos',ns,g,'📸'));
+  const stS=Object.keys(ST).filter(c=>pmOf(c).length&&pmOf(c).every(p=>sm[p.n])).length;
+  add('sel','Álbum de un estado','Selfie en las letras de todos los Pueblos Mágicos de un estado',stS,1,'🖼️');
+  // carreteras legendarias
+  let nr=0;for(const rd of ROADS){const r=roadDone(rd);if(r.ok)nr++;add('car',rd.n,rd.d,r.v,rd.cp.length,'🛣️',{road:rd,cp:rd.cp.map((p,i)=>({n:p.n,ok:r.man||r.hit[i]})),man:r.man})}
+  [[1,'Primera carretera legendaria'],[5,'5 carreteras legendarias'],[10,'10 carreteras legendarias'],[ROADS.length,'Todas las legendarias']].forEach(([g,t])=>add('car',t,'Carreteras famosas recorridas',nr,g,'🏁'));
+  // acampadas
+  const camps=Object.values(S.places).filter(p=>p.k=='camp');
+  [[1,'Primera acampada'],[5,'5 noches de campamento'],[10,'10 acampadas'],[25,'25 acampadas'],[50,'Nómada: 50 acampadas']].forEach(([g,t])=>add('camp',t,'Acampadas registradas',camps.length,g,'⛺'));
+  add('camp','Campista viajero','Acampar en 5 estados distintos',new Set(camps.map(p=>p.st).filter(Boolean)).size,5,'🏕️');
+  add('camp','Campista de todo el año','Acampar en las 4 estaciones',new Set(camps.map(p=>{const m=+(p.d||'').slice(5,7);return m?['inv','pri','pri','pri','ver','ver','ver','oto','oto','oto','inv','inv'][(m+10)%12]:''}).filter(Boolean)).size,4,'🌗');
+  // lugares
+  [[5,'5 estados'],[10,'10 estados'],[20,'20 estados'],[32,'Las 32 entidades']].forEach(([g,t])=>add('lug',t,'Estados recorridos',st.length,g,'MX'));
+  for(const [n,l] of Object.entries(REG))add('lug',n,'Todos sus estados',l.filter(c=>S.states[c]).length,l.length,'RG');
+  add('lug','Costa a costa','Un estado del Pacífico y uno del Golfo o Caribe',(PAC.some(c=>S.states[c])?1:0)+(GOLF.some(c=>S.states[c])?1:0),2,'CC');
+  const col=(list,R)=>list.map(p=>({n:p.n,ok:wasNear(p.lon,p.lat,R)}));
+  const cap=col(CAPS,8),nc=cap.filter(x=>x.ok).length;
+  [[5,'5 capitales'],[16,'Media República: 16 capitales'],[32,'Las 32 capitales']].forEach(([g,t])=>add('lug',t,'Capitales de estado visitadas',nc,g,'🏛️',{cp:cap}));
+  const arq=col(ARQ,4),na=arq.filter(x=>x.ok).length;
+  [[1,'Explorador de ruinas'],[5,'Arqueólogo: 5 zonas'],[ARQ.length,'Gran arqueólogo']].forEach(([g,t])=>add('lug',t,'Zonas arqueológicas famosas',na,g,'🗿',{cp:arq}));
+  const nat=col(NAT,5),nn_=nat.filter(x=>x.ok).length;
+  [[1,'Maravilla natural'],[5,'5 maravillas naturales'],[NAT.length,'Todas las maravillas']].forEach(([g,t])=>add('lug',t,'Cañones, cascadas, lagos y volcanes',nn_,g,'🌋',{cp:nat}));
+  const ex=col(EXT,10);add('lug','Los 4 extremos','Noroeste, norte, sur y este de México',ex.filter(x=>x.ok).length,4,'🧭',{cp:ex});
+  const fn=col(FNORTE,10);add('lug','Frontera norte de punta a punta','Las ciudades fronterizas de Tijuana a Matamoros',fn.filter(x=>x.ok).length,FNORTE.length,'🌵',{cp:fn});
+  const fs=col(FSUR,10);add('lug','Frontera sur','Las tres puertas del sur',fs.filter(x=>x.ok).length,FSUR.length,'🌴',{cp:fs});
+  const pls=Object.values(S.places);
+  [[10,'10 ciudades'],[25,'25 ciudades'],[50,'50 ciudades']].forEach(([g,t])=>add('lug',t,'Ciudades por las que pasaste',pls.filter(p=>p.k=='ciudad').length,g,'🏙️'));
+  [[25,'25 pueblos'],[100,'100 pueblos'],[250,'250 pueblos']].forEach(([g,t])=>add('lug',t,'Pueblos y lugares por los que pasaste',pls.filter(p=>p.k=='pueblo'||p.k=='otro').length,g,'🏘️'));
+  // kilómetros
+  [[1000,'1,000 km'],[5000,'5,000 km'],[10000,'10,000 km'],[25000,'25,000 km'],[50000,'50,000 km'],[100000,'100,000 km']].forEach(([g,t])=>add('km',t,'Km rodados en total',tot,g,'KM'));
+  [[100,'100 km de terracería'],[500,'500 km de terracería'],[1000,'Rey de la terracería']].forEach(([g,t])=>add('km',t,'Km de terracería',km.terra,g,'TR'));
+  [[1000,'Rutero libre'],[5000,'5,000 km por la libre']].forEach(([g,t])=>add('km',t,'Km por carretera libre',km.libre,g,'LB'));
+  add('km','Gran travesía','Una sola ruta de 1,000 km o más',longest,1000,'GT');
+  add('km','Techo de México','Pasar por encima de 3,000 m de altitud',eMax,3000,'AL');
+  add('km','Entre las nubes','Pasar por encima de 3,500 m de altitud',eMax,3500,'☁️');
+  [[10,'Viajero frecuente'],[50,'50 rutas'],[100,'100 rutas']].forEach(([g,t])=>add('km',t,'Rutas en la bitácora',rt.length,g,'RT'));
   return L;
 }
-const medal=(ic,ok)=>`<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M18 2h8l4 14h-8zM30 2h8l-4 14h-8z" fill="${ok?'#0e5468':'#999'}"/><circle cx="28" cy="34" r="19" fill="${ok?'#f5c518':'#ccc'}" stroke="${ok?'#b8860b':'#999'}" stroke-width="3"/><text x="28" y="35" text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="15" fill="${ok?'#5a3d00':'#666'}">${ic}</text></svg>`;
-function renderLog(){const L=logros();const ok=L.filter(x=>x.ok).length;
-  $('#logros').innerHTML=`<p style="grid-column:1/-1;margin:0;font-weight:600">${ok} de ${L.length} logros</p>`+L.sort((a,b)=>(b.ok-a.ok)||(b.v/b.goal-a.v/a.goal)).map(x=>`<div class="badge${x.ok?'':' off'}">${medal(x.ic,x.ok)}<b>${esc(x.t)}</b><small>${esc(x.d)}</small><div class="bar"><b style="width:${x.v/x.goal*100}%"></b></div><small>${x.ok?'Logrado':fmt(x.v)+' / '+fmt(x.goal)}</small></div>`).join('')}
+const medal=(ic,ok)=>{const emo=/[^\x00-\x7f]/.test(ic);return `<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M18 2h8l4 14h-8zM30 2h8l-4 14h-8z" fill="${ok?'#0e5468':'#999'}"/><circle cx="28" cy="34" r="19" fill="${ok?'#f5c518':'#ccc'}" stroke="${ok?'#b8860b':'#999'}" stroke-width="3"/><text x="28" y="${emo?36:35}" text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="${emo?19:15}" fill="${ok?'#5a3d00':'#666'}">${ic}</text></svg>`};
+let LOGL=[];
+function renderLog(){const all=logros();LOGL=all;
+  const L=LF=='all'?all:all.filter(x=>x.cat==LF);const ok=L.filter(x=>x.ok).length;
+  $('#logF').innerHTML=Object.entries(LCAT).map(([k,v])=>{const a=k=='all'?all:all.filter(x=>x.cat==k);return `<button data-lf="${k}" aria-pressed="${LF==k}">${v} <small>${a.filter(x=>x.ok).length}/${a.length}</small></button>`}).join('');
+  $('#logF').querySelectorAll('button').forEach(b=>b.onclick=()=>{LF=b.dataset.lf;renderLog()});
+  $('#logX').innerHTML=LF=='sel'?selfieCard():LF=='camp'?`<div class="lgx"><p>Registra dónde acampaste: toca el botón y luego el lugar en el mapa. Cuentan para estos logros.</p><button class="pri" id="campAdd">⛺ Registrar acampada</button>${campList()}</div>`:LF=='car'?`<div class="lgx"><p>Se logran solas cuando tus GPX pasan por todos sus puntos de control. Toca una para ver cuáles te faltan, planearla o marcarla si ya la recorriste antes de usar la app.</p></div>`:'';
+  if(LF=='sel')bindSelfies();
+  if($('#campAdd'))$('#campAdd').onclick=()=>{placing=true;pendingKind='camp';$('#hint').textContent='Toca en el mapa dónde acampaste (acerca primero para más precisión).';window.scrollTo({top:0,behavior:'smooth'});toast('Toca en el mapa el lugar de tu acampada')};
+  document.querySelectorAll('#logX [data-camp]').forEach(b=>b.onclick=()=>{const p=S.places[b.dataset.camp];if(p)placeSheet(Object.assign({id:b.dataset.camp},p))});
+  const sorted=L.map((x,i)=>Object.assign(x,{i:all.indexOf(x)})).sort((a,b)=>(b.ok-a.ok)||(b.v/b.goal-a.v/a.goal));
+  $('#logros').innerHTML=`<p style="grid-column:1/-1;margin:0;font-weight:600">${ok} de ${L.length} logros${LF=='all'?'':' en '+LCAT[LF].toLowerCase()}</p>`+sorted.map(x=>`<button type="button" class="badge${x.ok?'':' off'}" data-li="${x.i}">${medal(x.ic,x.ok)}<b>${esc(x.t)}</b><small>${esc(x.d)}</small><div class="bar"><b style="width:${x.v/x.goal*100}%"></b></div><small>${x.ok?(x.man?'Marcada por ti':'Logrado'):fmt(x.v)+' / '+fmt(x.goal)}</small></button>`).join('');
+  $('#logros').querySelectorAll('.badge').forEach(b=>b.onclick=()=>logSheet(LOGL[+b.dataset.li]));
+}
+function campList(){const c=Object.entries(S.places).filter(([i,p])=>p.k=='camp').sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
+  return c.length?`<ul class="clist">${c.map(([i,p])=>`<li><button data-camp="${esc(i)}">⛺ <b>${esc(p.n)}</b> <small>${esc(ST[p.st]||'')}${p.d?' · '+esc(p.d):''}</small></button></li>`).join('')}</ul>`:''}
+function logSheet(x){if(!x)return;
+  const rd=x.road;
+  sh.innerHTML=`<div class="lgh">${medal(x.ic,x.ok)}<div><h3>${esc(x.t)}</h3><span class="lab">${esc(x.d)}${rd&&ST[rd.s]?' · '+esc(ST[rd.s]):''}</span></div></div>
+  <div class="bar" style="margin:10px 0 4px"><b style="width:${x.v/x.goal*100}%"></b></div><p class="lab" style="margin:0">${x.ok?(x.man?'Marcada por ti como recorrida':'¡Logrado!'):fmt(x.v)+' de '+fmt(x.goal)}</p>
+  ${x.cp?`<ul class="cpl">${x.cp.map(p=>`<li class="${p.ok?'ok':''}">${p.ok?'✓':'○'} ${esc(p.n)}</li>`).join('')}</ul>`:''}
+  ${rd?'<p class="lab">Cuenta cuando alguna de tus rutas pasa a unos 3 km de cada punto de control (puede ser en viajes distintos).</p>':''}
+  <div class="btns">${rd?`<button class="pri" id="lgP">Planear esta carretera</button><button id="lgM">${x.man?'Quitar marca manual':'Ya la recorrí'}</button>`:''}${x.cat=='sel'?'<button class="pri" id="lgS">Ver mis selfies</button>':''}${x.cat=='camp'?'<button class="pri" id="lgC">Registrar acampada</button>':''}<button id="lgX">Cerrar</button></div>`;
+  sheet.classList.add('on');$('#lgX').onclick=close;
+  if($('#lgS'))$('#lgS').onclick=()=>{close();LF='sel';renderLog()};
+  if($('#lgC'))$('#lgC').onclick=()=>{close();LF='camp';renderLog();setTimeout(()=>$('#campAdd')&&$('#campAdd').click(),0)};
+  if(rd){
+    $('#lgM').onclick=()=>{const c=Object.assign({},LGc());c.m=Object.assign({},c.m||{});if(c.m[rd.id])delete c.m[rd.id];else c.m[rd.id]=Date.now();write('cfg','logros',c);close();renderLog();toast(c.m[rd.id]?rd.n+' marcada como recorrida':'Marca quitada')};
+    $('#lgP').onclick=()=>{close();PL.open=true;PL.sel=null;PL.res=null;PL.stops=rd.cp.map(p=>({n:p.n,lon:p.lon,lat:p.lat}));if(PL.stops.length<2)PL.stops=[null,PL.stops[0]];
+      if(!PL.stops[0]){PL.pick=0;$('#hint').textContent='Elige de dónde sales: escríbelo o tócalo en el mapa.'}
+      planUI();planDraw();$('#plan').scrollIntoView({behavior:'smooth',block:'start'});readyHint()};
+  }
+}
+/* selfies con las letras de los Pueblos Mágicos */
+let SQ='',SFt='',SSt='';
+const LCOL=['#e4007c','#f39c12','#17a2a6','#8e44ad','#2e9e4f','#e74c3c','#1f6fb2'];
+const letras=n=>[...n.toUpperCase()].map((ch,i)=>ch==' '?' ':`<i style="color:${LCOL[i%LCOL.length]}">${esc(ch)}</i>`).join('');
+function selfieCard(){const sm=SELF(),PA=PMALL();const n=PA.filter(p=>sm[p.n]).length;
+  const sts=[...new Set(PA.map(p=>p.s))].sort((a,b)=>(ST[a]||'').localeCompare(ST[b]||'','es'));
+  return `<div class="lgx sel"><div class="selh"><b>📸 ${n} de ${PA.length} letras</b><div class="bar"><b style="width:${n/PA.length*100}%"></b></div></div>
+  <p>Tómate una selfie con las letras monumentales de cada Pueblo Mágico y súbela aquí. Si aún no lo tenías como visitado, se marca solo.</p>
+  <div class="vctl"><input id="sQ" type="search" placeholder="Buscar Pueblo Mágico" value="${esc(SQ)}"><select id="sSt"><option value="">Todos los estados</option>${sts.map(c=>`<option value="${c}"${c==SSt?' selected':''}>${esc(ST[c])}</option>`).join('')}</select></div>
+  <div class="pf" id="sFt"><button data-f="" aria-pressed="${!SFt}">Todos</button><button data-f="si" aria-pressed="${SFt=='si'}">Con selfie</button><button data-f="no" aria-pressed="${SFt=='no'}">Me faltan</button><button data-f="vis" aria-pressed="${SFt=='vis'}">Visitados sin selfie</button></div>
+  <div class="sgrid" id="sGrid"></div></div>`}
+function selfieGrid(){const sm=SELF(),q=nn(SQ||'');
+  const ps=PMALL().filter(p=>(!SSt||p.s==SSt)&&(!q||nn(p.n).includes(q))&&(!SFt||(SFt=='si'?sm[p.n]:SFt=='no'?!sm[p.n]:!sm[p.n]&&visitedPM(p)))).sort((a,b)=>(!!sm[b.n]-!!sm[a.n])||a.n.localeCompare(b.n,'es'));
+  const g=$('#sGrid');if(!g)return;
+  g.innerHTML=ps.length?ps.map(p=>{const f=sm[p.n];return `<button class="stile${f?' has':''}" data-pm="${esc(p.n)}" aria-label="${esc(p.n)}${f?' (con selfie)':' (sin selfie)'}">${f?`<img alt="" data-sid="${esc(f.id)}">`:`<span class="let${p.n.length>11?' sm':''}">${letras(p.n)}</span><span class="cam">＋ Selfie</span>`}<small>${esc(p.n)} · ${p.s}</small></button>`}).join(''):'<p class="lab">Nada con ese filtro.</p>';
+  g.querySelectorAll('img[data-sid]').forEach(im=>fotoSet(im,im.dataset.sid));
+  g.querySelectorAll('.stile').forEach(b=>b.onclick=()=>{const p=PMALL().find(x=>x.n==b.dataset.pm);if(!p)return;if(SELF()[p.n])selfieSheet(p);else pickSelfie(p)});
+}
+function bindSelfies(){selfieGrid();
+  $('#sQ').oninput=e=>{SQ=e.target.value;selfieGrid()};$('#sSt').onchange=e=>{SSt=e.target.value;selfieGrid()};
+  $('#sFt').querySelectorAll('button').forEach(b=>b.onclick=()=>{SFt=b.dataset.f;$('#sFt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));selfieGrid()})}
+function pickSelfie(p){const inp=$('#selfIn');inp.value='';inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;toast('Subiendo selfie de '+p.n+'…');
+    try{const id=await fotoUp(f);const c=Object.assign({},(S.cfg&&S.cfg.selfies)||{});c.m=Object.assign({},c.m||{});const old=c.m[p.n];c.m[p.n]={id,d:today()};write('cfg','selfies',c);if(old&&old.id)fotoDel(old.id);
+      let extra='';if(!visitedPM(p)){const pid=uid();write('places',pid,{n:p.n,k:'pm',d:today(),o:'Selfie con las letras',lat:p.lat,lon:p.lon,st:p.s,auto:false});if(p.s&&!S.states[p.s])toggleState(p.s,true);extra=' · marcado como visitado'}
+      const n=PMALL().filter(x=>SELF()[x.n]).length;toast('Selfie en '+p.n+' guardada 🎉 ('+n+'/177)'+extra);renderLog()}
+    catch(e){toast('No se pudo subir la selfie'+(e&&e.message?': '+e.message:''))}};
+  inp.click()}
+function selfieSheet(p){const f=SELF()[p.n];if(!f)return;
+  sh.innerHTML=`<h3>${esc(p.n)}</h3><span class="lab">Pueblo Mágico · ${esc(ST[p.s]||'')}${f.d?' · '+esc(f.d):''}</span>
+  <img class="selbig" alt="Tu selfie en las letras de ${esc(p.n)}" id="sImg">
+  <div class="btns"><button class="pri" id="sChg">Cambiar selfie</button><button id="sPm">Ver el pueblo</button><button class="del" id="sDel">Quitar</button><button id="sX">Cerrar</button></div>`;
+  sheet.classList.add('on');fotoSet($('#sImg'),f.id);
+  $('#sImg').onclick=()=>{if($('#sImg').src){$('#lb img').src=$('#sImg').src;$('#lb').hidden=false}};
+  $('#sX').onclick=close;$('#sChg').onclick=()=>{close();pickSelfie(p)};$('#sPm').onclick=()=>pmSheet(p);
+  $('#sDel').onclick=()=>{const c=Object.assign({},(S.cfg&&S.cfg.selfies)||{});c.m=Object.assign({},c.m||{});const old=c.m[p.n];delete c.m[p.n];write('cfg','selfies',c);close();renderLog();
+    toast('Selfie quitada',()=>{const d=Object.assign({},(S.cfg&&S.cfg.selfies)||{});d.m=Object.assign({},d.m||{},{[p.n]:old});write('cfg','selfies',d);renderLog()})};
+}
+const fotoUp=async f=>{let u=await shrink(f);if(u&&u.length>900000)u=await shrink(f,1000,.6);if(!u)throw new Error('formato no compatible');const fid='f'+uid();await fotoRef(fid).set({d:u,t:Date.now()});FOTO[fid]=Promise.resolve(u);return fid};
+const fotoSet=(img,id)=>{getFoto(id).then(u=>{if(u)img.src=u})};
+const fotoDel=id=>{fotoRef(id).delete().catch(()=>{});delete FOTO[id]};
 
 /* ---------- mi año en moto ---------- */
 let yT=0;const renderYearSoon=()=>{clearTimeout(yT);yT=setTimeout(renderYear,400)};
