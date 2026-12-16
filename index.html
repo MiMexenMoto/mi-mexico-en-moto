@@ -700,7 +700,7 @@ function fit(){
   render();
 }
 let lastK=1;
-zoomB=d3.zoom().scaleExtent([1,80]).on('zoom',e=>{g.attr('transform',e.transform);curK=e.transform.k;scaleMarks()}).on('end',()=>{pmLabels();if(Math.abs(curK-lastK)/lastK>.15){lastK=curK;drawPlaces()}});
+zoomB=d3.zoom().scaleExtent([1,80]).on('zoom',e=>{g.attr('transform',e.transform);curK=e.transform.k;scaleMarks()}).on('end',()=>{pmLabels();placeLabels();if(Math.abs(curK-lastK)/lastK>.15){lastK=curK;drawPlaces()}});
 svg.call(zoomB).on('dblclick.zoom',null);
 $('#zin').onclick=()=>svg.transition().duration(250).call(zoomB.scaleBy,1.8);
 $('#zout').onclick=()=>svg.transition().duration(250).call(zoomB.scaleBy,1/1.8);
@@ -726,7 +726,7 @@ function scaleMarks(){
   gU.selectAll('circle').attr('r',d=>(d.near?4.6:3.6)/k);
   gV.selectAll('text').style('stroke-width',(3/k)+'px').attr('font-size',12/k).attr('dx',7/k).attr('dy',4/k);
   gW.selectAll('path').attr('transform',d=>{const [x,y]=proj([d.lon,d.lat]);return `translate(${x},${y}) scale(${1/k})`});
-  gT.selectAll('text').style('stroke-width',(3/k)+'px').attr('font-size',13/k).attr('dx',8/k).attr('dy',4/k).style('display',k>=3.5?null:'none');
+  gT.selectAll('text').style('stroke-width',(3/k)+'px').attr('font-size',12.5/k).attr('dx',7/k).attr('dy',4/k);placeLabels();
   gL.selectAll('text').attr('font-size',Math.max(11/k,1)).style('display',k<3.5?null:'none');
 }
 
@@ -764,10 +764,15 @@ function pmLabels(){const k=curK,boxes=[];const T=gV.selectAll('text').nodes().m
   T.sort((a,b)=>(b.d.near-a.d.near)||((a.d.dist||1e9)-(b.d.dist||1e9))||a.d.n.localeCompare(b.d.n,'es'));
   for(const t of T){const [x,y]=proj([t.d.lon,t.d.lat]);const X=x*k+7,Y=y*k-9,w=t.d.n.length*6.4+4,h=13;
     const hit=boxes.some(b=>X<b[0]+b[2]&&X+w>b[0]&&Y<b[1]+b[3]&&Y+h>b[1]);t.n.style.display=hit?'none':null;if(!hit)boxes.push([X,Y,w,h])}}
+// nombres de los lugares de tus rutas sin encimarse (primero ciudades y Pueblos Mágicos)
+function placeLabels(){if(!proj)return;const k=curK,boxes=[],rank={ciudad:0,pm:1,pueblo:2,otro:3};
+  const T=gT.selectAll('text').nodes().map(n=>({n,d:n.__data__})).sort((a,b)=>(rank[a.d.k]??4)-(rank[b.d.k]??4)||a.d.n.localeCompare(b.d.n,'es'));
+  for(const t of T){const [x,y]=t.d.xy;const X=x*k+7,Y=y*k-9,w=t.d.n.length*6.2+4,h=13;const hit=boxes.some(b=>X<b[0]+b[2]&&X+w>b[0]&&Y<b[1]+b[3]&&Y+h>b[1]);t.n.style.display=hit?'none':null;if(!hit)boxes.push([X,Y,w,h])}}
 function drawPlaces(noScale){
-  if(!proj)return;const k=curK;const ps=mode!='rutas'||($('#plan')&&!$('#plan').hidden)?[]:Object.entries(S.places).map(([id,p])=>Object.assign({id},p,{xy:proj([p.lon,p.lat])}));
+  if(!proj)return;const k=curK;const vr=new Set(Object.entries(S.routes).filter(([id,r])=>showRoute(id,r)).map(([id])=>id));
+  const ps=mode!='rutas'||($('#plan')&&!$('#plan').hidden)?[]:Object.entries(S.places).filter(([id,p])=>(p.r||[]).some(r=>vr.has(r))).map(([id,p])=>Object.assign({id},p,{xy:proj([p.lon,p.lat])}));
   const one=[],cl=[];
-  if(k>=5)one.push(...ps);
+  if(true)one.push(...ps);
   else{const cell=30/k,m=new Map();for(const p of ps){const key=Math.floor(p.xy[0]/cell)+','+Math.floor(p.xy[1]/cell);let c=m.get(key);if(!c)m.set(key,c={x:0,y:0,list:[]});c.x+=p.xy[0];c.y+=p.xy[1];c.list.push(p)}
     for(const [key,c] of m)if(c.list.length==1)one.push(c.list[0]);else cl.push({key,x:c.x/c.list.length,y:c.y/c.list.length,list:c.list})}
   gP.selectAll('circle').data(one,d=>d.id).join('circle').attr('class','pl').attr('cx',d=>d.xy[0]).attr('cy',d=>d.xy[1]).attr('fill',d=>PK[d.k].c).on('click',(e,d)=>{if(edit)return;e.stopPropagation();placeSheet(d)});
@@ -785,7 +790,7 @@ function render(){
   if(path){
     gS.selectAll('path').classed('sel',d=>d.id.slice(3)==sel);
     gSc.selectAll('path').classed('v',d=>!!S.states[d.id.slice(3)]);
-    const planOn=!!($('#plan')&&!$('#plan').hidden);svg.classed('m-est',mode=='estados'&&!planOn).classed('m-plan',planOn);
+    const planOn=!!($('#plan')&&!$('#plan').hidden);svg.classed('m-est',mode=='estados'&&!planOn).classed('m-plan',planOn||mode=='rutas');
     const segs=[];if(mode=='rutas'&&!planOn)for(const [id,r] of Object.entries(S.routes))if(showRoute(id,r))segsOf(r).forEach((s,i)=>{if(edit==id||mode!='rutas'||!RF.t||s.t==RF.t)segs.push({k:id+'_'+i,id,s,c:rcol(id,r)})});
     const dimF=d=>(edit&&d.id!=edit)||(!edit&&focus&&d.id!=focus);
     const dline=d=>path({type:'LineString',coordinates:d.s.pts});
@@ -802,7 +807,7 @@ function render(){
     gU.selectAll('circle').data(um,d=>d.n+d.lat).join('circle').attr('class',d=>'um'+(d.near?' near':'')).attr('cx',d=>proj([d.lon,d.lat])[0]).attr('cy',d=>proj([d.lon,d.lat])[1]).on('click',(e,d)=>{e.stopPropagation();pmSheet(d)});
     gV.selectAll('text').data(um,d=>d.n+d.lat).join('text').attr('class',d=>'lbu'+(d.near?' near':'')).text(d=>d.n).attr('x',d=>proj([d.lon,d.lat])[0]).attr('y',d=>proj([d.lon,d.lat])[1]).on('click',(e,d)=>{e.stopPropagation();pmSheet(d)});
     pmLabels();
-    const ws=!planOn&&(mode=='visitar'||(mode=='rutas'&&Object.keys(S.wish).length))?Object.entries(S.wish).map(([id,w])=>Object.assign({id},w)):[];
+    const ws=!planOn&&mode=='visitar'?Object.entries(S.wish).map(([id,w])=>Object.assign({id},w)):[];
     gW.selectAll('path').data(ws,d=>d.id).join('path').attr('class','wm').attr('d','M0,-9L2.6,-3.2L8.6,-2.8L4,1.2L5.4,7.2L0,4L-5.4,7.2L-4,1.2L-8.6,-2.8L-2.6,-3.2Z').on('click',(e,d)=>{e.stopPropagation();wishSheet(d)});
     // cortes visibles al editar
     const cuts=edit&&S.routes[edit]?segsOf(S.routes[edit]).slice(1).map(s=>s.pts[0]):[];
