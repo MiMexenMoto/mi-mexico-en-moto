@@ -2132,6 +2132,9 @@ const ll=p=>(+p[1]).toFixed(5)+','+(+p[0]).toFixed(5);
 function viaPts(segs,n){const all=[];segs.forEach((s,i)=>s.pts.forEach((p,j)=>{if(i&&!j)return;all.push(p)}));if(all.length<3||n<1)return [];
   const cum=[0];for(let i=1;i<all.length;i++)cum.push(cum[i-1]+kmXY(all[i-1],all[i]));const tot=cum[cum.length-1],out=[];let j=0;
   for(let k=1;k<=n;k++){const t=tot*k/(n+1);while(j<all.length-1&&cum[j]<t)j++;out.push(all[j])}return out}
+// en qué pantallas de vehículo aparece cada app (CarPlay / Android Auto)
+const NAVCAR={gmaps:{t:['CarPlay','Android Auto']},waze:{t:['CarPlay','Android Auto']},apple:{t:['CarPlay']},osmand:{t:['CarPlay','Android Auto'],x:'en la versión de paga de OsmAnd'}};
+const carTags=k=>{const c=NAVCAR[k];if(!c)return '';return `<span class="ncar">${c.t.map(t=>`<i class="${t=='CarPlay'?'cp':'aa'}">${t}</i>`).join('')}${c.x?`<em>${c.x}</em>`:''}</span>`};
 const NAVS={
   gmaps:{n:'Google Maps',d:'Sigue tu ruta: va por las mismas carreteras (hasta 8 puntos de paso).'},
   osmand:{n:'OsmAnd',d:'Ruta exacta: abre el GPX en OsmAnd y elige «Seguir ruta». Ideal para terracería.'},
@@ -2153,8 +2156,9 @@ function navSheet(R,name){
   const order=Object.keys(NAVS).sort((a,b)=>(b==pref)-(a==pref));
   sh.innerHTML=`<h3>Navegar</h3><span class="lab">${esc(name)} · ${fmt(kmR({segs:R.segs}))} km</span>
   <label class="vchk" style="margin:10px 0 4px;font-size:15px"><input type="checkbox" id="nHere" checked> Salir desde donde estoy ahora</label>
-  <button class="navme" id="nApp"><b>Navegar aquí, en Mi México en moto</b><span>Mapa oscuro «modo tablero», indicaciones con voz, recalcula si te sales y guarda la rodada al terminar.</span></button>
-  <div class="navl">${order.map(k=>`<button data-nav="${k}"${k==pref?' class="pref"':''}><b>${NAVS[k].n}${k==pref?' <small>· la que más usas</small>':''}</b><span>${NAVS[k].d}</span></button>`).join('')}</div>
+  <button class="navme" id="nApp"><b>Navegar aquí, en Mi México en moto</b><span>Mapa oscuro «modo tablero», indicaciones con voz, recalcula si te sales y guarda la rodada al terminar.</span><span class="ncar"><i class="ph">Solo en el teléfono</i><em>CarPlay y Android Auto no permiten apps web</em></span></button>
+  <p class="lab ncarh">¿Usas la pantalla de tu moto? Las etiquetas dicen dónde aparece cada app al conectar el teléfono.</p>
+  <div class="navl">${order.map(k=>`<button data-nav="${k}"${k==pref?' class="pref"':''}><b>${NAVS[k].n}${k==pref?' <small>· la que más usas</small>':''}</b><span>${NAVS[k].d}</span>${carTags(k)}</button>`).join('')}</div>
   <p class="lab" style="margin:8px 0 0">Las casetas, el tiempo y la gasolina calculados aquí son de tu ruta; la app de navegación puede mostrar otros si elige otro camino.</p>
   <div class="btns"><button id="fC">Cerrar</button></div>`;
   sheet.classList.add('on');$('#fC').onclick=close;
@@ -2732,6 +2736,14 @@ html.navmode #bnav,html.navmode #glBtn,html.navmode #hint,html.navmode .maplibre
 .nvme{width:46px;height:46px}.nvme svg{width:46px;height:46px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
 .nvme circle{fill:rgba(255,106,19,.22);stroke:#ff6a13;stroke-width:2.5}.nvme path{fill:#ff6a13;stroke:#1c1e1f;stroke-width:2;stroke-linejoin:round}
 .nvme.off path{fill:#8f948f}
+</style>
+<style id="carCss">
+.ncar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
+.ncar i{font-style:normal;font:700 12px/1 "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;letter-spacing:.4px;text-transform:uppercase;padding:4px 8px;border-radius:6px}
+.ncar i.cp{background:#f4f1ea;color:#1c1e1f}.ncar i.aa{background:#3fcf86;color:#1c1e1f}.ncar i.ph{background:#121314;color:#f4f1ea;border:1px solid #f4f1ea}
+.ncar em{font-style:normal;font-size:12px;color:var(--mut)}.navme .ncar em{color:#d7efe0}
+.ncarh{margin:8px 0 6px;font-size:13px}
+#sh .vchk{display:flex;align-items:center;gap:10px}#sh .vchk input{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:#ffc61a}
 </style>
 </body>
 </html>
