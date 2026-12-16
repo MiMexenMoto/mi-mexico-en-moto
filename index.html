@@ -67,7 +67,7 @@ button.badge{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;a
 <script>/* bienvenida: solo para quien llega por primera vez desde el navegador */
 (function(){try{var s=location.search,h=location.hash,sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(/[?&]hola\b/.test(s)||h=='#hola'){document.documentElement.classList.add('hola');return}
-if(sa||/[?&](app|rodada)\b/.test(s)||h=='#app')return;
+if(sa||/[?&](app|rodada|plan)\b/.test(s)||h=='#app')return;
 if(!localStorage.getItem('mmm.dentro'))document.documentElement.classList.add('hola')}catch(e){}})();</script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"b0c0bf10558d4ad5a5b74e1cb128b448"}'></script>
 <style id="holaCss">
@@ -105,6 +105,7 @@ html.hola #hola{display:block;position:fixed;inset:0;z-index:95;overflow:auto;-w
 #hola .feat svg{width:34px;height:34px;stroke:#ffc61a;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #hola .feat h3{font-size:20px;margin:8px 0 4px;line-height:1.15}
 #hola .feat p{margin:0;color:#b9b7af;font-size:15px;line-height:1.45}
+#hola a.hlink{text-decoration:none;color:inherit;display:block;border-color:#4a3a1a}#hola a.hlink:hover{border-color:#ffc61a}#hola a.hlink h3::after{content:" →";color:#ffc61a}
 #hola .shots{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
 #hola .shots figure{flex:0 0 220px;margin:0;scroll-snap-align:start}
 #hola .shots img{width:100%;border-radius:22px;border:5px solid #2c2f2e;display:block}
@@ -168,6 +169,14 @@ html.hola #hola{display:block;position:fixed;inset:0;z-index:95;overflow:auto;-w
   <figure><img src="img/app-chaleco.jpg" alt="Chaleco con parches de logros y rango de motociclista" loading="lazy"><figcaption>Tu chaleco de parches</figcaption></figure>
  </div>
 </div></section>
+<section><div class="hw">
+ <h2 class="hcond">Para <b>la carretera</b></h2><p class="lead">Herramientas gratis, sin crear cuenta.</p>
+ <div class="feats">
+  <a class="feat hlink" href="carreteras/"><svg viewBox="0 0 24 24"><path d="M4 21c2-6 6-6 7-10s3-7 9-8"/><path d="M8 21c1.5-4 4-5 5.5-8s3-5.5 6.5-6"/></svg><h3>Carreteras legendarias</h3><p>24 fichas con mapa, curvas, altitud, casetas en moto, mejor época y GPX para descargar.</p></a>
+  <a class="feat hlink" href="calculadora/"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h6"/></svg><h3>Calculadora de viaje</h3><p>Kilómetros, tiempo, casetas con tarifa de moto y gasolina para tu moto.</p></a>
+  <a class="feat hlink" href="emergencia/"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h0"/></svg><h3>Emergencia en carretera</h3><p>Números de auxilio, manda tu ubicación y qué hacer en un accidente. Funciona sin internet.</p></a>
+ </div>
+</div></section>
 <section id="hInst"><div class="hw">
  <h2 class="hcond">Instálala <b>en tu teléfono</b></h2><p class="lead">No pasa por tienda de apps: se agrega a tu pantalla de inicio desde el navegador y se abre como cualquier app.</p>
  <div class="two">
@@ -183,7 +192,7 @@ html.hola #hola{display:block;position:fixed;inset:0;z-index:95;overflow:auto;-w
  </div>
 </div></section>
 <div class="hw"><footer>
- <div class="flinks"><a href="privacidad/">Aviso de privacidad</a><a href="mailto:contacto@mimexenmoto.com">contacto@mimexenmoto.com</a><a href="#app" data-hopen>Abrir la app</a></div>
+ <div class="flinks"><a href="carreteras/">Carreteras legendarias</a><a href="calculadora/">Calculadora de viaje</a><a href="emergencia/">Emergencia en carretera</a><a href="privacidad/">Aviso de privacidad</a><a href="mailto:contacto@mimexenmoto.com">contacto@mimexenmoto.com</a><a href="#app" data-hopen>Abrir la app</a></div>
  <div>© 2026 Mi México en moto · Hecho en México para motociclistas.</div>
 </footer></div>
 <div class="hsheet" id="hSheet" hidden role="dialog" aria-label="Instalar en iPhone"><h3>Instalar en tu iPhone</h3><ol><li>Toca <b>Compartir</b> (el cuadro con la flecha hacia arriba).</li><li>Elige <b>«Agregar a pantalla de inicio»</b>.</li><li>Toca <b>Agregar</b>.</li></ol><button class="hbtn pri" data-hclose>Entendido</button></div>
@@ -717,6 +726,7 @@ function startData(){
   }
   // precio de la gasolina que actualiza el administrador
   rodStart();
+  planFromURL();
   unsubs.push(FS.doc('config/gasolina').onSnapshot(d=>{const j=d.exists?d.data():null;gasSet(j)},()=>{}));
 }
 function authShow(view,msg){
@@ -803,7 +813,7 @@ function acctSheet(){
   sh.innerHTML=`<h3>Mi cuenta</h3><span class="lab">${esc((PROFILE&&PROFILE.name)||'')} · ${esc(ME.email)}${isAdmin?' · administrador':''}</span>
   <label class="vchk" id="bioRow" hidden style="margin:12px 0 0;font-size:15px"><input type="checkbox" id="bioOn"> Pedir <span id="bioNm">Face ID</span> al abrir la app en este dispositivo</label>
   <div class="btns">${isAdmin?'<button class="pri" id="aAdm">Panel de administrador</button>':''}<button id="aPw">Cambiar contraseña</button><button id="aLo">Cerrar sesión</button><button id="fC">Cerrar</button></div>
-  <p class="lab" style="margin-top:10px">Al cerrar sesión, tus datos siguen guardados en tu cuenta.</p><p class="lab" style="margin-top:6px"><a href="privacidad/" style="color:inherit">Aviso de privacidad</a> · <a href="#hola" id="aHola" style="color:inherit">Conoce la app y compártela</a></p>`;
+  <p class="lab" style="margin-top:10px">Al cerrar sesión, tus datos siguen guardados en tu cuenta.</p><p class="lab" style="margin-top:6px"><a href="emergencia/" style="color:inherit">🆘 Emergencia en carretera</a> · <a href="carreteras/" style="color:inherit">Carreteras legendarias</a> · <a href="calculadora/" style="color:inherit">Calculadora de viaje</a></p><p class="lab" style="margin-top:6px"><a href="privacidad/" style="color:inherit">Aviso de privacidad</a> · <a href="#hola" id="aHola" style="color:inherit">Conoce la app y compártela</a></p>`;
   sheet.classList.add('on');$('#fC').onclick=close;$('#aHola').onclick=e=>{e.preventDefault();close();holaShow()};
   $('#aLo').onclick=()=>{close();unsubs.forEach(f=>{try{f()}catch(e){}});AUTH.signOut()};
   $('#aPw').onclick=()=>AUTH.sendPasswordResetEmail(ME.email).then(()=>{close();toast('Te enviamos un correo para cambiar tu contraseña')},e=>toast(fbErr(e)));
@@ -1739,7 +1749,7 @@ const ROADS=[
 ['espinazo','Espinazo del Diablo','Carretera libre 40 Durango–Mazatlán, sobre el filo de la Sierra Madre Occidental','DUR',[['El Salto',-105.361,23.776],['La Ciudad',-105.692,23.727],['El Palmito',-105.833,23.567]]],
 ['baluarte','Puente Baluarte','Autopista 40D Durango–Mazatlán: el puente atirantado sobre el río Baluarte','SIN',[['Puente Baluarte',-105.766,23.533]]],
 ['milcumbres','Mil Cumbres','Carretera 15 de Morelia a Ciudad Hidalgo, curva tras curva entre bosques','MIC',[['Charo',-101.045,19.747],['Mirador Mil Cumbres',-100.801,19.667],['Ciudad Hidalgo',-100.556,19.693]]],
-['pasocortes','Paso de Cortés','El paso entre el Popocatépetl y el Iztaccíhuatl, a unos 3,600 m','MEX',[['Amecameca',-98.766,19.126],['Paso de Cortés',-98.6454,19.0853]]],
+['pasocortes','Paso del Águila','El antiguo Paso de Cortés, entre el Popocatépetl y el Iztaccíhuatl, a unos 3,600 m','MEX',[['Amecameca',-98.766,19.126],['Paso del Águila',-98.6454,19.0853]]],
 ['maltrata','Cumbres de Maltrata','Autopista 150D: la bajada de la meseta poblana hacia Orizaba','VER',[['Esperanza',-97.36,18.858],['Cumbres de Maltrata',-97.286,18.827],['Ciudad Mendoza',-97.18,18.80]]],
 ['acultzingo','Cumbres de Acultzingo','Carretera libre 150 Tehuacán–Orizaba, la cuesta de carriles cruzados','VER',[['Puerto del Aire',-97.337,18.697],['Acultzingo',-97.312,18.716],['Ciudad Mendoza',-97.18,18.80]]],
 ['sierragorda','Sierra Gorda','Carretera 120 hacia Jalpan, entre bosque de niebla y misiones','QUE',[['Vizarrón',-99.719,20.834],['Pinal de Amoles',-99.63,21.131],['Jalpan de Serra',-99.472,21.217]]],
@@ -1786,7 +1796,7 @@ function wasNear(lon,lat,R){const {G}=visitIndex();const cx=Math.floor(lon*10),c
   return false}
 const LGc=()=>(S.cfg&&S.cfg.logros)||{};
 const SELF=()=>((S.cfg&&S.cfg.selfies)||{}).m||{};
-const roadDone=rd=>{const hit=rd.cp.map(p=>wasNear(p.lon,p.lat,p.n=='Paso de Cortés'?2.5:3));const man=!!(LGc().m||{})[rd.id];return {hit,man,ok:man||hit.every(Boolean),v:man?rd.cp.length:hit.filter(Boolean).length}};
+const roadDone=rd=>{const hit=rd.cp.map(p=>wasNear(p.lon,p.lat,p.n=='Paso del Águila'?2.5:3));const man=!!(LGc().m||{})[rd.id];return {hit,man,ok:man||hit.every(Boolean),v:man?rd.cp.length:hit.filter(Boolean).length}};
 const PMALL=()=>PRE.filter(p=>p.k=='pm');
 const LCAT={all:'Todos',car:'Carreteras',pm:'Pueblos Mágicos',sel:'Selfies',camp:'Acampadas',lug:'Lugares',km:'Kilómetros'};
 let LF='all';
@@ -2728,6 +2738,13 @@ async function navStop(ask){if(!NV.on)return;NV.on=false;NV.arrived=false;
     try{await importFiles([new File([x],safeName(name)+'.gpx',{type:'application/gpx+xml'})])}catch(e){toast('No se pudo guardar la rodada: '+(e.message||e))}}
 }
 document.addEventListener('visibilitychange',async()=>{if(NV.on&&document.visibilityState=='visible'&&navigator.wakeLock){try{NV.wl=await navigator.wakeLock.request('screen')}catch(e){}}});
+/* ruta que llega en el enlace (?plan=lon,lat~Nombre;lon,lat~Nombre), p. ej. desde las fichas de carreteras */
+function planFromURL(){const v=new URLSearchParams(location.search).get('plan');if(!v||planFromURL.done)return;planFromURL.done=true;
+  const st=v.split(';').map(x=>{const [c,n]=x.split('~');const [lon,lat]=(c||'').split(',').map(Number);return {n:(n||'Punto').slice(0,80),lon,lat}}).filter(p=>isFinite(p.lon)&&isFinite(p.lat)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180).slice(0,12);
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(st.length<2)return;
+  setTimeout(()=>{close();if(mode!='rutas')document.querySelector('.modes [data-m="rutas"]').click();if($('#plan').hidden)$('#planBtn').click();
+    PL.sel=null;PL.res=null;PL.stops=st;planUI();planDraw();window.scrollTo({top:0,behavior:'smooth'});toast('Ruta cargada: revísala y guárdala en tus planes');setTimeout(()=>{const g=$('#pGo');if(g)g.click()},150)},500)}
 /* ---------- arranque ---------- */
 setMode('rutas');
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem('motoMX.guia')}catch(e){}if(!seen&&!Object.keys(S.routes).length&&!sheet.classList.contains('on'))guideSheet(0)},1500);

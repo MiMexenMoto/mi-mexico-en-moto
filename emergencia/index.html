@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Emergencia en carretera para motociclistas: números y qué hacer · Mi México en moto</title>
+<meta name="description" content="Números de emergencia en carreteras de México (911, 074 CAPUFE, 078 Ángeles Verdes, 088 Guardia Nacional), cómo mandar tu ubicación, qué hacer en un accidente de moto y tu ficha médica. Funciona sin señal.">
+<meta name="theme-color" content="#141615">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://mimexenmoto.com/emergencia/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Mi México en moto">
+<meta property="og:title" content="Emergencia en carretera para motociclistas: números y qué hacer · Mi México en moto"><meta property="og:description" content="Números de emergencia en carreteras de México (911, 074 CAPUFE, 078 Ángeles Verdes, 088 Guardia Nacional), cómo mandar tu ubicación, qué hacer en un accidente de moto y tu ficha médica. Funciona sin señal.">
+<meta property="og:url" content="https://mimexenmoto.com/emergencia/"><meta property="og:image" content="https://mimexenmoto.com/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/site.css">
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"b0c0bf10558d4ad5a5b74e1cb128b448"}'></script>
+<style>
+.tels{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:14px 0}
+.tel{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;min-height:84px}
+.tel b{font-family:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;font-size:44px;line-height:1;grid-row:span 2;color:var(--yel)}
+.tel span{font-weight:700;font-size:18px;line-height:1.15}.tel small{color:var(--mut);font-size:14px;line-height:1.3}
+.tel.big{border-color:#e53935;background:#2a1514}.tel.big b{color:#ff5a4f}
+.loc{display:grid;gap:10px}.coords{font-family:ui-monospace,Menlo,monospace;font-size:20px;color:var(--yel);word-break:break-all}
+ol.steps{padding-left:24px}ol.steps li{margin:8px 0}ol.steps b{color:#fff}
+.ficha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fview{border:2px solid #e53935;border-radius:16px;padding:16px;background:#2a1514}
+.fview dt{color:#ffb4ab;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}.fview dd{margin:0 0 8px;font-size:19px;font-weight:600}
+.off{font-size:14px;color:var(--mut);display:flex;gap:6px;align-items:center}
+@media(max-width:560px){.ficha{grid-template-columns:1fr}.tel b{font-size:38px}}
+</style>
+</head>
+<body>
+<div class="road" aria-hidden="true"></div>
+<div class="w"><nav class="nav"><a class="brand cond" href="/?hola"><img src="/icon.svg" alt=""><span>Mi México <b>en moto</b></span></a><a class="btn sm pri" href="/#app">Abrir la app</a></nav>
+<ul class="menu"><li><a href="/carreteras/">Carreteras legendarias</a></li><li><a href="/calculadora/">Calculadora de viaje</a></li><li><a href="/emergencia/" aria-current="page">Emergencia</a></li></ul></div>
+<main class="w">
+<h1 class="cond">Emergencia <span>en carretera</span></h1>
+<p class="lead">Guarda esta página: después de abrirla una vez, funciona aunque no tengas internet. Los números sí necesitan señal de celular.</p>
+<p class="off" id="off" hidden>✅ Lista para usarse sin internet en este teléfono.</p>
+
+<h2 class="cond">Llama <b>ya</b></h2>
+<div class="tels">
+ <a class="tel big" href="tel:911"><b>911</b><span>Emergencias</span><small>Ambulancia, policía, bomberos y Cruz Roja, en todo el país.</small></a>
+ <a class="tel" href="tel:074"><b>074</b><span>CAPUFE</span><small>Auxilio en autopistas de cuota: grúa, ambulancia, ayuda vial.</small></a>
+ <a class="tel" href="tel:078"><b>078</b><span>Ángeles Verdes</span><small>Auxilio mecánico gratis en carreteras federales y rutas turísticas.</small></a>
+ <a class="tel" href="tel:088"><b>088</b><span>Guardia Nacional</span><small>Seguridad y apoyo vial en carreteras federales.</small></a>
+ <a class="tel" href="tel:089"><b>089</b><span>Denuncia anónima</span><small>Para reportar un delito sin dar tu nombre.</small></a>
+</div>
+
+<h2 class="cond">Manda <b>dónde estás</b></h2>
+<div class="card loc">
+ <p style="margin:0">Tu teléfono sabe dónde estás aunque no tengas internet. Mándalo por WhatsApp o por SMS, que llega con poca señal.</p>
+ <div><button class="btn pri" id="gps" type="button">📍 Ver mi ubicación</button></div>
+ <div id="locout" hidden>
+  <div class="coords" id="coords"></div><p class="mut" id="acc" style="margin:2px 0 8px;font-size:14px"></p>
+  <div class="acts" style="margin:0"><a class="btn" id="wa">WhatsApp</a><a class="btn" id="sms">SMS</a><button class="btn" id="cp" type="button">Copiar</button><a class="btn" id="mp" target="_blank" rel="noopener">Ver en mapa</a></div>
+ </div>
+ <p class="mut" id="gpsmsg" style="margin:0;font-size:14px" hidden></p>
+</div>
+
+<h2 class="cond">Si hay un <b>accidente</b></h2>
+<div class="card"><ol class="steps">
+ <li><b>Protégete primero.</b> Sal del carril, pon intermitentes o luces y, si puedes, señaliza atrás del accidente para que los demás frenen a tiempo.</li>
+ <li><b>Llama al 911</b> y di: carretera, kilómetro o pueblo más cercano, dirección hacia donde ibas, cuántos heridos y si hay fuego o combustible derramado.</li>
+ <li><b>No le quites el casco a un motociclista herido</b> ni lo muevas, salvo que esté en peligro inmediato (fuego o tráfico). Puede tener una lesión en el cuello.</li>
+ <li><b>Si sangra mucho,</b> haz presión firme y constante sobre la herida con una tela limpia hasta que llegue la ayuda.</li>
+ <li><b>Toma fotos</b> de las motos, los vehículos, las placas y el lugar, y pide nombre y teléfono a los testigos.</li>
+ <li><b>Llama a tu aseguradora antes de llegar a cualquier acuerdo.</b> No firmes nada sin el ajustador.</li>
+ <li><b>En autopista de cuota, guarda tu comprobante de caseta:</b> te lo pueden pedir para reclamar daños causados por el camino.</li>
+</ol></div>
+
+<h2 class="cond">Si te quedas <b>varado</b></h2>
+<div class="grid">
+ <div class="card"><b>Orilla la moto fuera del carril</b><p class="mut" style="margin:6px 0 0">Ponte del lado de la cuneta o detrás de la defensa, nunca entre la moto y el tráfico. Usa chaleco o ropa reflejante.</p></div>
+ <div class="card"><b>Pide auxilio gratis</b><p class="mut" style="margin:6px 0 0">En autopista de cuota llama al 074; en carretera federal libre, al 078. Ten a la mano tu ubicación.</p></div>
+ <div class="card"><b>Sin señal</b><p class="mut" style="margin:6px 0 0">Camina a un punto alto o espera a que pase una patrulla o un vehículo de auxilio. En muchas autopistas hay postes de auxilio.</p></div>
+</div>
+
+<h2 class="cond">Tu <b>ficha de emergencia</b></h2>
+<p>Llénala una vez. Se guarda <b>solo en este teléfono</b>; no se envía a ningún lado. Si te pasa algo, quien te ayude puede verla aquí.</p>
+<div class="fview" id="fview" hidden><dl id="fdl"></dl><button class="btn sm" id="fedit" type="button">Editar</button></div>
+<form class="card" id="fform">
+ <div class="ficha">
+  <label class="f">Nombre<input name="nombre" autocomplete="name"></label>
+  <label class="f">Tipo de sangre<input name="sangre" placeholder="Ej. O+"></label>
+  <label class="f">Alergias o padecimientos<input name="alergias" placeholder="Ej. Alergia a la penicilina"></label>
+  <label class="f">Medicamentos que tomas<input name="medicamentos"></label>
+  <label class="f">Contacto de emergencia<input name="contacto" placeholder="Nombre y teléfono"></label>
+  <label class="f">Aseguradora y número de póliza<input name="seguro" placeholder="Ej. Aseguradora · póliza 123456"></label>
+  <label class="f">Teléfono de siniestros del seguro<input name="seguroTel" type="tel"></label>
+  <label class="f">Moto y placas<input name="moto" placeholder="Ej. Honda NX190 · ABC-123"></label>
+ </div>
+ <div class="acts" style="margin-bottom:0"><button class="btn pri" type="submit">Guardar en este teléfono</button><button class="btn" type="button" id="fdel">Borrar ficha</button></div>
+</form>
+<p class="mut" style="font-size:14px">Consejo: pon también tu contacto y tu tipo de sangre en la <b>Ficha médica</b> del iPhone (app Salud) o en la <b>Información de emergencia</b> de Android; se ven desde la pantalla bloqueada.</p>
+
+<h2 class="cond">Seguro <b>de tu moto</b></h2>
+<div class="card">
+ <p style="margin-top:0">Para circular por carreteras, puentes y caminos federales, la ley pide que tu moto tenga como mínimo un <b>seguro de responsabilidad civil</b>, que cubre los daños que causes a otras personas o a sus cosas. Varios estados también lo piden en sus calles.</p>
+ <p>La Guardia Nacional puede pedirte la póliza en una revisión o después de un accidente, y circular sin ella te puede costar una multa. Lleva la póliza en el teléfono o impresa, junto con tu licencia y la tarjeta de circulación.</p>
+ <p class="mut" style="margin-bottom:0;font-size:14px">Esta información es general y no es asesoría legal; revisa tu póliza para saber qué cubre.</p>
+</div>
+
+<h2 class="cond">Lleva <b>en la moto</b></h2>
+<div class="card"><ul class="tips" style="columns:2;column-gap:28px">
+ <li>Kit para ponchaduras e inflador</li><li>Botiquín básico</li><li>Chaleco o banda reflejante</li><li>Linterna</li><li>Copia de licencia, tarjeta y póliza</li><li>Efectivo para casetas y emergencias</li><li>Cargador o batería externa</li><li>Agua</li>
+</ul></div>
+</main>
+<div class="w"><footer><div class="fl"><a href="/carreteras/">Carreteras legendarias</a><a href="/calculadora/">Calculadora de viaje</a><a href="/emergencia/">Emergencia en carretera</a><a href="/privacidad/">Aviso de privacidad</a><a href="mailto:contacto@mimexenmoto.com">contacto@mimexenmoto.com</a></div>
+<div>© 2026 Mi México en moto · Hecho en México para motociclistas.</div></footer></div>
+<script>
+(function(){const $=s=>document.querySelector(s);
+// sin internet: el sitio guarda esta página en el teléfono
+if('serviceWorker' in navigator&&location.protocol=='https:'){navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('#off').hidden=false}).catch(()=>{})}
+// ubicación
+$('#gps').onclick=()=>{const b=$('#gps'),m=$('#gpsmsg');if(!navigator.geolocation){m.hidden=false;m.textContent='Este teléfono no da su ubicación.';return}
+ b.disabled=true;b.textContent='Buscando señal GPS…';m.hidden=true;
+ navigator.geolocation.getCurrentPosition(p=>{b.disabled=false;b.textContent='📍 Actualizar mi ubicación';
+  const la=p.coords.latitude.toFixed(5),lo=p.coords.longitude.toFixed(5),u='https://maps.google.com/?q='+la+','+lo;
+  const txt='Necesito ayuda. Estoy aquí: '+la+', '+lo+' '+u;
+  $('#locout').hidden=false;$('#coords').textContent=la+', '+lo;$('#acc').textContent='Precisión: unos '+Math.round(p.coords.accuracy)+' m · '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+  $('#wa').href='https://wa.me/?text='+encodeURIComponent(txt);$('#sms').href='sms:?&body='+encodeURIComponent(txt);$('#mp').href=u;
+  $('#cp').onclick=()=>navigator.clipboard.writeText(txt).then(()=>{$('#cp').textContent='¡Copiado!'}).catch(()=>{})},
+ e=>{b.disabled=false;b.textContent='📍 Ver mi ubicación';m.hidden=false;m.textContent=e.code==1?'Permite el acceso a tu ubicación en los ajustes del navegador.':'No se pudo obtener la ubicación. Sal a cielo abierto y vuelve a intentar.'},
+ {enableHighAccuracy:true,timeout:20000,maximumAge:30000})};
+// ficha de emergencia (solo en este teléfono)
+const K='mmm.ficha',L={nombre:'Nombre',sangre:'Tipo de sangre',alergias:'Alergias o padecimientos',medicamentos:'Medicamentos',contacto:'Contacto de emergencia',seguro:'Seguro',seguroTel:'Siniestros del seguro',moto:'Moto'};
+const F=$('#fform'),V=$('#fview');
+const get=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}};
+function view(){const d=get();if(!d||!Object.values(d).some(Boolean)){V.hidden=true;F.hidden=false;return}
+ $('#fdl').innerHTML=Object.keys(L).filter(k=>d[k]).map(k=>'<dt>'+L[k]+'</dt><dd>'+String(d[k]).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</dd>').join('');
+ V.hidden=false;F.hidden=true;Object.keys(L).forEach(k=>{F.elements[k].value=d[k]||''})}
+F.onsubmit=e=>{e.preventDefault();const d={};Object.keys(L).forEach(k=>d[k]=F.elements[k].value.trim());try{localStorage.setItem(K,JSON.stringify(d))}catch(x){}view()};
+$('#fedit').onclick=()=>{V.hidden=true;F.hidden=false};
+$('#fdel').onclick=()=>{try{localStorage.removeItem(K)}catch(x){}F.reset();view()};
+view();})();
+</script>
+</body></html>

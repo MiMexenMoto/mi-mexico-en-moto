@@ -1,0 +1,43 @@
+/* Mi México en moto: estilo común de las páginas públicas */
+*{box-sizing:border-box}
+:root{--bg:#141615;--card:#1e2120;--line:#323634;--ink:#f1ede4;--mut:#a9aaa4;--yel:#ffc61a;--ora:#ff6a13;--cuota:#2fbf71;--libre:#4aa3ff;color-scheme:dark}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,-apple-system,sans-serif}
+a{color:var(--yel)}
+.cond{font-family:"Barlow Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.4px}
+.road{height:8px;background:repeating-linear-gradient(90deg,var(--yel) 0 34px,transparent 34px 56px)}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top)) 0 12px}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:800;font-size:19px;line-height:1}
+.brand img{width:38px;height:38px;border-radius:10px}.brand b{color:var(--yel)}.brand span{white-space:nowrap}
+.menu{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 12px;margin:0;list-style:none}
+.menu a{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;background:var(--card)}
+.menu a[aria-current]{background:var(--yel);color:#141615;border-color:var(--yel)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid #3a3d3b;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--ora);border-color:var(--ora);color:#fff}
+.btn.sm{min-height:40px;padding:0 14px;font-size:15px}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h1{font-size:clamp(38px,7vw,64px);line-height:.95;margin:10px 0 8px}
+h1 span{color:var(--yel)}
+h2{font-size:clamp(26px,4vw,34px);line-height:1.05;margin:34px 0 10px}
+h2 b{color:var(--yel);font-weight:inherit}
+.lead{color:#c9c6bd;font-size:clamp(17px,2.2vw,20px);margin:0 0 16px;max-width:42em}
+.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:26px;line-height:1.1;font-family:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif}
+.stat small{color:var(--mut);font-size:13.5px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.crumb{font-size:14px;color:var(--mut);margin:4px 0 0}.crumb a{color:var(--mut)}
+ul.tips{padding-left:22px;margin:8px 0}ul.tips li{margin:6px 0}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:#2a2d2c;color:var(--ink);margin-right:6px}
+.chip.y{background:var(--yel);color:#141615}
+footer{margin-top:44px;padding:24px 0 max(30px,env(safe-area-inset-bottom));border-top:1px solid #2c2f2e;color:var(--mut);font-size:15px}
+footer .fl{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:8px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:#111312;border:1.5px solid #3a3d3b;border-radius:12px;min-height:48px;padding:0 14px;width:100%}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
+.helmets{display:inline-flex;gap:3px;vertical-align:middle}.helmets svg{width:22px;height:22px}
+@media(max-width:560px){.brand{font-size:17px}.brand img{width:34px;height:34px}}
+@media print{.nav,.menu,.acts,footer,.road,.noprint{display:none!important}body{background:#fff;color:#000}.card,.stat{border-color:#999;background:#fff}a{color:#000}}
