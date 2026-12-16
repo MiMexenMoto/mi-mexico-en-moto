@@ -2,6 +2,8 @@ rules_version = '2';
 // Reglas de seguridad de "Mi México en moto"
 // - Cada motociclista solo puede leer y escribir su propia bitácora, y solo si el administrador lo aprobó.
 // - El administrador (correo confirmado) aprueba o bloquea cuentas y fija el precio de la gasolina.
+// - Rodadas en grupo: quien organiza crea el plan; la banda aprobada que tiene el enlace lo ve,
+//   se une o se sale, y cada quien marca solo su propia respuesta (va / en duda / no va).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -42,6 +44,48 @@ service cloud.firestore {
     match /config/{doc} {
       allow read: if approved();
       allow write: if isAdmin();
+    }
+
+    // Rodadas en grupo
+    match /rodadas/{rid} {
+      function esDueno() { return signedIn() && resource.data.owner == request.auth.uid; }
+      function soloCambiaMiembros() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['miembros']);
+      }
+      function entra() {
+        return request.resource.data.miembros.toSet().difference(resource.data.miembros.toSet()) == [request.auth.uid].toSet()
+          && resource.data.miembros.toSet().difference(request.resource.data.miembros.toSet()).size() == 0
+          && request.resource.data.miembros.size() <= 50;
+      }
+      function sale() {
+        return resource.data.miembros.toSet().difference(request.resource.data.miembros.toSet()) == [request.auth.uid].toSet()
+          && request.resource.data.miembros.toSet().difference(resource.data.miembros.toSet()).size() == 0
+          && resource.data.owner != request.auth.uid;
+      }
+
+      // con el enlace, cualquier motociclista aprobado ve el plan
+      allow get: if approved();
+      // en "Mis rodadas" cada quien ve solo las rodadas donde está
+      allow list: if approved() && request.auth.uid in resource.data.miembros;
+      // quien organiza la crea a su nombre y es el primer miembro
+      allow create: if approved()
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.miembros == [request.auth.uid];
+      // quien organiza edita el plan; los demás solo se unen o se salen
+      allow update: if approved() && (
+        (esDueno() && request.resource.data.owner == resource.data.owner)
+        || (soloCambiaMiembros() && (entra() || sale()))
+      );
+      allow delete: if esDueno() || isAdmin();
+
+      // la respuesta de cada quien: va, en duda o no va
+      match /banda/{uid} {
+        allow read: if approved();
+        allow create, update: if approved() && request.auth.uid == uid
+          && request.resource.data.st in ['si', 'duda', 'no'];
+        allow delete: if signedIn() && (request.auth.uid == uid || isAdmin()
+          || get(/databases/$(database)/documents/rodadas/$(rid)).data.owner == request.auth.uid);
+      }
     }
   }
 }
