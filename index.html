@@ -78,7 +78,7 @@ header p{margin:2px 0 0;color:#cfe3e8;font-size:15px}
 .st{fill:var(--land);stroke:var(--border);stroke-width:.8;vector-effect:non-scaling-stroke}
 .sc{stroke-width:.9;vector-effect:non-scaling-stroke;fill-opacity:.16;stroke-opacity:.5;pointer-events:none;transition:fill-opacity .2s}
 .m-plan .sc,.m-rut .sc{fill-opacity:0!important;stroke-opacity:0!important}.m-plan .sl{display:none}
-.m-est .sc:not(.v){fill-opacity:0!important;stroke-opacity:0}
+.m-est .sc:not(.v),.m-vis .sc:not(.v){fill-opacity:0!important;stroke-opacity:0}
 .sc.v{fill-opacity:.68;stroke-opacity:1;stroke-width:2.2;filter:saturate(1.35)}
 .st.sel{stroke:#fff;stroke-width:2.5}
 .sl{font-family:"Barlow Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;fill:light-dark(#6b5d40,#bdb59c);pointer-events:none;text-anchor:middle;opacity:.8}
@@ -561,7 +561,7 @@ function startData(){
     },e=>{if(e&&e.code=='permission-denied')readOnly();else sync('Sin conexión: se sube al volver la señal')}));
   }
   // precio de la gasolina que actualiza el administrador
-  unsubs.push(FS.doc('config/gasolina').onSnapshot(d=>{const j=d.exists?d.data():null;if(j&&isFinite(j.magna)&&isFinite(j.premium)){GAS=j;render();if(secTab=='aju')fillCfg()}},()=>{}));
+  unsubs.push(FS.doc('config/gasolina').onSnapshot(d=>{const j=d.exists?d.data():null;gasSet(j)},()=>{}));
 }
 function authShow(view,msg){
   const box=$('#auth');box.hidden=false;document.documentElement.classList.add('locked');
@@ -812,7 +812,7 @@ function render(){
   if(path){
     gS.selectAll('path').classed('sel',d=>d.id.slice(3)==sel);
     gSc.selectAll('path').classed('v',d=>!!S.states[d.id.slice(3)]);
-    const planOn=!!($('#plan')&&!$('#plan').hidden);svg.classed('m-est',mode=='estados'&&!planOn).classed('m-plan',planOn).classed('m-rut',mode=='rutas'&&!planOn);
+    const planOn=!!($('#plan')&&!$('#plan').hidden);svg.classed('m-est',mode=='estados'&&!planOn).classed('m-plan',planOn).classed('m-rut',mode=='rutas'&&!planOn).classed('m-vis',mode=='visitar'&&!planOn);
     const segs=[];if(mode=='rutas'&&!planOn)for(const [id,r] of Object.entries(S.routes))if(showRoute(id,r))segsOf(r).forEach((s,i)=>{if(edit==id||mode!='rutas'||!RF.t||s.t==RF.t)segs.push({k:id+'_'+i,id,s,c:rcol(id,r)})});
     const dimF=d=>(edit&&d.id!=edit)||(!edit&&focus&&d.id!=focus);
     const dline=d=>path({type:'LineString',coordinates:d.s.pts});
@@ -1148,7 +1148,7 @@ $('#lbX').onclick=()=>{$('#lb').hidden=true};$('#lb').onclick=e=>{if(e.target.id
 
 /* ---------- casetas: tarifas oficiales CAPUFE (Red FONADIN) para motocicleta ---------- */
 let TOLL=null;
-fetch('casetas.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.aut)){TOLL=j;}}).catch(()=>{});
+fetch('casetas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.aut)){TOLL=j;}}).catch(()=>{});
 const tnorm=s=>norm(String(s||'')).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 // puntos de la ruta con km acumulados y si van sobre cuota
 function routeTrack(r){const P=[];let cum=0;
@@ -1222,7 +1222,8 @@ function rendSug(cc,tipo){cc=+cc||0;if(!cc)return null;
 
 /* ---------- gastos ---------- */
 let GAS=null;
-fetch('gasolina.json').then(r=>r.ok?r.json():null).then(j=>{if(!GAS&&j&&isFinite(j.magna)&&isFinite(j.premium)){GAS=j;render();if(secTab=='aju')fillCfg()}}).catch(()=>{});
+const gasSet=j=>{if(j&&isFinite(j.magna)&&isFinite(j.premium)&&(!GAS||String(j.fecha||'')>=String(GAS.fecha||''))){GAS=j;render();if(secTab=='aju')fillCfg()}};
+fetch('gasolina.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(gasSet).catch(()=>{});
 const fechaTxt=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?(+m[3])+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][+m[2]-1]+' '+m[1]:''};
 const CFG=()=>{const c=Object.assign({rend:30,lit:24.5,cas:null,comb:'magna',own:false},S.cfg.main||{});if(c.cas===''||c.cas===undefined)c.cas=null;
   if(c.comb!='premium')c.comb='magna';if(!c.own&&GAS)c.lit=GAS[c.comb];return c};
@@ -1766,7 +1767,7 @@ function cfgSug(){const cc=$('#cCc').value,t=$('#cTipo').value,s=rendSug(cc,t),t
 ['#cCc','#cTipo','#cTanque','#cRend'].forEach(id=>$(id).addEventListener('input',cfgSug));
 function gasInfo(){const own=$('#cOwn').checked,comb=$('#cComb').value;$('#cLit').disabled=!own;
   if(!own&&GAS)$('#cLit').value=GAS[comb];
-  $('#cGas').innerHTML=GAS?`Promedio nacional al ${fechaTxt(GAS.fecha)}: Magna <b>${money2(GAS.magna)}</b> · Premium <b>${money2(GAS.premium)}</b> por litro.`:'Cargando precios de gasolina…'}
+  $('#cGas').innerHTML=GAS?`Promedio nacional al ${fechaTxt(GAS.fecha)}: Magna <b>${money2(GAS.magna)}</b> · Premium <b>${money2(GAS.premium)}</b> por litro.${TOLL&&TOLL.vigencia?` Casetas: tarifas de moto vigentes desde el ${fechaTxt(TOLL.vigencia)}.`:''} <span class="lab">Se actualizan solos.</span>`:'Cargando precios de gasolina…'}
 $('#cOwn').onchange=gasInfo;$('#cComb').onchange=gasInfo;
 function fillCfg(){const c=CFG();$('#cOwn').checked=!!c.own;$('#cMarca').value=c.marca||'';$('#cModelo').value=c.modelo||'';$('#cCc').value=c.cc||'';$('#cTipo').value=c.tipo||'';$('#cTanque').value=c.tanque||'';
   $('#cRend').value=c.rend;$('#cComb').value=c.comb||'magna';$('#cLit').value=c.lit;$('#cCas').value=c.cas==null?'':c.cas;$('#cCas').placeholder=TOLL?money2(TOLL.rate)+'/km':'';gasInfo();cfgSug()}

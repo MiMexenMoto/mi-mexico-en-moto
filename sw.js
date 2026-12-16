@@ -1,6 +1,6 @@
 // Mi México en moto: funciona sin señal guardando en el teléfono los archivos de la app.
 // Al publicar una versión nueva, sube el número de VERSION para que todos la reciban.
-const VERSION = 'mmm-v12';
+const VERSION = 'mmm-v13';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'd3.min.js', 'mexico.json',
   'casetas.json', 'gasolina.json', 'places.txt', 'pm-info.json',
@@ -27,7 +27,9 @@ self.addEventListener('fetch', e => {
   // mapa detallado, búsquedas y rutas en línea: siempre directo a internet (no se guardan aquí)
   if (/openfreemap\.org|komoot\.io|openstreetmap\.de|wikipedia\.org/.test(url.hostname)) return;
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/');
-  if (isPage) {
+  // precios de gasolina y casetas: se actualizan solos, así que también van primero a internet
+  const isPrice = /\/(gasolina|casetas)\.json$/.test(url.pathname);
+  if (isPage || isPrice) {
     // la página: primero internet (para recibir mejoras), si no hay señal la guardada
     e.respondWith(
       fetch(req).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put(req, cp)); return r; })
