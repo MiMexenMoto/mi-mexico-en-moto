@@ -357,6 +357,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px}
 <button role="tab" data-s="bit" data-for="rutas" aria-selected="true">Bitácora</button>
 <button role="tab" data-s="lug" data-for="estados" aria-selected="false">Lugares</button>
 <button role="tab" data-s="est" data-for="estados" aria-selected="false">Estados</button>
+<button role="tab" data-s="rod" data-for="rutas" aria-selected="false">Rodadas</button>
 <button role="tab" data-s="log" data-for="rutas" aria-selected="false">Logros</button>
 <button role="tab" data-s="ano" data-for="rutas" aria-selected="false">Mi año</button>
 <button role="tab" data-s="aju" data-for="rutas" aria-selected="false">Ajustes</button>
@@ -371,6 +372,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px}
 <ul class="list" id="pList"></ul>
 </div>
 <div class="spane" id="s-est" hidden><div class="grid32" id="g32"></div></div>
+<div class="spane" id="s-rod" hidden><div id="rodList"></div></div>
 <div class="spane" id="s-log" hidden><div id="vest"></div><div class="pf lf" id="logF"></div><div id="logX"></div><div class="badges" id="logros"></div><input type="file" accept="image/*" id="selfIn" hidden></div>
 <div class="spane" id="s-ano" hidden>
 <div class="pf"><select id="anoY" aria-label="Año"></select><button id="anoImg">Descargar imagen</button><button id="anoCopy">Copiar resumen</button><span id="anoMsg" class="lab"></span></div>
@@ -568,6 +570,7 @@ function startData(){
     },e=>{if(e&&e.code=='permission-denied')readOnly();else sync('Sin conexión: se sube al volver la señal')}));
   }
   // precio de la gasolina que actualiza el administrador
+  rodStart();
   unsubs.push(FS.doc('config/gasolina').onSnapshot(d=>{const j=d.exists?d.data():null;gasSet(j)},()=>{}));
 }
 function authShow(view,msg){
@@ -1578,7 +1581,7 @@ let secTab='bit';
 $('#stabs').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;secTab=b.dataset.s;
   document.querySelectorAll('#stabs button').forEach(x=>x.setAttribute('aria-selected',x==b));
   document.querySelectorAll('.spane').forEach(p=>p.hidden=p.id!='s-'+secTab);
-  if(secTab=='log')renderLog();if(secTab=='ano')renderYear();if(secTab=='aju')fillCfg()};
+  if(secTab=='log')renderLog();if(secTab=='rod')rodList();if(secTab=='ano')renderYear();if(secTab=='aju')fillCfg()};
 $('#stabs').onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const bs=[...document.querySelectorAll('#stabs button')];const i=bs.findIndex(x=>x.getAttribute('aria-selected')=='true');const n=bs[(i+(e.key=='ArrowRight'?1:bs.length-1))%bs.length];n.click();n.focus()};
 
 /* ---------- logros ---------- */
@@ -2097,9 +2100,10 @@ function planResult(){
   ${R.man&&R.man.length?`<details class="man"><summary>🧭 Indicaciones paso a paso (${R.man.length})</summary><ol class="manl">${R.man.map((m,i)=>`<li><button data-man="${i}"><span>${esc(m.i)}</span>${m.toll?'<span class="tl">CUOTA</span>':''}<small>${m.k>=1?fmt1(m.k)+' km':Math.round(m.k*1000)+' m'}</small></button></li>`).join('')}</ol></details>`:''}
   <details class="pois" id="pPoi"><summary>📍 Lugares de interés en el camino</summary><p class="lab">Buscando…</p></details>
   <p class="lab" style="margin:8px 0 0">${R.src=='valhalla'?'Ruta calle por calle con datos de OpenStreetMap (servidor Valhalla de FOSSGIS). Casetas y gasolina, calculadas por la app.':'Calculado con la red principal de carreteras incluida en la app (sin conexión): no incluye calles dentro de las ciudades. Revisa el trazo antes de salir.'}</p>
-  <div class="btns">${PL.sel?`<button id="pSv2">Ya la recorrí</button><button id="pDel" class="del">Borrar plan</button>`:'<button class="pri" id="pSv">Guardar plan</button>'}<button id="pNav" class="pri">🧭 Navegar</button><button id="pGpx">Exportar GPX</button></div></div>`;
+  <div class="btns">${PL.sel?`<button id="pSv2">Ya la recorrí</button><button id="pDel" class="del">Borrar plan</button>`:'<button class="pri" id="pSv">Guardar plan</button>'}<button id="pNav" class="pri">🧭 Navegar</button><button id="pGrp">👥 Rodada en grupo</button><button id="pGpx">Exportar GPX</button></div></div>`;
   const name=R.n||(R.stops[0].n+' → '+R.stops[R.stops.length-1].n);
   $('#pNav').onclick=()=>navSheet(R,name);
+  if($('#pGrp'))$('#pGrp').onclick=()=>rodForm(R,name);
   $('#pGpx').onclick=()=>{const x=gpxOf({n:name,segs:R.segs});saveFile(safeName(name)+'.gpx',new Blob([x],{type:'application/gpx+xml'}),x)};
   e.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{PL.res=PL.alts[+b.dataset.alt];planResult();planDraw();if(glMap)glFit(PL.res.segs)});
   e.querySelectorAll('[data-man]').forEach(b=>b.onclick=()=>{const m=R.man[+b.dataset.man];if(glMap&&$('#mapbox').classList.contains('glon')&&m.p){glMap.flyTo({center:m.p,zoom:15.5,duration:700});$('#mapbox').scrollIntoView({behavior:'smooth',block:'start'})}});
@@ -2296,18 +2300,101 @@ function glShow(on){const box=$('#mapbox');const want=on&&glOn;box.classList.tog
       <button type="button" data-pa="gpx"><span>GPX</span><b>Subir GPX</b><small>Agrega una rodada a tu bitácora</small></button>
       <button type="button" data-pa="lugar"><span>PIN</span><b>Marcar lugar</b><small>Un pueblo o lugar que visitaste</small></button>
       <button type="button" data-pa="camp"><span>CMP</span><b>Registrar acampada</b><small>Toca en el mapa dónde pasaste la noche</small></button>
-      <button type="button" data-pa="selfie"><span>FOTO</span><b>Selfie con las letras</b><small>Del Pueblo Mágico donde estás</small></button></div>
+      <button type="button" data-pa="selfie"><span>FOTO</span><b>Selfie con las letras</b><small>Del Pueblo Mágico donde estás</small></button>
+      <button type="button" data-pa="grupo"><span>BANDA</span><b>Rodada en grupo</b><small>Arma una ruta e invita a la banda</small></button></div>
       <div class="btns"><button id="paX">Cerrar</button></div>`;
     sheet.classList.add('on');document.getElementById('paX').onclick=close;
     sh.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{const a=b.dataset.pa;close();
       if(a=='gpx'){document.getElementById('gpxIn').click()}
       else if(a=='lugar'||a=='camp'){if(!document.getElementById('plan').hidden)document.getElementById('planBtn').click();placing=true;pendingKind=a=='camp'?'camp':'';document.getElementById('hint').textContent=a=='camp'?'Toca en el mapa dónde acampaste (acerca primero para más precisión).':'Toca en el mapa el lugar que visitaste (acerca primero para más precisión).';window.scrollTo({top:0,behavior:'smooth'});toast(a=='camp'?'Toca en el mapa el lugar de tu acampada':'Toca en el mapa el lugar que visitaste')}
-      else if(a=='selfie'){openLog('sel')}})};
+      else if(a=='selfie'){openLog('sel')}
+      else if(a=='grupo'){rodHowTo()}})};
   function openLog(f){if(!document.getElementById('plan').hidden)document.getElementById('planBtn').click();if(mode!='rutas')document.querySelector('.modes [data-m="rutas"]').click();
     const t=document.querySelector('[data-s="log"]');if(t)t.click();LF=f||'all';renderLog();navSync();
     setTimeout(()=>{const el=document.getElementById(f=='all'||!f?'vest':'logF');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60)}
   document.getElementById('rankBtn').onclick=()=>openLog('all');
   navSync();
+
+/* ---------- rodadas en grupo (cuentas compartidas en Firebase) ---------- */
+let RODS={},rodUnsub=null,ROD_OPEN=null;
+const RST={si:['VA','#3fcf86'],duda:['EN DUDA','#ffc61a'],no:['NO VA','#5d6266']};
+const rodLink=rid=>location.origin+location.pathname+'?rodada='+encodeURIComponent(rid);
+const salidaTxt=v=>{if(!v)return 'Sin fecha';const d=new Date(v);if(isNaN(d))return v;
+  return d.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})};
+const motoTxt=()=>{const c=CFG();return [c.marca,c.modelo].filter(Boolean).join(' ')||(TIPOS[c.tipo]||'')};
+const myName=()=>((PROFILE&&PROFILE.name)||(ME&&ME.email)||'Motociclista').trim();
+function rodStart(){if(rodUnsub||!ME)return;
+  rodUnsub=FS.collection('rodadas').where('miembros','array-contains',ME.uid).onSnapshot(q=>{const o={};q.docs.forEach(d=>{o[d.id]=d.data()});RODS=o;if(secTab=='rod')rodList()},()=>{});
+  unsubs.push(()=>{rodUnsub&&rodUnsub();rodUnsub=null});
+  // ¿llegó con un enlace de invitación?
+  const rid=new URLSearchParams(location.search).get('rodada');
+  if(rid){try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(()=>rodOpen(rid,true),400)}}
+function rodList(){const box=$('#rodList');if(!box)return;
+  const L=Object.entries(RODS).sort((a,b)=>String(a[1].salida||'').localeCompare(String(b[1].salida||'')));
+  box.innerHTML=`<div class="lgx"><p>Arma una ruta en «Planear», tócale «Rodada en grupo» y manda el enlace a la banda. Solo ven el plan los motociclistas con cuenta aprobada.</p><button class="pri" id="rodNew">Armar una rodada en grupo</button></div>`+
+    (L.length?`<ul class="rodl">${L.map(([id,r])=>`<li><button data-rod="${esc(id)}"><b>${esc(r.titulo||'Rodada')}</b><span>${esc(salidaTxt(r.salida))} · ${fmt(r.km||0)} km${r.cascos?' · '+r.cascos+' cascos':''}</span><small>${(r.miembros||[]).length} en la banda · organiza ${esc(r.owner==ME.uid?'tú':(r.ownerName||'alguien'))}</small></button></li>`).join('')}</ul>`:'<p class="lab">Todavía no estás en ninguna rodada en grupo.</p>');
+  $('#rodNew').onclick=rodHowTo;
+  box.querySelectorAll('[data-rod]').forEach(b=>b.onclick=()=>rodOpen(b.dataset.rod))}
+function rodHowTo(){if($('#plan').hidden)$('#planBtn').click();window.scrollTo({top:0,behavior:'smooth'});toast('Traza la ruta y toca «Rodada en grupo» en el resultado')}
+function rodForm(R,name){const st=R.stops||[];
+  const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));d.setHours(7,0,0,0);
+  const def=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T07:00`;
+  sh.innerHTML=`<h3>Rodada en grupo</h3><span class="lab">${esc(name)} · ${fmt(kmR({segs:R.segs}))} km</span>
+  <label>Nombre de la rodada<input id="rgT" value="${esc('Rodada a '+((st[st.length-1]||{}).n||'la sierra'))}"></label>
+  <label>Salida<input id="rgS" type="datetime-local" value="${def}"></label>
+  <label>Punto de reunión<input id="rgP" value="${esc((st[0]||{}).n||'')}" placeholder="Ej. Gasolinera de la salida a Querétaro"></label>
+  <p class="lab">Después te doy el enlace para mandarlo por WhatsApp a la banda.</p>
+  <div class="btns"><button class="pri" id="rgC">Crear rodada</button><button id="rgX">Cancelar</button></div>`;
+  sheet.classList.add('on');$('#rgX').onclick=close;
+  $('#rgC').onclick=async()=>{const b=$('#rgC');b.disabled=true;
+    const rid='r'+uid()+Math.random().toString(36).slice(2,6);const c=curvOf('rod'+rid,{segs:R.segs});
+    const doc={owner:ME.uid,ownerName:myName(),titulo:$('#rgT').value.trim()||'Rodada',salida:$('#rgS').value,punto:$('#rgP').value.trim(),
+      stops:st.filter(Boolean).map(s=>({n:String(s.n||''),lon:+s.lon,lat:+s.lat})),km:Math.round(kmR({segs:R.segs})),cascos:c.sc,miembros:[ME.uid],creada:Date.now()};
+    try{await FS.collection('rodadas').doc(rid).set(doc);await FS.collection('rodadas').doc(rid).collection('banda').doc(ME.uid).set({name:myName(),moto:motoTxt(),st:'si',t:Date.now()});
+      RODS[rid]=doc;rodOpen(rid,false,true)}
+    catch(e){b.disabled=false;toast('No se pudo crear: '+fbErr(e))}}}
+async function rodOpen(rid,invite,fresh){ROD_OPEN=rid;sh.innerHTML='<h3>Rodada en grupo</h3><p class="lab">Cargando…</p>';sheet.classList.add('on');
+  let r,banda=[];
+  try{const d=await FS.collection('rodadas').doc(rid).get();if(!d.exists){sh.innerHTML='<h3>Rodada en grupo</h3><p class="lab">Esta rodada ya no existe: quien la organizó la borró.</p><div class="btns"><button id="rX">Cerrar</button></div>';$('#rX').onclick=close;return}
+    r=d.data();const q=await FS.collection('rodadas').doc(rid).collection('banda').get();banda=q.docs.map(x=>Object.assign({uid:x.id},x.data()))}
+  catch(e){sh.innerHTML=`<h3>Rodada en grupo</h3><p class="lab">No se pudo abrir: ${esc(fbErr(e))}. Revisa que publicaste las reglas nuevas de Firebase.</p><div class="btns"><button id="rX">Cerrar</button></div>`;$('#rX').onclick=close;return}
+  if(ROD_OPEN!=rid)return;
+  const soy=(r.miembros||[]).includes(ME.uid),dueno=r.owner==ME.uid;const yo=banda.find(m=>m.uid==ME.uid);
+  const cuenta=k=>banda.filter(m=>m.st==k).length;
+  const ord={si:0,duda:1,no:2};banda.sort((a,b)=>(a.uid==r.owner?-1:b.uid==r.owner?1:0)||(ord[a.st]-ord[b.st])||String(a.name).localeCompare(String(b.name),'es'));
+  const cols=['#ff6a13','#5ea8ff','#e4007c','#3fcf86','#ffc61a','#c9c5bb'];
+  sh.innerHTML=`<div class="rsign"><div class="rs1"><span class="shield">${(r.miembros||[]).length}</span><h3>${esc(r.titulo||'Rodada')}</h3></div><div class="rs2"><span>${esc(salidaTxt(r.salida))}</span><span>${fmt(r.km||0)} km</span></div></div>
+  ${invite&&!soy?`<p style="margin:0 0 8px"><b>${esc(r.ownerName||'Un motociclista')}</b> te invitó a esta rodada.</p>`:''}
+  ${fresh?`<p class="rodok">¡Rodada creada! Ahora manda el enlace a la banda.</p>`:''}
+  <div class="rodinfo"><div><span class="lab">Punto de reunión</span><b>${esc(r.punto||'Por definir')}</b></div><div><span class="lab">Ruta</span><b>${esc((r.stops||[]).map(s=>s.n).filter(Boolean).join(' → ')||'—')}</b></div>${r.cascos?`<div><span class="lab">Curvas</span><span class="cs">${cascosSVG(r.cascos,16)}</span> <b>${CTAG[r.cascos]}</b></div>`:''}</div>
+  <div class="rdash"></div>
+  <div class="rodh"><b>LA BANDA</b><span class="lab">${cuenta('si')} van · ${cuenta('duda')} en duda</span></div>
+  <ul class="banda">${banda.map((m,i)=>`<li><span class="av" style="background:${cols[i%cols.length]}">${esc(String(m.name||'?').trim().charAt(0).toUpperCase())}</span><span class="bn"><b>${esc(m.name||'Motociclista')}${m.uid==ME.uid?' (tú)':''}</b><small>${m.uid==r.owner?'Organiza':''}${m.uid==r.owner&&m.moto?' · ':''}${esc(m.moto||'')}</small></span><span class="pill" style="background:${(RST[m.st]||RST.duda)[1]}">${(RST[m.st]||RST.duda)[0]}</span>${dueno&&m.uid!=ME.uid?`<button class="kick" data-kick="${esc(m.uid)}" aria-label="Sacar a ${esc(m.name||'')}">×</button>`:''}</li>`).join('')||'<li class="lab">Nadie ha respondido todavía.</li>'}</ul>
+  ${soy?`<div class="rodst" role="group" aria-label="Mi respuesta">${Object.entries(RST).map(([k,v])=>`<button data-st="${k}" aria-pressed="${yo&&yo.st==k}">${k=='si'?'Voy':k=='duda'?'En duda':'No voy'}</button>`).join('')}</div>`:`<div class="btns"><button class="pri" id="rJoin">Unirme a la rodada</button></div>`}
+  <div class="btns"><button id="rMap">Ver la ruta en el mapa</button>${soy?'<button class="pri" id="rInv">Invitar a la banda</button>':''}</div>
+  <div class="btns">${dueno?'<button id="rEd">Editar datos</button><button class="del" id="rDel">Borrar rodada</button>':soy?'<button class="del" id="rOut">Salirme</button>':''}<button id="rX">Cerrar</button></div>`;
+  $('#rX').onclick=close;
+  const ref=FS.collection('rodadas').doc(rid);
+  const setSt=async k=>{try{await ref.collection('banda').doc(ME.uid).set({name:myName(),moto:motoTxt(),st:k,t:Date.now()});rodOpen(rid)}catch(e){toast('No se guardó: '+fbErr(e))}};
+  sh.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>setSt(b.dataset.st));
+  if($('#rJoin'))$('#rJoin').onclick=async()=>{try{const d=await ref.get();const ms=(d.data().miembros||[]);if(!ms.includes(ME.uid))await ref.update({miembros:ms.concat(ME.uid)});await setSt('si');toast('¡Ya estás en la rodada!')}catch(e){toast('No te pudiste unir: '+fbErr(e))}};
+  if($('#rInv'))$('#rInv').onclick=async()=>{const url=rodLink(rid),txt=`¡Vamos a rodar! ${r.titulo} · ${salidaTxt(r.salida)}${r.punto?' · nos vemos en '+r.punto:''}. Confirma aquí:`;
+    try{if(navigator.share){await navigator.share({title:r.titulo,text:txt,url});return}}catch(e){if(e&&e.name=='AbortError')return}
+    try{await navigator.clipboard.writeText(txt+' '+url);toast('Enlace copiado: pégalo en WhatsApp')}catch(e){prompt('Copia este enlace y mándalo a la banda:',url)}};
+  $('#rMap').onclick=()=>{const st=(r.stops||[]).map(s=>({n:s.n,lon:+s.lon,lat:+s.lat}));if(st.length<2){toast('Esta rodada no tiene ruta guardada');return}
+    close();if(mode!='rutas')document.querySelector('.modes [data-m="rutas"]').click();if($('#plan').hidden)$('#planBtn').click();
+    PL.sel=null;PL.res=null;PL.stops=st;planUI();planDraw();window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{const g=$('#pGo');if(g)g.click()},120)};
+  if($('#rOut'))$('#rOut').onclick=async()=>{if(!confirm('¿Salirte de «'+(r.titulo||'la rodada')+'»?'))return;
+    try{await ref.collection('banda').doc(ME.uid).delete();const d=await ref.get();await ref.update({miembros:(d.data().miembros||[]).filter(x=>x!=ME.uid)});delete RODS[rid];close();toast('Saliste de la rodada');rodList()}catch(e){toast('No se pudo: '+fbErr(e))}};
+  if($('#rDel'))$('#rDel').onclick=async()=>{if(!confirm('¿Borrar «'+(r.titulo||'la rodada')+'» para toda la banda? No se puede deshacer.'))return;
+    try{for(const m of banda)await ref.collection('banda').doc(m.uid).delete();await ref.delete();delete RODS[rid];close();toast('Rodada borrada');rodList()}catch(e){toast('No se pudo borrar: '+fbErr(e))}};
+  sh.querySelectorAll('[data-kick]').forEach(b=>b.onclick=async()=>{if(!confirm('¿Sacar a esta persona de la rodada?'))return;try{await ref.collection('banda').doc(b.dataset.kick).delete();const d=await ref.get();await ref.update({miembros:(d.data().miembros||[]).filter(x=>x!=b.dataset.kick)});rodOpen(rid)}catch(e){toast('No se pudo: '+fbErr(e))}});
+  if($('#rEd'))$('#rEd').onclick=()=>{
+    sh.innerHTML=`<h3>Editar rodada</h3><label>Nombre<input id="rgT" value="${esc(r.titulo||'')}"></label><label>Salida<input id="rgS" type="datetime-local" value="${esc(r.salida||'')}"></label><label>Punto de reunión<input id="rgP" value="${esc(r.punto||'')}"></label>
+    <div class="btns"><button class="pri" id="rgC">Guardar</button><button id="rgX">Cancelar</button></div>`;
+    $('#rgX').onclick=()=>rodOpen(rid);
+    $('#rgC').onclick=async()=>{try{await ref.update({titulo:$('#rgT').value.trim()||'Rodada',salida:$('#rgS').value,punto:$('#rgP').value.trim()});toast('Rodada actualizada');rodOpen(rid)}catch(e){toast('No se guardó: '+fbErr(e))}}};
+}
 /* ---------- arranque ---------- */
 setMode('rutas');
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem('motoMX.guia')}catch(e){}if(!seen&&!Object.keys(S.routes).length&&!sheet.classList.contains('on'))guideSheet(0)},1500);
@@ -2407,6 +2494,25 @@ html.locked #bnav{display:none}
 .odo i.oc b{height:42px;display:grid;place-items:center;font-weight:800}
 .odo i.oc::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.5),transparent 35%,transparent 65%,rgba(0,0,0,.5));pointer-events:none}
 .odo i.oc:last-child{background:#f4f1ea;color:#1c1e1f}
+</style>
+<style id="rodCss">
+.rodl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rodl button{width:100%;text-align:left;display:grid;gap:2px;padding:12px 14px;border-radius:14px;background:#26292b;border:1px solid #34383a;min-height:64px}
+.rodl b{font:800 19px/1.1 "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;letter-spacing:.4px}.rodl span{font-size:14px}.rodl small{color:#b6bab5;font-size:12.5px}
+.rodok{background:#1f2b22;border:1px solid #2e5d3a;color:#c8e6c9;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:14px}
+.rodinfo{display:grid;gap:6px;background:#26292b;border-radius:12px;padding:10px 12px}.rodinfo>div{display:grid;gap:1px}.rodinfo b{font-size:15px}
+.rodh{display:flex;justify-content:space-between;align-items:baseline}.rodh b{font:800 19px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;letter-spacing:.5px}
+.banda{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.banda li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#26292b}
+.banda .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#1c1e1f;font:800 16px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;flex:none}
+.banda .bn{flex:1;min-width:0;display:grid}.banda .bn small{color:#a9aea9;font-size:12px}
+.banda .pill{padding:3px 10px;border-radius:999px;color:#1c1e1f;font:700 13px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+.banda .kick{width:36px;min-height:36px;padding:0;border-radius:50%;font-size:18px}
+.rodst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.rodst button{min-height:48px;font:800 17px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;letter-spacing:.5px;text-transform:uppercase}
+.rodst button[aria-pressed=true][data-st=si]{background:#3fcf86;color:#1c1e1f;border-color:#3fcf86}
+.rodst button[aria-pressed=true][data-st=duda]{background:#ffc61a;color:#1c1e1f;border-color:#ffc61a}
+.rodst button[aria-pressed=true][data-st=no]{background:#5d6266;color:#f4f1ea;border-color:#5d6266}
 </style>
 </body>
 </html>
