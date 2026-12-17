@@ -1,11 +1,11 @@
 // Mi México en moto: funciona sin señal guardando en el teléfono los archivos de la app.
 // Al publicar una versión nueva, sube el número de VERSION para que todos la reciban.
-const VERSION = 'mmm-v21';
+const VERSION = 'mmm-v22';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'd3.min.js', 'mexico.json',
   'casetas.json', 'gasolina.json', 'places.txt', 'pm-info.json',
   'vias.txt', 'poi.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
-  'emergencia/', 'site.css', 'icon.svg', 'sos/', 'qr.js'
+  'emergencia/', 'site.css', 'icon.svg', 'sos/', 'qr.js', 'carreteras/leyendas.json'
 ];
 
 self.addEventListener('install', e => {

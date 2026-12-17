@@ -8,7 +8,9 @@ function roadPage(D, name, km) {
     document.getElementById('gasL').textContent = `Gasolina Magna · ${Math.round(lit)} L a ${rend} km/L`;
   }).catch(() => {});
   // compartir
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '¡Enlace copiado!' } catch (e) { prompt('Copia este enlace:', b.dataset.copy) } });
   const sh = document.getElementById('share');
+  if (sh && navigator.share) sh.hidden = false;
   if (sh) sh.onclick = async () => {
     const d = { title: name + ' en moto', text: `${name}: mira la ruta, las curvas y las casetas`, url: location.href };
     try { if (navigator.share) { await navigator.share(d); return } } catch (e) { if (e && e.name == 'AbortError') return }

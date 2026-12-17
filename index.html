@@ -67,7 +67,7 @@ button.badge{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;a
 <script>/* bienvenida: solo para quien llega por primera vez desde el navegador */
 (function(){try{var s=location.search,h=location.hash,sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(/[?&]hola\b/.test(s)||h=='#hola'){document.documentElement.classList.add('hola');return}
-if(sa||/[?&](app|rodada|plan)\b/.test(s)||h=='#app')return;
+if(sa||/[?&](app|rodada|plan|carretera)\b/.test(s)||h=='#app')return;
 if(!localStorage.getItem('mmm.dentro'))document.documentElement.classList.add('hola')}catch(e){}})();</script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"b0c0bf10558d4ad5a5b74e1cb128b448"}'></script>
 <style id="holaCss">
@@ -513,6 +513,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px}
 <button role="tab" data-s="lug" data-for="estados" aria-selected="false">Lugares</button>
 <button role="tab" data-s="est" data-for="estados" aria-selected="false">Estados</button>
 <button role="tab" data-s="rod" data-for="rutas" aria-selected="false">Rodadas</button>
+<button role="tab" data-s="ley" data-for="rutas" aria-selected="false">Carreteras</button>
 <button role="tab" data-s="log" data-for="rutas" aria-selected="false">Logros</button>
 <button role="tab" data-s="ano" data-for="rutas" aria-selected="false">Mi año</button>
 <button role="tab" data-s="aju" data-for="rutas" aria-selected="false">Ajustes</button>
@@ -528,6 +529,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px}
 </div>
 <div class="spane" id="s-est" hidden><div class="grid32" id="g32"></div></div>
 <div class="spane" id="s-rod" hidden><div id="rodList"></div></div>
+<div class="spane" id="s-ley" hidden><div id="leyList"></div></div>
 <div class="spane" id="s-log" hidden><div id="vest"></div><div class="pf lf" id="logF"></div><div id="logX"></div><div class="badges" id="logros"></div><input type="file" accept="image/*" id="selfIn" hidden></div>
 <div class="spane" id="s-ano" hidden>
 <div class="pf"><select id="anoY" aria-label="Año"></select><button id="anoImg">Descargar imagen</button><button id="anoCopy">Copiar resumen</button><span id="anoMsg" class="lab"></span></div>
@@ -727,6 +729,7 @@ function startData(){
   // precio de la gasolina que actualiza el administrador
   rodStart();
   planFromURL();
+  leyFromURL();
   unsubs.push(FS.doc('config/gasolina').onSnapshot(d=>{const j=d.exists?d.data():null;gasSet(j)},()=>{}));
 }
 function authShow(view,msg){
@@ -1738,7 +1741,7 @@ let secTab='bit';
 $('#stabs').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;secTab=b.dataset.s;
   document.querySelectorAll('#stabs button').forEach(x=>x.setAttribute('aria-selected',x==b));
   document.querySelectorAll('.spane').forEach(p=>p.hidden=p.id!='s-'+secTab);
-  if(secTab=='log')renderLog();if(secTab=='rod')rodList();if(secTab=='ano')renderYear();if(secTab=='aju')fillCfg()};
+  if(secTab=='log')renderLog();if(secTab=='rod')rodList();if(secTab=='ley')leyList();if(secTab=='ano')renderYear();if(secTab=='aju')fillCfg()};
 $('#stabs').onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const bs=[...document.querySelectorAll('#stabs button')];const i=bs.findIndex(x=>x.getAttribute('aria-selected')=='true');const n=bs[(i+(e.key=='ArrowRight'?1:bs.length-1))%bs.length];n.click();n.focus()};
 
 /* ---------- logros ---------- */
@@ -1898,11 +1901,12 @@ function logSheet(x){if(!x)return;
   <div class="bar" style="margin:10px 0 4px"><b style="width:${x.v/x.goal*100}%"></b></div><p class="lab" style="margin:0">${x.ok?(x.man?'Marcada por ti como recorrida':'¡Logrado!'):fmt(x.v)+' de '+fmt(x.goal)}</p>
   ${x.cp?`<ul class="cpl">${x.cp.map(p=>`<li class="${p.ok?'ok':''}">${p.ok?'✓':'○'} ${esc(p.n)}</li>`).join('')}</ul>`:''}
   ${rd?'<p class="lab">Cuenta cuando alguna de tus rutas pasa a unos 3 km de cada punto de control (puede ser en viajes distintos).</p>':''}
-  <div class="btns">${rd?`<button class="pri" id="lgP">Planear esta carretera</button><button id="lgM">${x.man?'Quitar marca manual':'Ya la recorrí'}</button>`:''}${x.cat=='sel'?'<button class="pri" id="lgS">Ver mis selfies</button>':''}${x.cat=='camp'?'<button class="pri" id="lgC">Registrar acampada</button>':''}<button id="lgX">Cerrar</button></div>`;
+  <div class="btns">${rd?`<button class="pri" id="lgF">Ver la carretera</button><button id="lgP">Planear</button><button id="lgM">${x.man?'Quitar marca manual':'Ya la recorrí'}</button>`:''}${x.cat=='sel'?'<button class="pri" id="lgS">Ver mis selfies</button>':''}${x.cat=='camp'?'<button class="pri" id="lgC">Registrar acampada</button>':''}<button id="lgX">Cerrar</button></div>`;
   sheet.classList.add('on');$('#lgX').onclick=close;
   if($('#lgS'))$('#lgS').onclick=()=>{close();LF='sel';renderLog()};
   if($('#lgC'))$('#lgC').onclick=()=>{close();LF='camp';renderLog();setTimeout(()=>$('#campAdd')&&$('#campAdd').click(),0)};
   if(rd){
+    $('#lgF').onclick=()=>leySheet(rd.id);
     $('#lgM').onclick=()=>{const c=Object.assign({},LGc());c.m=Object.assign({},c.m||{});if(c.m[rd.id])delete c.m[rd.id];else c.m[rd.id]=Date.now();write('cfg','logros',c);close();renderLog();toast(c.m[rd.id]?rd.n+' marcada como recorrida':'Marca quitada')};
     $('#lgP').onclick=()=>{close();PL.open=true;PL.sel=null;PL.res=null;PL.stops=rd.cp.map(p=>({n:p.n,lon:p.lon,lat:p.lat}));if(PL.stops.length<2)PL.stops=[null,PL.stops[0]];
       if(!PL.stops[0]){PL.pick=0;$('#hint').textContent='Elige de dónde sales: escríbelo o tócalo en el mapa.'}
@@ -2885,6 +2889,74 @@ async function sosQRSheet(){const d=fichaGet()||{};
     g.fillStyle='#333';g.font='bold 40px Arial,sans-serif';g.fillText(d.nombre?('Motociclista: '+d.nombre).slice(0,38):'Ficha médica de motociclista',W/2,250+n*cell+60);
     cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='QR emergencia casco.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
     toast('Imprímelo en papel adhesivo de unos 5 cm y pruébalo con tu cámara antes de pegarlo')}}
+/* ---------- carreteras legendarias dentro de la app ---------- */
+let LEY=null,LEYP=null,LEYF='all',LEYO='',LEYME=null;
+const leyLoad=()=>LEY?Promise.resolve(LEY):(LEYP||(LEYP=fetch('carreteras/leyendas.json').then(r=>{if(!r.ok)throw new Error('sin datos');return r.json()}).then(j=>{LEY=j;return j}).catch(e=>{LEYP=null;throw e})));
+const LEYC=()=>(S.cfg&&S.cfg.leyendas)||{};
+const leyLista=()=>LEYC().lista||{};
+const leyRoad=id=>ROADS.find(r=>r.id==id);
+function leyShape(pts,w,h){if(!pts||pts.length<2)return '';const k=Math.cos(pts[0][1]*Math.PI/180),X=pts.map(p=>p[0]*k),Y=pts.map(p=>p[1]);
+  const x0=Math.min(...X),y0=Math.min(...Y),sx=(Math.max(...X)-x0)||1e-6,sy=(Math.max(...Y)-y0)||1e-6,s=Math.min((w-16)/sx,(h-16)/sy),ox=(w-sx*s)/2,oy=(h-sy*s)/2;
+  const P=X.map((x,i)=>[ox+(x-x0)*s,h-oy-(Y[i]-y0)*s]);
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="M${P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${P[0][0].toFixed(1)}" cy="${P[0][1].toFixed(1)}" r="4" fill="#2fbf71"/><circle cx="${P[P.length-1][0].toFixed(1)}" cy="${P[P.length-1][1].toFixed(1)}" r="4" fill="#ff6a13"/></svg>`}
+const leyCascos=n=>'<span class="lcas" aria-label="'+n+' de 5 cascos">'+[0,1,2,3,4].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')+'</span>';
+const leyDist=r=>LEYME?Math.min(...r.shape.map(p=>kmXY([LEYME.lon,LEYME.lat],p))):null;
+async function leyList(){const box=$('#leyList');if(!box)return;
+  if(!LEY){box.innerHTML='<p class="lab" style="padding:12px">Cargando carreteras…</p>';try{await leyLoad()}catch(e){box.innerHTML='<p class="lab" style="padding:12px">No se pudieron cargar las carreteras. Revisa tu conexión.</p>';return}}
+  const st=LEY.map(r=>{const rd=leyRoad(r.id);const d=rd?roadDone(rd):{ok:false,v:0,man:false};return Object.assign({},r,{done:d.ok,v:d.v,tot:rd?rd.cp.length:0,lista:!!leyLista()[r.id],dist:leyDist(r)})});
+  const nOk=st.filter(r=>r.done).length,nL=st.filter(r=>r.lista&&!r.done).length;
+  let v=st.filter(r=>LEYF=='all'||(LEYF=='ok'&&r.done)||(LEYF=='falta'&&!r.done)||(LEYF=='lista'&&r.lista));
+  if(LEYO=='cerca'&&LEYME)v.sort((a,b)=>a.dist-b.dist);else if(LEYO=='curvas')v.sort((a,b)=>b.cv.cpk-a.cv.cpk);else if(LEYO=='corta')v.sort((a,b)=>a.km-b.km);
+  const near=LEYME?st.filter(r=>!r.done).sort((a,b)=>a.dist-b.dist)[0]:null;
+  box.innerHTML=`<div class="leyh"><div><b>${nOk}</b><small>de 24 carreteras legendarias</small></div><div class="bar"><b style="width:${nOk/24*100}%"></b></div>
+    <p class="lab">${nOk==24?'¡Las rodaste todas! Eres leyenda.':nOk?'Se marcan solas cuando tus rutas pasan por sus puntos de control.':'Sube tus rutas o navega con la app: las carreteras se marcan solas cuando pasas por ellas.'}${nL?' Tienes '+nL+' en tu lista.':''}</p>
+    ${near?`<button type="button" class="leynear" data-ley="${near.id}">📍 La que te falta más cerca: <b>${esc(near.n)}</b> · a ${fmt(Math.round(near.dist))} km</button>`:''}</div>
+  <div class="pf leyf">${[['all','Todas'],['falta','Me faltan'],['ok','Rodadas'],['lista','Mi lista']].map(([k,t])=>`<button type="button" data-lf="${k}" aria-pressed="${LEYF==k}">${t}</button>`).join('')}
+    <select id="leyO" aria-label="Ordenar"><option value="">Orden</option><option value="cerca"${LEYO=='cerca'?' selected':''}>Más cerca de mí</option><option value="curvas"${LEYO=='curvas'?' selected':''}>Más curvosas</option><option value="corta"${LEYO=='corta'?' selected':''}>Más cortas</option></select></div>
+  <div class="leyg">${v.map(r=>`<button type="button" class="leyc${r.done?' ok':''}" data-ley="${r.id}"><span class="lsh">${leyShape(r.shape,140,80)}</span><span class="lt"><b>${esc(r.n)}</b><small>${esc(r.est)} · ${fmt(Math.round(r.km))} km · ${r.cv.n} curvas</small>${leyCascos(r.cv.sc)}
+    <span class="lch">${r.done?'<i class="ok">✓ Rodada</i>':r.v?`<i>${r.v}/${r.tot} puntos</i>`:''}${r.lista&&!r.done?'<i class="st">★ En mi lista</i>':''}${r.dist!=null?`<i>a ${fmt(Math.round(r.dist))} km</i>`:''}</span></span></button>`).join('')||'<p class="lab" style="padding:10px">Nada por aquí todavía.</p>'}</div>
+  <p class="lab" style="margin-top:10px"><a href="carreteras/" target="_blank" rel="noopener" style="color:inherit">Ver las fichas completas en la web →</a></p>`;
+  box.querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>{LEYF=b.dataset.lf;leyList()});
+  $('#leyO').onchange=async e=>{LEYO=e.target.value;if(LEYO=='cerca'&&!LEYME){try{toast('Buscando tu ubicación…');LEYME=await myLocation()}catch(er){toast(er.message);LEYO=''}}leyList()};
+  box.querySelectorAll('[data-ley]').forEach(b=>b.onclick=()=>leySheet(b.dataset.ley))}
+function leyPlan(stops,go){close();if(!$('#plan').hidden){}else $('#planBtn').click();
+  PL.open=true;PL.sel=null;PL.res=null;PL.pick=-1;PL.stops=stops.map(p=>({n:p.n,lon:p.lon,lat:p.lat}));planUI();planDraw();$('#plan').scrollIntoView({behavior:'smooth',block:'start'});readyHint();
+  setTimeout(()=>{const g=$('#pGo');if(g)g.click();if(go){let k=0;const t=setInterval(()=>{const n=$('#pNav');if(n){clearInterval(t);n.click()}else if(++k>60){clearInterval(t);toast('No se pudo calcular la ruta')}},500)}},200)}
+async function leySheet(id){try{await leyLoad()}catch(e){toast('No se pudieron cargar las carreteras');return}
+  const r=LEY.find(x=>x.id==id);if(!r)return;const rd=leyRoad(id);const d=rd?roadDone(rd):{ok:false,v:0,man:false,hit:[]};const inL=!!leyLista()[id];
+  const fecha=(LGc().m||{})[id];const stops=r.stops.map(([n,lon,lat])=>({n,lon,lat}));
+  const wa=`${r.n} en moto 🏍️ ${fmt(Math.round(r.km))} km, ${r.cv.n} curvas. Mapa, casetas y consejos: https://mimexenmoto.com/carreteras/${r.slug}/`;
+  sh.innerHTML=`<div class="leys"><div class="lsh big">${leyShape(r.shape,300,150)}</div>
+  <h3>${esc(r.n)}</h3><span class="lab">${esc(r.est)} · ${esc(r.d)}</span>
+  <p class="leyst ${d.ok?'ok':''}">${d.ok?(d.man?'✓ La marcaste como rodada'+(fecha?' el '+new Date(fecha).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):''):'✓ ¡La rodaste! Tus rutas pasan por todos sus puntos'):d.v?`Llevas ${d.v} de ${rd.cp.length} puntos de control`:'Todavía no la rodaste'}</p>
+  <div class="leyn"><div><b>${fmt(Math.round(r.km))}</b><small>km</small></div><div><b>${r.cv.n}</b><small>curvas</small></div><div><b>${fmt(r.maxe)}</b><small>m máx.</small></div><div><b>${r.cas?'$'+fmt(r.cas):'Libre'}</b><small>${r.cas?'casetas moto':'sin casetas'}</small></div></div>
+  <p style="margin:6px 0">${leyCascos(r.cv.sc)} <b>${CTAG[r.cv.sc]}</b> <span class="lab">· mejor época: ${esc(r.ep)}</span></p>
+  <div class="btns lgo"><button type="button" class="pri" id="lyN">Navegar ahora</button><button type="button" id="lyH">Cómo llego desde aquí</button><button type="button" id="lyP">Planear</button></div>
+  <div class="btns lgo"><button type="button" id="lyL">${inL?'★ Quitar de mi lista':'☆ Agregar a mi lista'}</button><button type="button" id="lyM">${d.man?'Quitar marca':'Ya la rodé'}</button><a href="carreteras/${r.slug}/${r.slug}.gpx" download>GPX</a></div>
+  <details class="leyt"><summary>Consejos antes de ir</summary><ul>${r.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
+  ${rd?`<details class="leyt"><summary>Puntos para el parche (${d.v}/${rd.cp.length})</summary><ul class="cpl">${rd.cp.map((p,i)=>`<li class="${d.hit&&d.hit[i]?'ok':''}">${d.hit&&d.hit[i]?'✓':'○'} ${esc(p.n)}</li>`).join('')}</ul></details>`:''}
+  <div class="muro" id="lyW"><h4>Muro de la carretera</h4><p class="lab">Cargando…</p></div>
+  <div class="btns"><a class="wa" href="https://wa.me/?text=${encodeURIComponent(wa)}" target="_blank" rel="noopener">Compartir por WhatsApp</a><a href="carreteras/${r.slug}/" target="_blank" rel="noopener">Ficha completa</a><button type="button" id="lyX">Cerrar</button></div></div>`;
+  sheet.classList.add('on');$('#lyX').onclick=close;
+  $('#lyP').onclick=()=>leyPlan(stops,false);
+  $('#lyN').onclick=()=>leyPlan(stops,true);
+  $('#lyH').onclick=async()=>{const b=$('#lyH');b.disabled=true;b.textContent='Buscando tu ubicación…';try{const me=await myLocation();leyPlan([{n:'Mi ubicación',lon:me.lon,lat:me.lat}].concat(stops),false)}catch(e){toast(e.message);b.disabled=false;b.textContent='Cómo llego desde aquí'}};
+  $('#lyL').onclick=()=>{const c=Object.assign({},LEYC());c.lista=Object.assign({},c.lista||{});if(c.lista[id])delete c.lista[id];else c.lista[id]=Date.now();write('cfg','leyendas',c);toast(c.lista[id]?r.n+' está en tu lista':'Quitada de tu lista');leySheet(id);if(secTab=='ley')leyList()};
+  $('#lyM').onclick=()=>{const c=Object.assign({},LGc());c.m=Object.assign({},c.m||{});if(c.m[id])delete c.m[id];else c.m[id]=Date.now();write('cfg','logros',c);toast(c.m[id]?r.n+' marcada como rodada':'Marca quitada');leySheet(id);if(secTab=='ley')leyList();if(secTab=='log')renderLog()};
+  leyMuro(id,d.ok)}
+async function leyMuro(id,ok){const box=$('#lyW');if(!box)return;const ref=FS.collection('leyendas').doc(id).collection('muro');
+  try{const q=await ref.get();if(!$('#lyW'))return;const L=q.docs.map(x=>Object.assign({uid:x.id},x.data())).sort((a,b)=>(a.t||0)-(b.t||0));const yo=L.find(x=>x.uid==ME.uid);
+    box.innerHTML=`<h4>Muro de la carretera</h4><p class="lab">${L.length?`${L.length} ${L.length==1?'motociclista de la comunidad la firmó':'motociclistas de la comunidad la firmaron'}`:'Nadie la ha firmado todavía: ¡sé el primero!'}</p>
+      ${L.length?`<ul class="muroL">${L.slice(-30).reverse().map(x=>`<li><b>${esc(x.name||'Motociclista')}</b><small>${x.t?new Date(x.t).toLocaleDateString('es-MX',{month:'short',year:'numeric'}):''}</small></li>`).join('')}</ul>`:''}
+      ${yo?'<button type="button" id="lyU">Quitar mi firma</button>':ok?'<button type="button" class="pri" id="lyS">✍️ Firmar el muro</button><p class="lab">Al firmar, los motociclistas con cuenta aprobada ven tu nombre y el mes en que la firmaste.</p>':'<p class="lab">Cuando la rodes podrás firmar el muro.</p>'}`;
+    if($('#lyS'))$('#lyS').onclick=async()=>{try{await ref.doc(ME.uid).set({name:String(myName()).split(/\s+/).slice(0,2).join(' ').slice(0,40),t:Date.now()});toast('¡Firmaste el muro!');leyMuro(id,ok)}catch(e){toast('No se pudo firmar: '+fbErr(e))}};
+    if($('#lyU'))$('#lyU').onclick=async()=>{try{await ref.doc(ME.uid).delete();leyMuro(id,ok)}catch(e){toast('No se pudo quitar: '+fbErr(e))}}}
+  catch(e){if($('#lyW'))box.innerHTML='<h4>Muro de la carretera</h4><p class="lab">El muro todavía no está disponible.</p>'}}
+function leyFromURL(){const q=new URLSearchParams(location.search);const id=q.get('carretera');if(!id||leyFromURL.done)return;leyFromURL.done=true;
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  setTimeout(async()=>{try{await leyLoad()}catch(e){return}const r=LEY.find(x=>x.id==id||x.slug==id);if(!r)return;
+    if(q.get('lista')=='1'&&!leyLista()[r.id]){const c=Object.assign({},LEYC());c.lista=Object.assign({},c.lista||{},{[r.id]:Date.now()});write('cfg','leyendas',c);toast(r.n+' quedó en tu lista')}
+    if(mode!='rutas')document.querySelector('.modes [data-m="rutas"]').click();const t=document.querySelector('[data-s="ley"]');if(t)t.click();leySheet(r.id)},700)}
 /* ---------- arranque ---------- */
 setMode('rutas');
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem('motoMX.guia')}catch(e){}if(!seen&&!Object.keys(S.routes).length&&!sheet.classList.contains('on'))guideSheet(0)},1500);
@@ -2993,6 +3065,27 @@ html.locked #bnav{display:none}
 .rodinfo{display:grid;gap:6px;background:#26292b;border-radius:12px;padding:10px 12px}.rodinfo>div{display:grid;gap:1px}.rodinfo b{font-size:15px}
 .rodh{display:flex;justify-content:space-between;align-items:baseline}.rodh b{font:800 19px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;letter-spacing:.5px}
 .gapx{color:#ffc61a}
+
+/* carreteras legendarias en la app */
+.leyh{background:#1e2120;border:1px solid #3a3d3b;border-radius:16px;padding:14px;margin:6px 0 10px}.leyh>div:first-child{display:flex;align-items:baseline;gap:8px}.leyh>div:first-child b{font-size:42px;line-height:1;color:#ffc61a;font-family:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif}
+.leyh .bar{margin:8px 0}.leynear{width:100%;text-align:left;margin-top:4px;border-color:#ffc61a55!important}
+.leyf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}.leyf select{width:auto}
+.leyg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.leyc{display:grid!important;grid-template-columns:110px 1fr;gap:10px;align-items:center;text-align:left;padding:10px!important;border-radius:14px!important;min-height:0}
+.leyc .lsh{color:#6b6a5f;height:64px}.leyc.ok .lsh{color:#ffc61a}.leyc.ok{border-color:#ffc61a66!important}.lsh svg{width:100%;height:100%}
+.leyc .lt{display:grid;gap:2px}.leyc .lt b{font-size:17px}.leyc .lt small{color:#a9aaa4;font-size:13px;font-weight:400}
+.lch{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.lch i{font-style:normal;font-size:12px;font-weight:700;padding:2px 7px;border-radius:999px;background:#2a2d2c;color:#d6d3ca}.lch i.ok{background:#ffc61a;color:#141615}.lch i.st{background:#3a2c10;color:#ffc61a}
+.lcas{display:inline-flex;gap:3px;vertical-align:middle}.lcas i{width:13px;height:9px;border-radius:9px 9px 2px 2px;border:1.5px solid #5d5f5c;display:inline-block}.lcas i.on{background:#ffc61a;border-color:#ffc61a}
+.leys .lsh.big{height:130px;color:#ffc61a;margin-bottom:4px}
+.leyst{margin:8px 0;font-weight:700;color:#d6d3ca}.leyst.ok{color:#ffc61a}
+.leyn{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.leyn div{background:#1e2120;border:1px solid #3a3d3b;border-radius:12px;padding:8px;text-align:center}.leyn b{display:block;font-size:20px;font-family:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif}.leyn small{font-size:11.5px;color:#a9aaa4}
+.btns.lgo{justify-content:flex-start;margin:6px 0}.btns a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.leyt{margin:6px 0;background:#1e2120;border:1px solid #3a3d3b;border-radius:12px;padding:8px 12px}.leyt summary{cursor:pointer;font-weight:700}.leyt ul{padding-left:20px;margin:6px 0}
+.muro{margin:12px 0;border:1.5px dashed #ffc61a88;border-radius:14px;padding:10px 12px}.muro h4{margin:0 0 4px}
+.muroL{list-style:none;padding:0;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px}.muroL li{background:#2a2d2c;border-radius:10px;padding:4px 9px;display:grid}.muroL small{font-size:11px;color:#a9aaa4}
+.leys .btns a{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid #3d4144;background:#26292b;color:#f1ede4;font-weight:700;font-size:15px}
+a.wa,.btns a.wa{background:#25d366!important;border-color:#25d366!important;color:#08310f!important;font-weight:800}
+@media(max-width:430px){.leyn b{font-size:17px}.leyc{grid-template-columns:90px 1fr}}
 /* emergencia */
 .plusm .pasos{border-color:#e53935!important;background:#2a1514!important}.plusm .pasos span{background:#e53935!important;color:#fff!important}
 .sosh h3{color:#ff5a4f}.sosh h4{margin:18px 0 6px;font-size:17px}

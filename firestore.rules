@@ -2,6 +2,7 @@ rules_version = '2';
 // Reglas de seguridad de "Mi México en moto"
 // - Cada motociclista solo puede leer y escribir su propia bitácora, y solo si el administrador lo aprobó.
 // - El administrador (correo confirmado) aprueba o bloquea cuentas y fija el precio de la gasolina.
+// - Muro de carreteras: los aprobados ven quién firmó cada carretera; cada quien firma solo a su nombre.
 // - Rodadas en grupo: quien organiza crea el plan; la banda aprobada que tiene el enlace lo ve,
 //   se une o se sale, y cada quien marca solo su propia respuesta (va / en duda / no va).
 service cloud.firestore {
@@ -44,6 +45,16 @@ service cloud.firestore {
     match /config/{doc} {
       allow read: if approved();
       allow write: if isAdmin();
+    }
+
+    // Muro de cada carretera legendaria: cada quien firma (o quita) solo su propia firma
+    match /leyendas/{road}/muro/{uid} {
+      allow read: if approved();
+      allow create, update: if approved() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 't'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.t is number;
+      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
     }
 
     // Rodadas en grupo

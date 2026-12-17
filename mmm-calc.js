@@ -80,7 +80,7 @@
     ${cas.items.length || cas.est ? `<details class="card" open><summary><b>Casetas</b></summary><ul class="tips">${items}${est}</ul><p class="mut" style="font-size:14px;margin:4px 0 0">Tarifas de moto de CAPUFE vigentes; donde no hay tarifa publicada se estima por kilómetro.</p></details>` : '<p>🎉 Esta ruta no pasa por casetas.</p>'}
     <div id="cmap" class="mapbox"></div>
     <p class="legend mut"><span class="ln" style="background:var(--libre)"></span>Libre <span class="ln" style="background:var(--cuota)"></span>Cuota</p>
-    <div class="acts"><a class="btn pri" id="toApp">Llévala a la app</a><button class="btn" id="gpx" type="button">Descargar GPX</button><button class="btn" id="shr" type="button">Compartir</button></div>
+    <div class="acts"><a class="btn pri" id="toApp">Llévala a la app</a><button class="btn" id="gpx" type="button">Descargar GPX</button><a class="btn wa" id="wa" target="_blank" rel="noopener">WhatsApp</a><button class="btn" id="shr" type="button">Copiar enlace</button></div>
     <p class="mut" style="font-size:14px">Cálculo aproximado con OpenStreetMap. El tiempo no incluye paradas ni tráfico. Los precios de gasolina son el promedio nacional del ${g8()}.</p>`;
     const plan = ST.map(p => `${p.lon},${p.lat}~${p.n}`).join(';');
     $('#toApp').href = '/?plan=' + encodeURIComponent(plan).replace(/%2C/g, ',').replace(/%3B/g, ';').replace(/%7E/g, '~');
@@ -88,9 +88,9 @@
       const x = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Mi México en moto · mimexenmoto.com" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${esc(nm)}</name></metadata>\n` +
         ST.map(p => `<wpt lat="${p.lat}" lon="${p.lon}"><name>${esc(p.n)}</name></wpt>`).join('\n') + `\n<trk><name>${esc(nm)}</name><trkseg>` + t.pts.map(p => `<trkpt lat="${p[1].toFixed(6)}" lon="${p[0].toFixed(6)}"/>`).join('') + '</trkseg></trk>\n</gpx>\n';
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([x], { type: 'application/gpx+xml' })); a.download = nm.replace(/[^\p{L}\p{N} _.-]/gu, '').slice(0, 60) + '.gpx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) };
-    $('#shr').onclick = async () => { const url = link(), txt = `De ${ST[0].n} a ${ST[ST.length - 1].n} en moto: ${Math.round(t.km)} km, ${hrs(t.h)}, casetas ${money(cas.total)} y gasolina ${gas != null ? money(gas) : ''}.`;
-      try { if (navigator.share) { await navigator.share({ title: 'Mi viaje en moto', text: txt, url }); return } } catch (e) { if (e && e.name == 'AbortError') return }
-      try { await navigator.clipboard.writeText(txt + ' ' + url); $('#shr').textContent = '¡Copiado!' } catch (e) { } };
+    const txt = `De ${ST[0].n} a ${ST[ST.length - 1].n} en moto 🏍️ ${Math.round(t.km)} km, ${hrs(t.h)}, casetas ${money(cas.total)}${gas != null ? ' y gasolina ' + money(gas) : ''}.`;
+    $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent(txt + ' ' + link());
+    $('#shr').onclick = async () => { try { await navigator.clipboard.writeText(txt + ' ' + link()); $('#shr').textContent = '¡Copiado!' } catch (e) { prompt('Copia este enlace:', link()) } };
     drawMap(t, cas); R.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   let GD = null; fetch('/gasolina.json', { cache: 'no-cache' }).then(r => r.json()).then(g => { GD = g; const f = $('#gasf'); if (f) f.textContent = `Magna $${g.magna.toFixed(2)} · Premium $${g.premium.toFixed(2)} por litro (${fecha(g.fecha)})` }).catch(() => { });
