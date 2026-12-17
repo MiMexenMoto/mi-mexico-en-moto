@@ -571,6 +571,7 @@ body.pmap #pBar,body.bmopen #pBar{display:none}
 #gpM{position:fixed;inset:0;z-index:40;background:rgba(8,9,10,.6);display:grid;place-items:center;padding:16px}#gpM[hidden]{display:none}
 #gpM .gpw{width:100%;max-width:420px;background:#232628;border:1px solid var(--line);border-radius:22px;padding:18px;color:var(--ink)}
 #gpM h3{margin:0 0 8px}#gpM p{margin:0 0 10px}
+#gpM .gpbtn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:#2b2e30;color:var(--ink);text-decoration:none;font-weight:600}#gpM .gpbtn.pri{background:#ff7a1a;border-color:#ff7a1a;color:#1c1e1f;font-weight:700}
 .gphelp{margin-top:12px;font-size:14px}.gphelp summary{cursor:pointer;font-weight:600;min-height:40px}.gphelp li{margin:6px 0;line-height:1.4}
 </style>
 <div id="mapbox">
@@ -4634,9 +4635,13 @@ async function gpPick(inp){if(!isAdmin)return;GP.busy=true;let sid=null,stop=fal
   try{msg('Entra con tu cuenta de Google…');$('#gpX').onclick=()=>{end();gpClose()};
     if(!GP.tok)await gpToken();
     const ses=await gpApi('sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});sid=ses.id;
-    msg('Listo, '+esc(GP.email)+'. Toca el botón, elige '+(inp.multiple?'tus fotos':'una foto')+' y regresa a la app.','<button class="pri" id="gpOpen">Abrir Google Fotos</button>');
+    // En el teléfono el enlace normal abre la app de Google Fotos; en la computadora (no existe app para Mac) se abre la versión web con «/autoclose».
+    const mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+    const url=mob?ses.pickerUri:ses.pickerUri.replace(/\/$/,'')+'/autoclose';
+    msg('Listo, '+esc(GP.email)+'. Toca el botón, elige '+(inp.multiple?'tus fotos':'una foto')+(mob?' en la app de Google Fotos y regresa aquí.':' en la ventana de Google Fotos; se cierra sola al terminar.'),`<a class="pri gpbtn" id="gpOpen" href="${esc(url)}" target="_blank" rel="noopener">Abrir Google Fotos</a>`);
     $('#gpX').onclick=()=>{end();gpClose()};
-    $('#gpOpen').onclick=()=>{window.open(ses.pickerUri+(bmNarrow.matches?'/autoclose':''),'_blank','noopener');msg('Esperando a que elijas en Google Fotos…');$('#gpX').onclick=()=>{end();gpClose()}};
+    $('#gpOpen').onclick=e=>{if(!mob){e.preventDefault();const w=window.open(url,'gfotos','popup,width=1100,height=800');if(!w)location.assign(url)}
+      setTimeout(()=>{msg('Esperando a que elijas en Google Fotos…'+(mob?' Cuando termines, vuelve a esta app.':''),`<a class="gpbtn" href="${esc(url)}" target="_blank" rel="noopener">Volver a abrir Google Fotos</a>`);$('#gpX').onclick=()=>{end();gpClose()}},300)};
     const iv=Math.max(2000,parseFloat(((ses.pollingConfig||{}).pollInterval||'4s'))*1000);const until=Date.now()+15*60e3;let st=null;
     while(!stop&&Date.now()<until){await new Promise(r=>setTimeout(r,iv));if(stop)return;st=await gpApi('sessions/'+sid);if(st.mediaItemsSet)break}
     if(stop)return;if(!st||!st.mediaItemsSet){msg('Se acabó el tiempo para elegir. Inténtalo de nuevo.');$('#gpX').onclick=gpClose;await end();return}
