@@ -656,7 +656,7 @@ const SPAL=['#ff6fae','#b57bff','#ffa24c','#f5c518','#ff5e57','#e05ff0'];
 const SCOL=(()=>{const nb={};for(const [a,l] of Object.entries(ADJ))for(const b of l.split(' ')){(nb[a]=nb[a]||[]).push(b);(nb[b]=nb[b]||[]).push(a)}
   const out={};const order=Object.keys(nb).sort((a,b)=>nb[b].length-nb[a].length);
   order.forEach((c,i)=>{const used=new Set(nb[c].map(n=>out[n]));let k=i%SPAL.length;while(used.has(SPAL[k]))k=(k+1)%SPAL.length;out[c]=SPAL[k]});return out})();
-const PK={pm:{l:'Pueblo Mágico',c:'#e4007c'},ciudad:{l:'Ciudad',c:'#0e5468'},pueblo:{l:'Pueblo',c:'#7b4a1e'},otro:{l:'Lugar',c:'#5e625f'},camp:{l:'Acampada',c:'#2e7d32'}};
+const PK={pm:{l:'Pueblo Mágico',c:'#e4007c'},ciudad:{l:'Ciudad',c:'#0e5468'},pueblo:{l:'Pueblo',c:'#7b4a1e'},otro:{l:'Lugar',c:'#5e625f'},camp:{l:'Acampada',c:'#2e7d32'},hotel:{l:'Hotel o motel',c:'#8e44ad'},comida:{l:'Comida',c:'#e67e22'},turismo:{l:'Sitio turístico',c:'#00897b'},arqueo:{l:'Zona arqueológica',c:'#a0522d'},agua:{l:'Lago, laguna o cascada',c:'#1e88e5'}};
 const PRE=`Aguascalientes,21.88,-102.29,c,AGU;Mexicali,32.62,-115.45,c,BCN;Tijuana,32.51,-117.04,c,BCN;Ensenada,31.87,-116.60,c,BCN;La Paz,24.14,-110.31,c,BCS;Los Cabos,22.89,-109.91,c,BCS;Campeche,19.85,-90.53,c,CAM;Tuxtla Gutiérrez,16.75,-93.12,c,CHP;Chihuahua,28.63,-106.07,c,CHH;Ciudad Juárez,31.69,-106.42,c,CHH;Saltillo,25.42,-101.00,c,COA;Torreón,25.54,-103.41,c,COA;Colima,19.24,-103.72,c,COL;Ciudad de México,19.43,-99.13,c,CMX;Durango,24.02,-104.66,c,DUR;Guanajuato,21.02,-101.26,c,GUA;León,21.12,-101.68,c,GUA;San Miguel de Allende,20.91,-100.74,c,GUA;Chilpancingo,17.55,-99.50,c,GRO;Acapulco,16.85,-99.88,c,GRO;Pachuca,20.10,-98.76,c,HID;Guadalajara,20.67,-103.35,c,JAL;Puerto Vallarta,20.65,-105.23,c,JAL;Toluca,19.29,-99.66,c,MEX;Morelia,19.70,-101.19,c,MIC;Cuernavaca,18.92,-99.23,c,MOR;Tepic,21.50,-104.89,c,NAY;Monterrey,25.67,-100.31,c,NLE;Oaxaca,17.07,-96.72,c,OAX;Puerto Escondido,15.86,-97.07,c,OAX;Huatulco,15.77,-96.13,c,OAX;Puebla,19.04,-98.21,c,PUE;Querétaro,20.59,-100.39,c,QUE;Chetumal,18.50,-88.30,c,ROO;Cancún,21.16,-86.85,c,ROO;San Luis Potosí,22.15,-100.98,c,SLP;Culiacán,24.81,-107.39,c,SIN;Mazatlán,23.22,-106.42,c,SIN;Hermosillo,29.07,-110.96,c,SON;Villahermosa,17.99,-92.93,c,TAB;Ciudad Victoria,23.74,-99.14,c,TAM;Tampico,22.23,-97.86,c,TAM;Nuevo Laredo,27.48,-99.51,c,TAM;Tlaxcala,19.32,-98.24,c,TLA;Xalapa,19.54,-96.91,c,VER;Veracruz,19.17,-96.13,c,VER;Mérida,20.97,-89.62,c,YUC;Zacatecas,22.77,-102.58,c,ZAC;Acaxochitlán,20.16,-98.20,p,HID;Aculco,20.10,-99.83,p,MEX;Ahuacatlán,21.05,-104.49,p,NAY;Ajijic,20.30,-103.26,p,JAL;Álamos,27.03,-108.94,p,SON;Amatlán de Cañas,20.81,-104.40,p,NAY;Amealco,20.19,-100.14,p,QUE;Angangueo,19.62,-100.29,p,MIC;Aquismón,21.62,-99.02,p,SLP;Arteaga,25.45,-100.85,p,COA;Atlixco,18.91,-98.44,p,PUE;Bacalar,18.68,-88.39,p,ROO;Batopilas,27.03,-107.74,p,CHH;Bernal,20.74,-99.94,p,QUE;Bustamante,26.53,-100.51,p,NLE;Cadereyta,20.69,-99.82,p,QUE;Calvillo,21.85,-102.72,p,AGU;Candela,26.84,-100.66,p,COA;Candelaria,18.18,-91.05,p,CAM;Capulálpam,17.31,-96.45,p,OAX;Casas Grandes,30.37,-107.95,p,CHH;Chiapa de Corzo,16.71,-93.01,p,CHP;Chignahuapan,19.84,-98.03,p,PUE;Cholula,19.06,-98.30,p,PUE;Ciudad del Maíz,22.40,-99.60,p,SLP;Coatepec,19.45,-96.96,p,VER;Cocula,20.36,-103.82,p,JAL;Comala,19.32,-103.76,p,COL;Comitán,16.25,-92.13,p,CHP;Comonfort,20.72,-100.76,p,GUA;Compostela,21.24,-104.90,p,NAY;Copainalá,17.09,-93.21,p,CHP;Córdoba,18.88,-96.93,p,VER;Cosalá,24.41,-106.69,p,SIN;Coscomatepec,19.07,-97.05,p,VER;Cotija,19.81,-102.70,p,MIC;Cozumel,20.51,-86.95,p,ROO;Creel,27.75,-107.64,p,CHH;Cuatro Ciénegas,26.99,-102.07,p,COA;Cuetzalan,20.02,-97.52,p,PUE;Cuitzeo del Porvenir,19.97,-101.14,p,MIC;Dolores Hidalgo,21.16,-100.93,p,GUA;El Fuerte,26.42,-108.62,p,SIN;El Oro,19.80,-100.13,p,MEX;El Rosario,22.99,-105.86,p,SIN;Espita,21.01,-88.30,p,YUC;Frontera,18.53,-92.65,p,TAB;General Cepeda,25.38,-101.47,p,COA;General Terán,25.26,-99.68,p,NLE;General Zaragoza,23.97,-99.77,p,NLE;Guachochi,26.82,-107.07,p,CHH;Guadalupe,22.75,-102.52,p,ZAC;Guerrero,28.31,-100.38,p,COA;Hidalgo del Parral,26.93,-105.67,p,CHH;Huamantla,19.31,-97.92,p,TLA;Huasca de Ocampo,20.20,-98.58,p,HID;Huauchinango,20.18,-98.05,p,PUE;Huautla de Jiménez,18.13,-96.84,p,OAX;Huejotzingo,19.16,-98.41,p,PUE;Huichapan,20.38,-99.65,p,HID;Isla Aguada,18.78,-91.49,p,CAM;Isla Mujeres,21.23,-86.73,p,ROO;Ixcateopan de Cuauhtémoc,18.50,-99.79,p,GRO;Ixtapan de la Sal,18.84,-99.68,p,MEX;Ixtenco,19.25,-97.89,p,TLA;Ixtlán del Río,21.04,-104.37,p,NAY;Izamal,20.93,-89.02,p,YUC;Jala,21.10,-104.44,p,NAY;Jalpa de Cánovas,21.40,-101.94,p,GUA;Jalpan de Serra,21.22,-99.47,p,QUE;Jerez,22.65,-102.99,p,ZAC;Jilotepec,19.95,-99.53,p,MEX;Jiquilpan,19.99,-102.72,p,MIC;Juquila,16.24,-97.29,p,OAX;Lagos de Moreno,21.36,-101.93,p,JAL;Linares,24.86,-99.57,p,NLE;Loreto,26.01,-111.35,p,BCS;Magdalena de Kino,30.63,-110.96,p,SON;Malinalco,18.95,-99.49,p,MEX;Maní,20.39,-89.39,p,YUC;Mapimí,25.83,-103.85,p,DUR;Mascota,20.53,-104.79,p,JAL;Mazamitla,19.91,-103.02,p,JAL;Mazunte,15.67,-96.55,p,OAX;Metepec,19.26,-99.60,p,MEX;Metztitlán,20.60,-98.76,p,HID;Mexcaltitán,21.90,-105.48,p,NAY;Mier,26.43,-99.15,p,TAM;Mineral de Pozos,21.22,-100.50,p,GUA;Mineral del Chico,20.21,-98.73,p,HID;Mocorito,25.48,-107.92,p,SIN;Motul,21.10,-89.28,p,YUC;Múzquiz,27.88,-101.52,p,COA;Naolinco de Victoria,19.65,-96.87,p,VER;Nochistlán,21.36,-102.85,p,ZAC;Nombre de Dios,23.85,-104.25,p,DUR;Ocozocoautla de Espinosa,16.76,-93.37,p,CHP;Orizaba,18.85,-97.10,p,VER;Otumba,19.70,-98.76,p,MEX;Pabellón de Hidalgo,22.18,-102.35,p,AGU;Pahuatlán,20.28,-98.15,p,PUE;Palenque,17.51,-91.98,p,CHP;Palizada,18.25,-92.09,p,CAM;Papantla,20.45,-97.32,p,VER;Paracho,19.65,-102.05,p,MIC;Parras,25.44,-102.18,p,COA;Pátzcuaro,19.51,-101.61,p,MIC;Pinal de Amoles,21.13,-99.63,p,QUE;Pinos,22.30,-101.58,p,ZAC;Puerto Balleto (Islas Marías),21.65,-106.54,p,NAY;Real de Asientos,22.24,-102.09,p,AGU;Real de Catorce,23.69,-100.89,p,SLP;Real del Monte,20.14,-98.67,p,HID;Salvatierra,20.21,-100.88,p,GUA;San Blas,21.54,-105.29,p,NAY;San Carlos,27.96,-111.05,p,SON;San Cristóbal de las Casas,16.74,-92.64,p,CHP;San Ignacio,23.94,-106.42,p,SIN;San Joaquín,20.92,-99.57,p,QUE;San José de Gracia,22.15,-102.42,p,AGU;San Juan Teotihuacán y San Martín de las Pirámides,19.69,-98.86,p,MEX;San Pablo Villa de Mitla,16.92,-96.36,p,OAX;San Pedro y San Pablo Teposcolula,17.51,-97.49,p,OAX;San Sebastián del Oeste,20.76,-104.85,p,JAL;Santa Clara del Cobre,19.41,-101.64,p,MIC;Santa María del Río,21.80,-100.74,p,SLP;Santa Rosalía,27.34,-112.27,p,BCS;Santiago,25.42,-100.15,p,NLE;Sayula,19.88,-103.60,p,JAL;Sayulita,20.87,-105.44,p,NAY;Sisal,21.17,-90.03,p,YUC;Sombrerete,23.63,-103.64,p,ZAC;Tacámbaro,19.23,-101.46,p,MIC;Talpa de Allende,20.38,-104.82,p,JAL;Tapalpa,19.94,-103.76,p,JAL;Tapijulapa,17.46,-92.78,p,TAB;Taxco,18.56,-99.60,p,GRO;Teapa,17.55,-92.95,p,TAB;Tecate,32.57,-116.63,p,BCN;Tecozautla,20.53,-99.63,p,HID;Tekax,20.20,-89.29,p,YUC;Temacapulín,21.17,-102.73,p,JAL;Tepotzotlán,19.71,-99.22,p,MEX;Tepoztlán,18.98,-99.10,p,MOR;Tequila,20.88,-103.84,p,JAL;Tequisquiapan,20.52,-99.89,p,QUE;Tetela de Ocampo,19.82,-97.81,p,PUE;Teúl,21.46,-103.46,p,ZAC;Teziutlán,19.82,-97.36,p,PUE;Tierra Nueva,21.67,-100.57,p,SLP;Tlalpujahua,19.81,-100.17,p,MIC;Tlaltizapán de Zapata,18.69,-99.12,p,MOR;Tlaquepaque,20.64,-103.31,p,JAL;Tlatlauquitepec,19.85,-97.49,p,PUE;Tlaxco,19.61,-98.12,p,TLA;Tlayacapan,18.96,-98.98,p,MOR;Todos Santos,23.45,-110.22,p,BCS;Tonatico,18.80,-99.67,p,MEX;Tula,23.00,-99.72,p,TAM;Tulum,20.21,-87.47,p,ROO;Tzintzuntzan,19.63,-101.58,p,MIC;Ures,29.43,-110.39,p,SON;Valladolid,20.69,-88.20,p,YUC;Valle de Bravo,19.19,-100.13,p,MEX;Viesca,25.34,-102.80,p,COA;Villa del Carbón,19.73,-99.46,p,MEX;Villanueva,22.35,-102.88,p,ZAC;Xico,19.42,-97.01,p,VER;Xicotepec,20.28,-97.96,p,PUE;Xilitla,21.39,-98.99,p,SLP;Xochitepec,18.78,-99.23,p,MOR;Yuriria,20.21,-101.13,p,GUA;Zacatlán de las Manzanas,19.93,-97.96,p,PUE;Zempoala,19.92,-98.67,p,HID;Zihuatanejo,17.64,-101.55,p,GRO;Zimapán,20.74,-99.38,p,HID;Zozocolco,20.14,-97.58,p,VER`.split(';').map(s=>{const a=s.split(',');return{n:a[0],lat:+a[1],lon:+a[2],k:a[3]=='p'?'pm':'ciudad',s:a[4]}});
 
 let S={places:{},routes:{},states:{},wish:{},cfg:{},plans:{}};
@@ -1029,7 +1029,7 @@ function render(){
   const mx=Math.max(1,km.cuota,km.libre,km.terra);
   $('#kmBars').innerHTML=Object.entries(RT).map(([k,r])=>`<div class="r"><span>${r.l}</span><div class="t"><b style="width:${km[k]/mx*100}%;background:${r.c}"></b></div><span class="n">${fmt(km[k])} km</span></div>`).join('');
   $('#g32').innerHTML=Object.entries(ST).sort((a,b)=>a[1].localeCompare(b[1],'es')).map(([c,n])=>`<button data-c="${c}" style="--c:${SCOL[c]}" aria-pressed="${!!S.states[c]}">${n}</button>`).join('');
-  const fl=Object.entries(S.places).filter(([i,p])=>filt=='all'||p.k==filt).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||'')||a[1].n.localeCompare(b[1].n,'es'));
+  const fl=Object.entries(S.places).filter(([i,p])=>filt=='all'||p.k==filt||(filt=='otro'&&!['pm','ciudad','pueblo'].includes(p.k))).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||'')||a[1].n.localeCompare(b[1].n,'es'));
   $('#pList').innerHTML=fl.length?fl.map(([i,p])=>`<li><div class="m"><b>${esc(p.n)}</b><span>${esc(ST[p.st]||'')}${p.d?' · '+esc(p.d):''}${(p.r||[]).length?' · '+p.r.length+' ruta(s)':''}</span></div><span class="tag" style="background:${PK[p.k].c};color:#fff">${PK[p.k].l}</span><button data-p="${esc(i)}" aria-label="Ver ${esc(p.n)}">Ver</button></li>`).join(''):`<li class="empty">${pl.length?'Nada en este filtro.':'Aún no marcas lugares. Búscalos arriba o elige “Lugar” y toca el mapa.'}</li>`;
   const rl=Object.entries(S.routes).sort(RSORT=='curvas'?(a,b)=>curvOf(b[0],b[1]).cpk-curvOf(a[0],a[1]).cpk:(a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
   $('#rList').innerHTML=rl.length?rl.map(([i,r])=>{const sg=segsOf(r),tot=kmR(r)||1;const by={cuota:0,libre:0,terra:0};sg.forEach(s=>by[s.t]+=s.km||0);
@@ -1748,7 +1748,7 @@ function vListRender(){
   box.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const x=get(b.dataset.n);zoomTo([x.lon,x.lat],8);setTimeout(()=>pmSheet(x),450)});
   box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const x=get(b.dataset.s),id=wid(x);if(S.wish[id])write('wish',id,null);else addWish(x)});
 }
-function startPlacing(){placing=true;$('#hint').textContent='Toca en el mapa el lugar que visitaste (acerca primero para más precisión).'}
+function startPlacing(){placeStart('')}
 
 /* ---------- secciones de abajo ---------- */
 let secTab='bit';
@@ -1902,7 +1902,7 @@ function renderLog(){const all=logros();LOGL=all;
   $('#logF').querySelectorAll('button').forEach(b=>b.onclick=()=>{LF=b.dataset.lf;renderLog()});
   $('#logX').innerHTML=LF=='sel'?selfieCard():LF=='camp'?`<div class="lgx"><p>Registra dónde acampaste: toca el botón y luego el lugar en el mapa. Cuentan para estos logros.</p><button class="pri" id="campAdd">⛺ Registrar acampada</button>${campList()}</div>`:LF=='car'?`<div class="lgx"><p>Se logran solas cuando tus GPX pasan por todos sus puntos de control. Toca una para ver cuáles te faltan, planearla o marcarla si ya la recorriste antes de usar la app.</p></div>`:'';
   if(LF=='sel')bindSelfies();
-  if($('#campAdd'))$('#campAdd').onclick=()=>{placing=true;pendingKind='camp';$('#hint').textContent='Toca en el mapa dónde acampaste (acerca primero para más precisión).';window.scrollTo({top:0,behavior:'smooth'});toast('Toca en el mapa el lugar de tu acampada')};
+  if($('#campAdd'))$('#campAdd').onclick=()=>placeStart('camp');
   document.querySelectorAll('#logX [data-camp]').forEach(b=>b.onclick=()=>{const p=S.places[b.dataset.camp];if(p)placeSheet(Object.assign({id:b.dataset.camp},p))});
   const sorted=L.map((x,i)=>Object.assign(x,{i:all.indexOf(x)})).sort((a,b)=>(b.ok-a.ok)||(b.v/b.goal-a.v/a.goal));
   $('#logros').innerHTML=`<p style="grid-column:1/-1;margin:0;font-weight:600">${ok} de ${L.length} logros${LF=='all'?'':' en '+LCAT[LF].toLowerCase()}</p>`+sorted.map(x=>`<button type="button" class="badge${x.ok?'':' off'}" data-li="${x.i}">${medal(x.ic,x.ok,x.cat)}<b>${esc(x.t)}</b><small>${esc(x.d)}</small><div class="bar"><b style="width:${x.v/x.goal*100}%"></b></div><small>${x.ok?(x.man?'Marcada por ti':'Logrado'):fmt(x.v)+' / '+fmt(x.goal)}</small></button>`).join('');
@@ -2092,7 +2092,7 @@ $('#q').oninput=()=>{
 };
 $('#qres').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;$('#qres').classList.remove('on');
-  if(b.dataset.free){const n=$('#q').value.trim();$('#q').value='';startPlacing();pendingName=n;$('#hint').textContent='Ahora toca en el mapa dónde está '+n+'.';return}
+  if(b.dataset.free){const n=$('#q').value.trim();$('#q').value='';pendingName=n;startPlacing();return}
   const p=PRE[+b.dataset.i];$('#q').value='';
   const ex=Object.entries(S.places).find(([i,x])=>x.n==p.n);
   zoomTo([p.lon,p.lat],6);
@@ -2394,7 +2394,7 @@ const PCAT={pm:['✨','Pueblo Mágico','#e4007c'],cascada:['💧','Cascada','#1a
   mirador:['👀','Mirador','#3c8c9c'],monte:['⛰️','Montaña o cerro','#7a6a55']};
 const online=()=>navigator.onLine!==false;
 /* ---------- lugares turísticos guardados en la app ---------- */
-let POI=null;
+let POI=null,POIALL=[];
 function poiLoad(){if(!POI)POI=fetch('poi.json').then(r=>r.ok?r.json():{}).then(j=>Object.entries(j).map(([id,p])=>Object.assign({id},p))).catch(()=>[]);return POI}
 // lugares a menos de `km` de la ruta, en orden de paso
 async function poisAlong(segs,km=4){
@@ -2536,7 +2536,7 @@ async function glEnsure(){
   glMap.addLayer({id:'pois-nom',type:'symbol',source:'pois',minzoom:8,filter:['==',['get','near'],true],
     layout:{'text-field':['concat',['get','ico'],' ',['get','n']],'text-font':['Noto Sans Regular'],'text-size':12,'text-offset':[0,1.1],'text-anchor':'top','text-optional':true,'text-max-width':10},
     paint:{'text-color':'#1c1f1e','text-halo-color':'#fff','text-halo-width':1.6}});
-  glMap.on('click','pois',e=>{const f=e.features[0];poiPopup(f.properties,f.geometry.coordinates)});
+  glMap.on('click','pois',e=>{if(PLC.on)return;const f=e.features[0];poiPopup(f.properties,f.geometry.coordinates)});
   glMap.on('mouseenter','pois',()=>glMap.getCanvas().style.cursor='pointer');glMap.on('mouseleave','pois',()=>glMap.getCanvas().style.cursor='');
   glMap.on('click',async e=>{if(PL.pick<0)return;if(glMap.queryRenderedFeatures(e.point,{layers:['pois']}).length)return;
     const i=PL.pick,lon=+e.lngLat.lng.toFixed(5),lat=+e.lngLat.lat.toFixed(5);PL.stops[i]={n:'Punto elegido',lon,lat};PL.pick=-1;setHint();PL.res=null;planUI();planDraw();
@@ -2544,17 +2544,19 @@ async function glEnsure(){
     if(PL.stops.every(Boolean))readyHint();else{const j=PL.stops.findIndex(s=>!s);if(j>=0){PL.pick=j;planUI();$('#hint').textContent='Ahora toca en el mapa el '+(j==PL.stops.length-1?'destino':'punto de la parada '+j)+'.'}}});
   // todos los lugares turísticos (se ven al acercar)
   poiLoad().then(()=>glPois([]));
+  mxpLayers();
   return glMap}
-async function glPois(near){if(!glMap||!glMap.getSource('pois'))return;const all=await poiLoad();const nearIds=new Set(near.map(p=>p.id));
+async function glPois(near){if(!glMap||!glMap.getSource('pois'))return;const all=await poiLoad();POIALL=all;const nearIds=new Set(near.map(p=>p.id));
   const extra=near.filter(p=>p.c=='pm');
   glMap.getSource('pois').setData({type:'FeatureCollection',features:all.concat(extra).map(p=>({type:'Feature',geometry:{type:'Point',coordinates:[p.x,p.y]},
     properties:{id:p.id,n:p.n,c:p.c,ico:(PCAT[p.c]||['📍'])[0],col:(PCAT[p.c]||[0,0,'#555'])[2],near:nearIds.has(p.id),d:p.d||'',w:p.w||''}}))})}
 function poiPopup(p,xy){const C=PCAT[p.c]||['📍','Lugar'];
   const info=p.c=='pm'&&PMI[p.n];
   const html=`<div class="pop"><b>${C[0]} ${esc(p.n)}</b><small>${esc(C[1])}</small>${p.d?`<p>${esc(p.d)}</p>`:''}${info?`<p>${esc(info[0])}</p>`:''}
-    <div class="popb"><button data-addstop="1">+ Agregar como parada</button>${p.w?`<a href="https://es.wikipedia.org/wiki/${encodeURIComponent(p.w)}" target="_blank" rel="noopener">Wikipedia</a>`:''}</div></div>`;
+    <div class="popb"><button data-addstop="1">+ Agregar como parada</button><button data-vis="1">✓ Lo visité</button>${p.w?`<a href="https://es.wikipedia.org/wiki/${encodeURIComponent(p.w)}" target="_blank" rel="noopener">Wikipedia</a>`:''}</div></div>`;
   if(glPopup)glPopup.remove();glPopup=new maplibregl.Popup({offset:10,maxWidth:'260px'}).setLngLat(xy).setHTML(html).addTo(glMap);
-  glPopup.getElement().querySelector('[data-addstop]').onclick=()=>{addStop({n:p.n,lon:xy[0],lat:xy[1]});glPopup.remove()}}
+  glPopup.getElement().querySelector('[data-addstop]').onclick=()=>{addStop({n:p.n,lon:xy[0],lat:xy[1]});glPopup.remove()};
+  glPopup.getElement().querySelector('[data-vis]').onclick=()=>{glPopup.remove();placeSheet({lon:+(+xy[0]).toFixed(5),lat:+(+xy[1]).toFixed(5),st:stateAt(xy),n:p.n,k:poiKind(p.c)})}}
 function addStop(s){const had=!!(PL.res||PL.sel);const st=PL.stops;if(!st[0]){st[0]=s}else if(!st[st.length-1]){st[st.length-1]=s}else st.splice(st.length-1,0,s);PL.res=null;planUI();planDraw();if(had&&st.every(Boolean))planGo();else readyHint();toast(s.n+' agregado a la ruta')}
 let glMk=[];
 function glDraw(R){if(!glMap||!glMap.getSource('ruta'))return;
@@ -2592,7 +2594,7 @@ function glShow(on){const box=$('#mapbox');const want=on&&glOn;box.classList.tog
     sheet.classList.add('on');document.getElementById('paX').onclick=close;
     sh.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{const a=b.dataset.pa;close();
       if(a=='gpx'){document.getElementById('gpxIn').click()}
-      else if(a=='lugar'||a=='camp'){if(!document.getElementById('plan').hidden)document.getElementById('planBtn').click();placing=true;pendingKind=a=='camp'?'camp':'';document.getElementById('hint').textContent=a=='camp'?'Toca en el mapa dónde acampaste (acerca primero para más precisión).':'Toca en el mapa el lugar que visitaste (acerca primero para más precisión).';window.scrollTo({top:0,behavior:'smooth'});toast(a=='camp'?'Toca en el mapa el lugar de tu acampada':'Toca en el mapa el lugar que visitaste')}
+      else if(a=='lugar'||a=='camp'){placeStart(a=='camp'?'camp':'')}
       else if(a=='selfie'){openLog('sel')}
       else if(a=='grupo'){rodHowTo()}
       else if(a=='sos'){sosSheet()}
@@ -3192,6 +3194,107 @@ async function repDraw(){if(!window.maplibregl||!glMap)return;await repLoad();RE
 // aviso con voz al acercarte a un reporte mientras navegas
 const REPSAID=new Set();
 function repNear(p){if(!REPS.length)return;for(const r of REPS){if(REPSAID.has(r.id))continue;const d=kmXY(p,[r.lon,r.lat]);if(d<1.2){REPSAID.add(r.id);const t=(REP_T[r.tipo]||'Peligro').replace(/^\S+\s/,'');nvSay('Atención: la banda reporta '+t.toLowerCase()+' adelante.');nvMsg('⚠️ '+t+' reportado a '+(d<.2?'unos metros':Math.round(d*1000)+' m')+(r.nota?': '+r.nota:''))}}}
+/* ---------- lugares de OpenStreetMap en el mapa detallado y «marcar lugar» con búsqueda ----------
+   Los datos vienen de OpenStreetMap (licencia ODbL, capturados por su comunidad) dentro de los mosaicos de OpenFreeMap:
+   se muestran con su atribución y no se copian a ningún otro lado. */
+const MXP={hosp:{l:'Hospedaje',c:'#8e44ad',cls:['lodging','campsite']},comida:{l:'Comida',c:'#e67e22',cls:['restaurant','fast_food','cafe','bar','beer','ice_cream']},
+  gas:{l:'Gasolina',c:'#d32f2f',cls:['fuel']},tur:{l:'Turismo',c:'#00897b',cls:['attraction','museum','monument','castle','art_gallery','zoo','theme_park','viewpoint','archaeological_site']},
+  taller:{l:'Talleres',c:'#546e7a',cls:[],sub:['motorcycle','car_repair','tyres']}};
+const MXPSUB={hotel:'Hotel',motel:'Motel',hostel:'Hostal',guest_house:'Casa de huéspedes',camp_site:'Campamento',caravan_site:'Campamento',chalet:'Cabañas',alpine_hut:'Refugio',
+  restaurant:'Restaurante',fast_food:'Comida rápida',cafe:'Café',bar:'Bar',pub:'Bar',biergarten:'Cervecería',ice_cream:'Nieves y helados',fuel:'Gasolinera',
+  attraction:'Atractivo turístico',museum:'Museo',monument:'Monumento',memorial:'Memorial',castle:'Fortaleza',art_gallery:'Galería',zoo:'Zoológico',theme_park:'Parque de diversiones',
+  viewpoint:'Mirador',archaeological_site:'Zona arqueológica',ruins:'Ruinas',motorcycle:'Motos: taller o tienda',car_repair:'Taller mecánico',tyres:'Llantera'};
+const mxpCond=k=>{const m=MXP[k];return ['any',['in',['get','class'],['literal',m.cls]],['in',['get','subclass'],['literal',m.sub||[]]]]};
+const mxpCat=p=>Object.keys(MXP).find(k=>MXP[k].cls.includes(p.class)||(MXP[k].sub||[]).includes(p.subclass));
+const mxpKind=p=>{const c=mxpCat(p);if(c=='hosp')return p.class=='campsite'||p.subclass=='camp_site'?'camp':'hotel';if(c=='comida')return 'comida';
+  if(c=='tur')return /archaeolog|ruins/.test(p.subclass||'')?'arqueo':'turismo';return 'otro'};
+const poiKind=c=>['cascada','lago','rio','cenote','termal'].includes(c)?'agua':c=='arqueologia'?'arqueo':c=='pm'?'pm':'turismo';
+let MXPON=(()=>{try{const v=JSON.parse(localStorage.getItem('mmm.mxp')||'null');if(Array.isArray(v))return v}catch(e){}return Object.keys(MXP)})();
+const mxpName=p=>p['name:es']||p.name||'';
+function mxpFilter(food){const on=MXPON.filter(k=>food?k=='comida':k!='comida');return on.length?['all',['has','name'],['any',...on.map(mxpCond)]]:['==',['get','class'],'__ninguno__']}
+function mxpLayers(){const m=glMap;if(!m||m.getLayer('mxp'))return;
+  try{
+    const col=['case',...Object.keys(MXP).flatMap(k=>[mxpCond(k),MXP[k].c]),'#777'];
+    const circ={'circle-radius':['interpolate',['linear'],['zoom'],11,3.5,16,7],'circle-color':col,'circle-stroke-color':'#fff','circle-stroke-width':1.4};
+    m.addLayer({id:'mxp',type:'circle',source:'openmaptiles','source-layer':'poi',minzoom:11,filter:mxpFilter(false),paint:circ},'pois');
+    m.addLayer({id:'mxp-food',type:'circle',source:'openmaptiles','source-layer':'poi',minzoom:13.5,filter:mxpFilter(true),paint:circ},'pois');
+    m.addLayer({id:'mxp-nom',type:'symbol',source:'openmaptiles','source-layer':'poi',minzoom:14,filter:['all',['has','name'],['any',...Object.keys(MXP).map(mxpCond)]],
+      layout:{'text-field':['coalesce',['get','name:es'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':11,'text-offset':[0,.9],'text-anchor':'top','text-optional':true,'text-max-width':9},
+      paint:{'text-color':'#2b2f2e','text-halo-color':'#fff','text-halo-width':1.4}},'pois');
+    // todos los lugares turísticos de la app (no solo los cercanos a la ruta)
+    m.addLayer({id:'pois-all',type:'circle',source:'pois',minzoom:7,paint:{'circle-radius':['interpolate',['linear'],['zoom'],7,3,14,6],'circle-color':['get','col'],'circle-stroke-color':'#fff','circle-stroke-width':1.4}},'pois');
+    m.addLayer({id:'pois-all-nom',type:'symbol',source:'pois',minzoom:10,layout:{'text-field':['get','n'],'text-font':['Noto Sans Regular'],'text-size':11.5,'text-offset':[0,1],'text-anchor':'top','text-optional':true,'text-max-width':10},
+      paint:{'text-color':'#1c1f1e','text-halo-color':'#fff','text-halo-width':1.6}},'pois');
+  }catch(e){return}
+  for(const id of ['mxp','mxp-food']){m.on('click',id,e=>{if(PLC.on||PL.pick>=0)return;const f=e.features[0];mxpPopup(f.properties,f.geometry.coordinates)});
+    m.on('mouseenter',id,()=>m.getCanvas().style.cursor='pointer');m.on('mouseleave',id,()=>m.getCanvas().style.cursor='')}
+  m.on('click','pois-all',e=>{if(PLC.on||PL.pick>=0)return;if(m.queryRenderedFeatures(e.point,{layers:['pois']}).length)return;const f=e.features[0];poiPopup(f.properties,f.geometry.coordinates)});
+  m.on('click',e=>{if(PLC.on)plcMapClick(e)});
+  mxpChips()}
+function mxpChips(){const box=$('#mapbox');let c=$('#mxpChips');if(!c){box.insertAdjacentHTML('beforeend','<div id="mxpChips" role="group" aria-label="Lugares en el mapa"></div>');c=$('#mxpChips')}
+  c.innerHTML=Object.entries(MXP).map(([k,v])=>`<button type="button" data-mx="${k}" aria-pressed="${MXPON.includes(k)}"><i style="background:${v.c}"></i>${v.l}</button>`).join('');
+  c.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{const k=b.dataset.mx;MXPON=MXPON.includes(k)?MXPON.filter(x=>x!=k):MXPON.concat(k);try{localStorage.setItem('mmm.mxp',JSON.stringify(MXPON))}catch(e){}
+    try{glMap.setFilter('mxp',mxpFilter(false));glMap.setFilter('mxp-food',mxpFilter(true))}catch(e){}mxpChips()})}
+function mxpPopup(p,xy){const cat=MXP[mxpCat(p)]||{l:'Lugar'};const n=mxpName(p)||cat.l;const sub=MXPSUB[p.subclass]||MXPSUB[p.class]||cat.l;
+  const html=`<div class="pop"><b>${esc(n)}</b><small>${esc(sub)}</small>
+   <div class="popb"><button data-a="stop">+ Agregar a la ruta</button><button data-a="vis">✓ Lo visité</button>
+   <a href="https://www.google.com/maps/search/?api=1&query=${xy[1].toFixed(6)},${xy[0].toFixed(6)}" target="_blank" rel="noopener">Ver en Google Maps</a>
+   <a href="https://www.openstreetmap.org/note/new#map=18/${xy[1].toFixed(6)}/${xy[0].toFixed(6)}" target="_blank" rel="noopener">¿Algo mal? Corrígelo en OpenStreetMap</a></div>
+   <small class="popsrc">Datos de © colaboradores de OpenStreetMap</small></div>`;
+  if(glPopup)glPopup.remove();glPopup=new maplibregl.Popup({offset:10,maxWidth:'270px'}).setLngLat(xy).setHTML(html).addTo(glMap);const el=glPopup.getElement();
+  el.querySelector('[data-a=stop]').onclick=()=>{addStop({n,lon:xy[0],lat:xy[1]});glPopup.remove()};
+  el.querySelector('[data-a=vis]').onclick=()=>{glPopup.remove();placeSheet({lon:+xy[0].toFixed(5),lat:+xy[1].toFixed(5),st:stateAt(xy),n,k:mxpKind(p)})}}
+/* marcar un lugar: barra de búsqueda + tocar el mapa detallado */
+const PLC={on:false,kind:'',mk:null,cand:null,seq:0};
+async function placeStart(kind){close();PLC.kind=kind||pendingKind||'';pendingKind='';
+  const fallback=msg=>{placing=true;pendingKind=PLC.kind;$('#hint').textContent=msg};
+  if(!online()){fallback('Sin internet: toca en el mapa el lugar (acerca primero para más precisión).');return}
+  if(!$('#plan').hidden)$('#planBtn').click();
+  PLC.on=true;glOn=true;const box=$('#mapbox');box.classList.add('glon');$('#glBtn').hidden=true;
+  try{const m=await glEnsure();m.resize()}catch(e){PLC.on=false;box.classList.remove('glon');fallback('Toca en el mapa el lugar (acerca primero para más precisión).');return}
+  plcUI();box.scrollIntoView({behavior:'smooth',block:'start'});
+  if(pendingName){const q=$('#plcQ');q.value=pendingName;pendingName='';q.dispatchEvent(new Event('input'))}else setTimeout(()=>{const q=$('#plcQ');if(q)q.focus()},350)}
+function plcEnd(){PLC.on=false;PLC.cand=null;if(PLC.mk){PLC.mk.remove();PLC.mk=null}['#plcBar','#plcOk'].forEach(s=>{const e=$(s);if(e)e.remove()});glShow(PL.open);setHint()}
+function plcUI(){['#plcBar','#plcOk'].forEach(s=>{const e=$(s);if(e)e.remove()});const box=$('#mapbox');const camp=PLC.kind=='camp';
+  box.insertAdjacentHTML('beforeend',`<div id="plcBar"><div class="plcT"><b>${camp?'¿Dónde acampaste?':'¿Qué lugar visitaste?'}</b><button type="button" id="plcX">Cancelar</button></div>
+   <div class="plcR"><input id="plcQ" type="search" autocomplete="off" placeholder="${camp?'Busca el campamento, pueblo o lugar…':'Busca: hotel, cascada, pueblo, dirección…'}" aria-label="Buscar lugar"><button type="button" id="plcMe" aria-label="Usar mi ubicación">📍</button></div>
+   <div id="plcS"></div><p class="plcH">O toca el punto en el mapa: puedes arrastrar el pin para afinarlo.</p></div>
+   <div id="plcOk" hidden><div><b id="plcN"></b><small id="plcL"></small></div><button type="button" class="pri" id="plcGo">Marcar aquí</button></div>`);
+  $('#plcX').onclick=plcEnd;
+  $('#plcMe').onclick=async()=>{const b=$('#plcMe');b.disabled=true;try{const me=await myLocation();const nm=await photonReverse(me.lon,me.lat);plcPick({lon:me.lon,lat:me.lat,n:nm?(camp?'Acampada en ':'')+nm.split(',')[0]:'',sub:'Tu ubicación'})}catch(e){toast(e.message)}b.disabled=false};
+  const q=$('#plcQ'),sg=$('#plcS');let tm=null;
+  q.oninput=()=>{clearTimeout(tm);const v=q.value.trim(),my=++PLC.seq;if(v.length<2){sg.innerHTML='';return}
+    const cc=parseCoord(v);if(cc){plcList([{n:coordTxt(cc.lat,cc.lon),sub:'Coordenadas',lon:cc.lon,lat:cc.lat}]);return}
+    const loc=plcLocal(v);plcList(loc,true);
+    tm=setTimeout(async()=>{let ds=[];try{ds=await geoSearch(v)}catch(e){}if(my!=PLC.seq)return;plcList(loc.concat(ds.filter(d=>!loc.some(l=>geoSame(l,d))).map(d=>Object.assign({},d,{sub:d.sub||'Dirección'}))))},380)};
+  q.onkeydown=e=>{if(e.key=='Enter'){const b=sg.querySelector('button');if(b)b.click()}}}
+// coincidencias sin internet extra: lugares visibles en el mapa, lugares turísticos de la app y pueblos/ciudades
+function plcLocal(v){const w=nn(v),out=[];
+  const want=/hotel|motel|hosped|hostal|dormir|cabaña/i.test(v)?'hosp':/restaur|comida|comer|cafe|café|taco|fonda/i.test(v)?'comida':/gasol|gas\b|combust/i.test(v)?'gas':/taller|llant|mecan|moto/i.test(v)?'taller':/mirador|museo|ruina|monument|atractiv|turist/i.test(v)?'tur':null;
+  try{const c=glMap.getCenter();const seen=new Set();
+    glMap.querySourceFeatures('openmaptiles',{sourceLayer:'poi'}).forEach(f=>{const p=f.properties,cat=mxpCat(p);if(!cat||!mxpName(p))return;
+      const hit=nn(mxpName(p)).includes(w)||(want&&cat==want);const key=mxpName(p)+cat;if(!hit||seen.has(key))return;seen.add(key);
+      const [lon,lat]=f.geometry.coordinates;out.push({n:mxpName(p),sub:MXPSUB[p.subclass]||MXP[cat].l,lon,lat,k:mxpKind(p),d:kmXY([c.lng,c.lat],[lon,lat])})});
+    out.sort((a,b)=>a.d-b.d)}catch(e){}
+  const r=out.slice(0,6);
+  try{POIALL.filter(p=>nn(p.n).includes(w)).slice(0,4).forEach(p=>r.push({n:p.n,sub:(PCAT[p.c]||[0,'Lugar turístico'])[1],lon:p.x,lat:p.y,k:poiKind(p.c)}))}catch(e){}
+  ALC.concat(LOC).filter(l=>nn(l.n).startsWith(w)).sort((a,b)=>(b.k=='pm')-(a.k=='pm')||(b.pop||0)-(a.pop||0)).slice(0,4).forEach(l=>r.push({n:l.n,sub:locLabel(l),lon:l.lon,lat:l.lat,k:PK[l.k]?l.k:'pueblo'}));
+  return r}
+function plcList(L,partial){const sg=$('#plcS');if(!sg)return;
+  sg.innerHTML=L.slice(0,12).map((d,i)=>`<button type="button" data-i="${i}"><b>${esc(d.n)}</b><small>${esc(d.sub||'')}</small></button>`).join('')+(partial?'<p class="lab">Buscando más…</p>':L.length?'':'<p class="lab">No encontré ese lugar. Toca el punto en el mapa.</p>');
+  sg.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const d=L[+b.dataset.i];sg.innerHTML='';$('#plcQ').blur();plcPick(d,true)})}
+function plcPick(d,fly){PLC.cand=Object.assign({},d);if(fly||!PLC.mk)try{glMap.flyTo({center:[d.lon,d.lat],zoom:Math.max(glMap.getZoom(),16),duration:700})}catch(e){}
+  if(!PLC.mk){const el=document.createElement('div');el.className='plcpin';PLC.mk=new maplibregl.Marker({element:el,draggable:true,anchor:'bottom'}).setLngLat([d.lon,d.lat]).addTo(glMap);
+    PLC.mk.on('dragend',()=>{const ll=PLC.mk.getLngLat();PLC.cand.lon=ll.lng;PLC.cand.lat=ll.lat;plcCard()})}else PLC.mk.setLngLat([d.lon,d.lat]);
+  plcCard()}
+function plcCard(){const c=PLC.cand,ok=$('#plcOk');if(!ok||!c)return;ok.hidden=false;$('#plcN').textContent=c.n||'Punto elegido';
+  const st=stateAt([c.lon,c.lat]);const stn=st?ST[st]:'Fuera de México';$('#plcL').textContent=(c.sub?c.sub+' · ':'')+((c.sub||'').includes(stn)?'':stn+' · ')+coordTxt(c.lat,c.lon);
+  $('#plcGo').onclick=()=>{const p=PLC.cand,k=PLC.kind=='camp'?'camp':(p.k||PLC.kind||'otro');plcEnd();placeSheet({lon:+(+p.lon).toFixed(5),lat:+(+p.lat).toFixed(5),st:stateAt([p.lon,p.lat]),n:p.n||'',k})}}
+async function plcMapClick(e){const m=glMap;const f=m.queryRenderedFeatures(e.point,{layers:['mxp','mxp-food','pois','pois-all'].filter(id=>m.getLayer(id))})[0];
+  if(f){const p=f.properties,xy=f.geometry.coordinates;if(f.source=='pois')plcPick({n:p.n,sub:(PCAT[p.c]||[0,'Lugar turístico'])[1],lon:xy[0],lat:xy[1],k:poiKind(p.c)});
+    else plcPick({n:mxpName(p),sub:MXPSUB[p.subclass]||'',lon:xy[0],lat:xy[1],k:mxpKind(p)});return}
+  const lon=+e.lngLat.lng.toFixed(5),lat=+e.lngLat.lat.toFixed(5);plcPick({n:'',sub:'Punto en el mapa',lon,lat});
+  const nm=await photonReverse(lon,lat);if(nm&&PLC.cand&&PLC.cand.lon==lon&&!PLC.cand.n){PLC.cand.n=(PLC.kind=='camp'?'Acampada en ':'')+nm.split(',')[0];plcCard()}}
 /* ---------- arranque ---------- */
 setMode('rutas');
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem('motoMX.guia')}catch(e){}if(!seen&&!Object.keys(S.routes).length&&!sheet.classList.contains('on'))guideSheet(0)},1500);
@@ -3336,6 +3439,22 @@ a.wa,.btns a.wa{background:#25d366!important;border-color:#25d366!important;colo
 .repg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.repg button{min-height:48px;text-align:left}
 .repmk{font-size:22px;line-height:1;filter:drop-shadow(0 1px 2px #000a);cursor:pointer}
 .actm{display:flex;gap:10px;align-items:flex-end;margin:6px 0}.actm div{display:grid;justify-items:center;gap:2px;min-width:34px}.actm b{width:22px;background:#ffc61a;border-radius:4px 4px 0 0;display:block}.actm span{font-weight:700}.actm small{color:#a9aaa4;font-size:11.5px}
+
+/* marcar lugar con búsqueda y lugares de OpenStreetMap */
+#plcBar{position:absolute;left:8px;right:52px;top:8px;z-index:6;background:#1b1e1dee;border:1px solid #3a3d3b;border-radius:14px;padding:10px;box-shadow:0 8px 24px #0008;max-width:520px}
+.plcT{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.plcT b{color:#ffc61a;font-size:16px}.plcT button{min-height:34px;padding:0 10px;font-size:13px}
+.plcR{display:flex;gap:6px}.plcR input{flex:1;min-height:44px}.plcR button{min-width:44px;min-height:44px;padding:0}
+#plcS{display:grid;gap:4px;max-height:38vh;overflow:auto;margin-top:6px}#plcS button{display:grid;text-align:left;padding:8px 10px!important;min-height:0}#plcS small{color:#a9aaa4;font-weight:400;font-size:12.5px}
+.plcH{margin:6px 0 0;font-size:12.5px;color:#a9aaa4}
+#plcOk{position:absolute;left:8px;right:8px;bottom:44px;z-index:6;background:#1b1e1df2;border:1.5px solid #ffc61a;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;justify-content:space-between;max-width:560px}
+#plcOk[hidden]{display:none}#plcOk div{display:grid;min-width:0}#plcOk b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#plcOk small{color:#a9aaa4;font-size:12px}#plcOk button{flex:none}
+.plcpin{width:30px;height:40px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'%3E%3Cpath d='M15 39C15 39 2 23 2 14a13 13 0 0 1 26 0c0 9-13 25-13 25z' fill='%23ff6a13' stroke='%23fff' stroke-width='2.5'/%3E%3Ccircle cx='15' cy='14' r='5' fill='%23fff'/%3E%3C/svg%3E");cursor:grab}
+#mxpChips{display:none;position:absolute;left:8px;right:8px;bottom:34px;z-index:4;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+#mapbox.glon #mxpChips{display:flex}#mapbox.navon #mxpChips{display:none!important}
+#mxpChips button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;font-size:12.5px;border-radius:999px;background:#1b1e1de6;border:1px solid #3a3d3b;color:#f1ede4}
+#mxpChips button[aria-pressed=false]{opacity:.55}#mxpChips i{width:10px;height:10px;border-radius:50%;display:inline-block}
+#plcOk:not([hidden])~#mxpChips,#mapbox:has(#plcOk:not([hidden])) #mxpChips{display:none}
+.pop .popb a{display:block;margin-top:4px;font-size:12.5px}.popsrc{display:block;margin-top:6px;font-size:10.5px!important;opacity:.7}
 /* emergencia */
 .plusm .pasos{border-color:#e53935!important;background:#2a1514!important}.plusm .pasos span{background:#e53935!important;color:#fff!important}
 .sosh h3{color:#ff5a4f}.sosh h4{margin:18px 0 6px;font-size:17px}
