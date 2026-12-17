@@ -568,11 +568,6 @@ body.pmap #pBar,body.bmopen #pBar{display:none}
 .avb>div{display:flex;gap:8px;flex-wrap:wrap}
 .avup{display:inline-flex!important;flex-direction:row!important;align-items:center;min-height:44px;padding:0 14px;margin:0!important;border-radius:12px;background:#ff7a1a;color:#1c1e1f!important;font-size:15px!important;font-weight:700;cursor:pointer}.avup input{display:none}
 .avb button{min-height:44px;border-radius:12px}
-#gpM{position:fixed;inset:0;z-index:40;background:rgba(8,9,10,.6);display:grid;place-items:center;padding:16px}#gpM[hidden]{display:none}
-#gpM .gpw{width:100%;max-width:420px;background:#232628;border:1px solid var(--line);border-radius:22px;padding:18px;color:var(--ink)}
-#gpM h3{margin:0 0 8px}#gpM p{margin:0 0 10px}
-#gpM .gpbtn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:#2b2e30;color:var(--ink);text-decoration:none;font-weight:600}#gpM .gpbtn.pri{background:#ff7a1a;border-color:#ff7a1a;color:#1c1e1f;font-weight:700}
-.gphelp{margin-top:12px;font-size:14px}.gphelp summary{cursor:pointer;font-weight:600;min-height:40px}.gphelp li{margin:6px 0;line-height:1.4}
 </style>
 <div id="mapbox">
 <svg id="map" role="img" aria-label="Mapa de la República Mexicana"></svg>
@@ -1106,9 +1101,9 @@ $('#acctBtn').onclick=()=>acctSheet();
 function acctSheet(){
   sh.innerHTML=`<h3>Mi cuenta</h3>${avBlock()}<span class="lab">${esc((PROFILE&&PROFILE.name)||'')} · ${esc(ME.email)}${isAdmin?' · administrador':''}</span>
   <label class="vchk" id="bioRow" hidden style="margin:12px 0 0;font-size:15px"><input type="checkbox" id="bioOn"> Pedir <span id="bioNm">Face ID</span> al abrir la app en este dispositivo</label>
-  <div class="btns">${isAdmin?'<button class="pri" id="aAdm">Panel de administrador</button><button id="aGp">Google Fotos</button>':''}<button id="aPw">Cambiar contraseña</button><button id="aLo">Cerrar sesión</button><button id="fC">Cerrar</button></div>
+  <div class="btns">${isAdmin?'<button class="pri" id="aAdm">Panel de administrador</button>':''}<button id="aPw">Cambiar contraseña</button><button id="aLo">Cerrar sesión</button><button id="fC">Cerrar</button></div>
   <p class="lab" style="margin-top:10px">Al cerrar sesión, tus datos siguen guardados en tu cuenta.</p><p class="lab" style="margin-top:6px"><a href="#" id="aSos" style="color:inherit">🆘 Emergencia</a> · <a href="carreteras/" style="color:inherit">Carreteras legendarias</a> · <a href="calculadora/" style="color:inherit">Calculadora de viaje</a></p><p class="lab" style="margin-top:6px"><a href="privacidad/" style="color:inherit">Aviso de privacidad</a> · <a href="#hola" id="aHola" style="color:inherit">Conoce la app y compártela</a></p>`;
-  sheet.classList.add('on');avBind();{const g=$('#aGp');if(g)g.onclick=gpSheet}$('#fC').onclick=close;$('#aHola').onclick=e=>{e.preventDefault();close();holaShow()};$('#aSos').onclick=e=>{e.preventDefault();sosSheet()};
+  sheet.classList.add('on');avBind();$('#fC').onclick=close;$('#aHola').onclick=e=>{e.preventDefault();close();holaShow()};$('#aSos').onclick=e=>{e.preventDefault();sosSheet()};
   $('#aLo').onclick=()=>{close();unsubs.forEach(f=>{try{f()}catch(e){}});AUTH.signOut()};
   $('#aPw').onclick=()=>AUTH.sendPasswordResetEmail(ME.email).then(()=>{close();toast('Te enviamos un correo para cambiar tu contraseña')},e=>toast(fbErr(e)));
   if($('#aAdm'))$('#aAdm').onclick=adminSheet;
@@ -1273,7 +1268,7 @@ function drawPlaces(noScale){
 
 /* ---------- render ---------- */
 function render(){
-  bmSync();try{avRender();if(gpOn())gpLoad().catch(()=>{})}catch(e){}
+  bmSync();try{avRender();if(isAdmin&&S.cfg&&S.cfg.google)write('cfg','google',null)}catch(e){}
   if(typeof navSync=='function'&&document.getElementById('bnav'))navSync();
   const vis=Object.keys(S.states).filter(c=>ST[c]);
   if(path){
@@ -4595,79 +4590,6 @@ function avBlock(){const a=S.cfg&&S.cfg.avatar;const ini=((PROFILE&&PROFILE.name
 function avBind(){const i=$('#avIn');if(i)i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;const d=await avatarCrop(f);if(!d){toast('No se pudo leer la foto');return}
     write('cfg','avatar',{d,t:Date.now()});toast('Foto de perfil guardada');avRender();acctSheet()};
   const x=$('#avDel');if(x)x.onclick=()=>{write('cfg','avatar',null);avRender();acctSheet()}}
-
-/* ---------- Google Fotos, solo para el administrador ----------
-   Seguridad:
-   - Solo aparece con la sesión del administrador (correo confirmado).
-   - El ID de cliente y las cuentas permitidas se guardan en los datos privados del administrador, no en el código.
-   - El permiso es de solo lectura y únicamente de las fotos que eliges en el selector de Google (Photos Picker).
-   - El token vive solo en memoria, se revoca al terminar y nunca se guarda.
-   - Si la cuenta de Google con la que entras no está en tu lista, se revoca y no se usa. */
-var GP={tok:null,email:'',busy:false,gisP:null};
-function gpCfg(){const g=(S.cfg&&S.cfg.google)||{};return {client:String(g.client||''),allow:(g.allow||[]).map(x=>String(x).toLowerCase().trim()).filter(Boolean)}}
-function gpOn(){return isAdmin&&!!gpCfg().client}
-function gpLoad(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();if(GP.gisP)return GP.gisP;
-  GP.gisP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=()=>{GP.gisP=null;ko(new Error('No se pudo cargar Google'))};document.head.appendChild(s)});return GP.gisP}
-function gpRevoke(){const t=GP.tok;GP.tok=null;GP.email='';if(t)try{google.accounts.oauth2.revoke(t,()=>{})}catch(e){}}
-function gpToken(){return new Promise(async(ok,ko)=>{if(!isAdmin){ko(new Error('Solo el administrador'));return}const c=gpCfg();if(!c.client){ko(new Error('Falta el ID de cliente'));return}
-  try{await gpLoad()}catch(e){ko(e);return}
-  const tc=google.accounts.oauth2.initTokenClient({client_id:c.client,scope:'openid email https://www.googleapis.com/auth/photospicker.mediaitems.readonly',hint:c.allow[0]||ME.email,prompt:'',
-    callback:async r=>{if(!r||r.error||!r.access_token){ko(new Error(r&&r.error_description||r&&r.error||'Sin permiso'));return}
-      try{const u=await (await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}})).json();const em=String(u.email||'').toLowerCase();
-        const allow=c.allow.length?c.allow:[String(ME.email).toLowerCase()];
-        if(!u.email_verified||!allow.includes(em)){try{google.accounts.oauth2.revoke(r.access_token,()=>{})}catch(x){}ko(new Error('La cuenta '+(em||'de Google')+' no está en tu lista de cuentas permitidas'));return}
-        GP.tok=r.access_token;GP.email=em;ok(r.access_token)}catch(e){try{google.accounts.oauth2.revoke(r.access_token,()=>{})}catch(x){}ko(new Error('No se pudo verificar la cuenta'))}},
-    error_callback:e=>ko(new Error(e&&e.type=='popup_closed'?'Cerraste la ventana de Google':'No se abrió la ventana de Google'))});
-  tc.requestAccessToken()})}
-async function gpApi(path,opt){const r=await fetch('https://photospicker.googleapis.com/v1/'+path,Object.assign({},opt||{},{headers:Object.assign({Authorization:'Bearer '+GP.tok},(opt||{}).headers||{})}));
-  if(!r.ok)throw new Error('Google Fotos respondió '+r.status);return r.status==204?null:r.json()}
-// selector: aparece al tocar cualquier botón para subir fotos (solo administrador con Google Fotos configurado)
-function gpModal(html){let m=$('#gpM');if(!m){document.body.insertAdjacentHTML('beforeend','<div id="gpM" role="dialog" aria-modal="true" aria-labelledby="gpT"><div class="gpw"></div></div>');m=$('#gpM')}
-  m.querySelector('.gpw').innerHTML=html;m.hidden=false;return m}
-function gpClose(){const m=$('#gpM');if(m)m.hidden=true}
-document.addEventListener('click',e=>{const inp=e.target;if(!(inp instanceof HTMLInputElement)||inp.type!='file')return;if(inp.dataset.gpok){delete inp.dataset.gpok;return}
-  if(!gpOn()||!/image/.test(inp.accept||'')||GP.busy)return;e.preventDefault();e.stopPropagation();
-  const m=gpModal(`<h3 id="gpT">¿De dónde subes ${inp.multiple?'las fotos':'la foto'}?</h3><div class="btns"><button class="pri" id="gpDev">Del teléfono</button><button id="gpG">De Google Fotos</button><button id="gpX">Cancelar</button></div><p class="lab">Google Fotos solo está activo en tu cuenta de administrador.</p>`);
-  $('#gpX').onclick=gpClose;$('#gpDev').onclick=()=>{gpClose();inp.dataset.gpok='1';inp.click()};$('#gpG').onclick=()=>gpPick(inp)},true);
-async function gpPick(inp){if(!isAdmin)return;GP.busy=true;let sid=null,stop=false;
-  const msg=(t,btns)=>gpModal(`<h3 id="gpT">Google Fotos</h3><p>${t}</p><div class="btns">${btns||''}<button id="gpX">Cancelar</button></div><p class="lab">Solo verás las fotos que tú elijas. El permiso se borra al terminar.</p>`);
-  const end=async()=>{stop=true;GP.busy=false;if(sid&&GP.tok)try{await gpApi('sessions/'+sid,{method:'DELETE'})}catch(e){}gpRevoke()};
-  try{msg('Entra con tu cuenta de Google…');$('#gpX').onclick=()=>{end();gpClose()};
-    if(!GP.tok)await gpToken();
-    const ses=await gpApi('sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});sid=ses.id;
-    // En el teléfono el enlace normal abre la app de Google Fotos; en la computadora (no existe app para Mac) se abre la versión web con «/autoclose».
-    const mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
-    const url=mob?ses.pickerUri:ses.pickerUri.replace(/\/$/,'')+'/autoclose';
-    msg('Listo, '+esc(GP.email)+'. Toca el botón, elige '+(inp.multiple?'tus fotos':'una foto')+(mob?' en la app de Google Fotos y regresa aquí.':' en la ventana de Google Fotos; se cierra sola al terminar.'),`<a class="pri gpbtn" id="gpOpen" href="${esc(url)}" target="_blank" rel="noopener">Abrir Google Fotos</a>`);
-    $('#gpX').onclick=()=>{end();gpClose()};
-    $('#gpOpen').onclick=e=>{if(!mob){e.preventDefault();const w=window.open(url,'gfotos','popup,width=1100,height=800');if(!w)location.assign(url)}
-      setTimeout(()=>{msg('Esperando a que elijas en Google Fotos…'+(mob?' Cuando termines, vuelve a esta app.':''),`<a class="gpbtn" href="${esc(url)}" target="_blank" rel="noopener">Volver a abrir Google Fotos</a>`);$('#gpX').onclick=()=>{end();gpClose()}},300)};
-    const iv=Math.max(2000,parseFloat(((ses.pollingConfig||{}).pollInterval||'4s'))*1000);const until=Date.now()+15*60e3;let st=null;
-    while(!stop&&Date.now()<until){await new Promise(r=>setTimeout(r,iv));if(stop)return;st=await gpApi('sessions/'+sid);if(st.mediaItemsSet)break}
-    if(stop)return;if(!st||!st.mediaItemsSet){msg('Se acabó el tiempo para elegir. Inténtalo de nuevo.');$('#gpX').onclick=gpClose;await end();return}
-    msg('Descargando tus fotos…');let items=[],pt='';do{const j=await gpApi('mediaItems?sessionId='+encodeURIComponent(sid)+'&pageSize=50'+(pt?'&pageToken='+encodeURIComponent(pt):''));items=items.concat(j.mediaItems||[]);pt=j.nextPageToken||''}while(pt&&items.length<100);
-    items=items.filter(x=>x.mediaFile&&/^image\//.test(x.mediaFile.mimeType||'')).slice(0,inp.multiple?20:1);
-    const dt=new DataTransfer();for(const x of items){const r=await fetch(x.mediaFile.baseUrl+'=w2048-h2048',{headers:{Authorization:'Bearer '+GP.tok}});if(!r.ok)continue;const b=await r.blob();
-      dt.items.add(new File([b],x.mediaFile.filename||('google-foto-'+Date.now()+'.jpg'),{type:b.type||x.mediaFile.mimeType||'image/jpeg'}))}
-    await end();gpClose();if(!dt.files.length){toast('No llegó ninguna foto');return}
-    inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));toast(dt.files.length+' foto(s) de Google Fotos')}
-  catch(e){await end();msg(esc(e.message||'No se pudo conectar con Google Fotos'));$('#gpX').onclick=gpClose}}
-function gpSheet(){if(!isAdmin)return;const c=gpCfg();
-  sh.innerHTML=`<h3>Google Fotos (solo administrador)</h3><p class="lab">Para subir fotos directo desde tus cuentas de Google. Nadie más puede usarlo: solo aparece en tu cuenta y Google solo deja entrar a las cuentas que pongas como «usuarios de prueba».</p>
-  <label>ID de cliente de OAuth (termina en .apps.googleusercontent.com)<input id="gpCl" value="${esc(c.client)}" autocomplete="off" spellcheck="false" placeholder="123456-abc.apps.googleusercontent.com"></label>
-  <label>Cuentas de Google permitidas (separadas por coma)<input id="gpAl" value="${esc((c.allow.length?c.allow:[ME.email]).join(', '))}" autocomplete="off" spellcheck="false"></label>
-  <div class="btns"><button class="pri" id="gpSv">Guardar</button>${c.client?'<button id="gpTest">Probar conexión</button><button class="del" id="gpOff">Desconectar</button>':''}<button id="fC">Cerrar</button></div>
-  <details class="gphelp"><summary>Cómo crear el ID de cliente (una sola vez)</summary><ol>
-  <li>Entra a <b>console.cloud.google.com</b> con tu cuenta y elige el proyecto <b>mi-mexico-en-moto</b>.</li>
-  <li>En «APIs y servicios → Biblioteca» activa <b>Google Photos Picker API</b>.</li>
-  <li>En «Pantalla de consentimiento de OAuth»: tipo <b>Externo</b>, estado <b>En prueba</b> (no lo publiques) y en «Usuarios de prueba» agrega solo tus correos de Google.</li>
-  <li>En «Credenciales → Crear credenciales → ID de cliente de OAuth»: tipo <b>Aplicación web</b>; en «Orígenes de JavaScript autorizados» pon <b>https://mimexenmoto.com</b> y <b>https://www.mimexenmoto.com</b>. No hace falta ninguna URI de redireccionamiento ni el secreto.</li>
-  <li>Copia el ID de cliente y pégalo arriba.</li></ol></details>`;
-  sheet.classList.add('on');$('#fC').onclick=close;
-  $('#gpSv').onclick=()=>{const cl=$('#gpCl').value.trim(),al=$('#gpAl').value.split(',').map(x=>x.trim().toLowerCase()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
-    if(cl&&!/^[\w-]+\.apps\.googleusercontent\.com$/.test(cl)){toast('Ese no parece un ID de cliente de Google');return}write('cfg','google',{client:cl,allow:al});toast('Guardado');gpSheet()};
-  const t=$('#gpTest');if(t)t.onclick=async()=>{try{await gpToken();toast('Conectado como '+GP.email);gpRevoke()}catch(e){toast(e.message)}};
-  const o=$('#gpOff');if(o)o.onclick=()=>{gpRevoke();write('cfg','google',null);toast('Google Fotos desconectado');gpSheet()}}
 
 /* ---------- arranque ---------- */
 setMode('rutas');
