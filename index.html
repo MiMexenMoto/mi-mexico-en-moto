@@ -370,6 +370,78 @@ body.bmopen{overflow:hidden}
 .bmdot{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #ff7a1a;box-shadow:0 0 0 6px rgba(255,122,26,.3)}
 #bm .maplibregl-ctrl-attrib{font-size:10px}
 </style>
+<style>
+body.emode #mapbox,body.emode #panel,body.emode #sbar,body.emode #secStats{display:none!important}
+#em{position:fixed;inset:0;z-index:18;color:#f4f1ea}#em[hidden]{display:none}
+#em.on .bmbk{opacity:1}#em.on .bmw{transform:none;opacity:1}
+#em .bmlg div{gap:6px}
+#epHero{margin:4px 0 12px}
+.eph{display:flex;gap:14px;align-items:center;padding:14px;border-radius:20px;background:linear-gradient(135deg,#26292b,#222628);border:1px solid var(--line)}
+.eph svg{flex:none}
+.ephx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ephx b{font:700 24px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.ephx span{font-size:13.5px;color:var(--mut)}.ephx .y{color:#ffc61a}.ephx .c{color:#e9e6de}
+.epa{display:flex;gap:8px;margin-top:10px}
+.epa button{flex:1;min-height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600}
+.epa button.pri{background:#ff7a1a;border-color:#ff7a1a;color:#1c1e1f}
+.epn{display:flex;gap:8px;align-items:center;margin-top:10px;padding:10px;border-radius:18px;background:linear-gradient(135deg,rgba(255,122,26,.16),rgba(255,198,26,.06));border:1px solid rgba(255,122,26,.5)}
+.epn .epnb{flex:1;min-width:0;display:flex;gap:10px;align-items:center;border:0;background:none;padding:0;text-align:left;color:inherit;min-height:48px;border-radius:0;font:inherit}
+.epnb>span{display:flex;flex-direction:column;min-width:0}.epnb small{font-size:11px;letter-spacing:.7px;color:#ffc61a;font-weight:700}.epnb b{font-size:16px}.epnb i{font-style:normal;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.epn>button.pri{flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:#ff7a1a;border-color:#ff7a1a;color:#1c1e1f;font-weight:700}
+.epf{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 10px}.epf::-webkit-scrollbar{display:none}
+.epf button{flex:none;min-height:38px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:500}
+.epf button[aria-pressed=true]{background:#f4f1ea;color:#1c1e1f;border-color:#f4f1ea}
+.epcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.epc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border-radius:18px;background:#202325;border:1px solid #2e3234;text-align:left;color:#c9ccc8;font:inherit;min-height:150px}
+.epc.on{background:var(--card);border-color:var(--line);color:var(--ink)}
+.epc b{font-size:15.5px;margin-top:4px}.epc small{font-size:12.5px;color:var(--mut)}
+.epst{position:absolute;right:8px;top:10px;transform:rotate(-12deg);border:2px solid #ff7a1a;color:#ff7a1a;border-radius:8px;padding:2px 6px;font-size:10px;font-weight:700;letter-spacing:.6px;text-align:center;line-height:1.15}
+.epst.no{transform:none;border:1.5px dashed #5d6266;color:#8b908c;top:12px;right:10px;padding:3px 7px}
+.epst.drop{animation:epdrop .8s cubic-bezier(.2,1.3,.4,1) .25s both}
+@keyframes epdrop{from{transform:rotate(-40deg) scale(2.8);opacity:0}55%{opacity:1}to{transform:rotate(-12deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.epst.drop{animation:none}}
+.epb{display:flex;align-items:center;gap:8px;width:100%;margin-top:auto}.epb>span{flex:1;height:6px;border-radius:3px;background:#3a3e40;overflow:hidden}.epb i{display:block;height:100%;background:#ffc61a}
+.epb em{font-style:normal;font-size:12px;color:#c9ccc8;white-space:nowrap}
+.eprh{display:flex;align-items:center;gap:10px;margin:16px 0 8px}.eprh:first-child{margin-top:0}
+.eprh b{font-size:17px}.eprh small{color:var(--mut);font-size:13px;margin-left:auto}
+.epmed{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#26292b;border:2px solid #3a3e40;font-weight:700;font-size:13px}
+.eprh.ok .epmed{background:#ffc61a;border-color:#ffc61a;color:#1c1e1f;font-size:20px}
+.eptl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.epty{font:700 22px "Barlow Condensed","Arial Narrow",sans-serif;color:#ffc61a;margin:8px 0 0}
+.eptl button{width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:left;color:inherit;font:inherit;min-height:56px}
+.eptl button>span:last-child{display:flex;flex-direction:column}.eptl small{color:var(--mut);font-size:12.5px}
+.epn1{flex:none;width:28px;height:28px;border-radius:50%;background:#ff7a1a;color:#1c1e1f;display:grid;place-items:center;font-weight:700;font-size:13px}
+#epQ{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px;margin:0 0 10px;box-sizing:border-box}
+#epNear h4{margin:12px 0 0;font-size:16px}#epNear .lab{margin:2px 0 8px;font-size:13px}
+.epnr{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.epnr::-webkit-scrollbar{display:none}
+.epnc{flex:none;width:168px;padding:12px;border-radius:16px;background:var(--card);border:1px dashed #ffc61a;display:flex;flex-direction:column;gap:4px}
+.epnc small{font-size:11px;color:#ffc61a;font-weight:700;letter-spacing:.6px}
+.epnn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;background:none;padding:0;min-height:44px;color:inherit;font:inherit;border-radius:0}
+.epnn b{font-size:15px}.epnn span{font-size:12.5px;color:var(--mut)}
+.epnw{min-height:38px;border-radius:10px;font-size:13.5px;font-weight:600;margin-top:4px}
+.epnw[aria-pressed=true]{background:#ffc61a;border-color:#ffc61a;color:#1c1e1f}
+#pList .eplh{font-size:12.5px;color:var(--mut);letter-spacing:.5px;text-transform:uppercase;margin:14px 2px 6px;border:0;padding:0;list-style:none}
+#pList .epl{border:0;padding:0;margin:0 0 8px;list-style:none}
+.epl button{width:100%;display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:left;color:inherit;font:inherit;min-height:60px}
+.epl .m{flex:1;min-width:0;display:flex;flex-direction:column}.epl .m b{font-size:15.5px}.epl .m span{font-size:12.5px;color:var(--mut)}
+.epi{flex:none;width:40px;height:40px;border-radius:12px;color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+.esh{display:flex;gap:14px;align-items:center}
+.esil{flex:none;width:124px;height:124px;border-radius:22px;background:#17191a;display:grid;place-items:center}
+.esx{flex:1;min-width:0}.esx h3{margin:6px 0 2px;font:700 32px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.estamp{display:inline-block;transform:rotate(-6deg);border:2px solid #ff7a1a;color:#ff7a1a;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700;letter-spacing:.8px}
+.estamp.no{transform:none;border:1.5px dashed #5d6266;color:#8b908c}
+.ekm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.ekm div{padding:10px;border-radius:14px;background:#2b2e30}.ekm b{display:block;font:700 21px "Barlow Condensed","Arial Narrow",sans-serif}.ekm small{font-size:12px;color:var(--mut)}
+.epmh{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px}.epmh span{color:#ffc61a;font-weight:600}
+.epbar{height:8px;border-radius:4px;background:#3a3e40;margin-top:8px;overflow:hidden}.epbar i{display:block;height:100%;background:#ffc61a}
+.epch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.epch span{padding:6px 10px;border-radius:999px;background:#33373a;font-size:13px}
+.epch button{min-height:32px;padding:0 10px;border-radius:999px;border:1.5px dashed #ffc61a;background:none;color:#ffc61a;font-size:13px}
+.epch button[aria-pressed=true]{border-style:solid;background:rgba(255,198,26,.15)}
+.ereto{margin-top:14px;padding:14px;border-radius:18px;background:linear-gradient(135deg,rgba(255,122,26,.18),rgba(255,198,26,.08));border:1px solid rgba(255,122,26,.5);display:flex;flex-direction:column;gap:3px}
+.ereto small{font-size:12px;letter-spacing:.8px;color:#ffc61a;font-weight:700}.ereto b{font-size:16px}.ereto span{font-size:13.5px;color:#d6d9d5}
+.ereto .btns{margin-top:8px}
+</style>
 <div id="mapbox">
 <svg id="map" role="img" aria-label="Mapa de la República Mexicana"></svg>
 <div id="loadmsg">Cargando el mapa de los 32 estados…</div>
@@ -582,10 +654,11 @@ footer{color:var(--mut);font-size:13px}
 footer{max-width:1240px;margin:0 auto;padding:0 16px 40px}
 </style>
 <section class="wrap sec" id="secMore">
+<div id="epHero" data-for="estados"></div>
 <div class="stabs" role="tablist" id="stabs">
 <button role="tab" data-s="bit" data-for="rutas" aria-selected="true">Bitácora</button>
-<button role="tab" data-s="lug" data-for="estados" aria-selected="false">Lugares</button>
 <button role="tab" data-s="est" data-for="estados" aria-selected="false">Estados</button>
+<button role="tab" data-s="lug" data-for="estados" aria-selected="false">Lugares</button>
 <button role="tab" data-s="rod" data-for="rutas" aria-selected="false">Rodadas</button>
 <button role="tab" data-s="com" data-for="rutas" aria-selected="false">Comunidad</button>
 <button role="tab" data-s="ley" data-for="rutas" aria-selected="false">Carreteras</button>
@@ -602,10 +675,12 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px}
 <div id="dbC"></div>
 </div>
 <div class="spane" id="s-lug" hidden>
+<input id="epQ" type="search" placeholder="Buscar en tus lugares…" aria-label="Buscar en tus lugares" autocomplete="off">
 <div class="filters" id="pf"><button data-f="all" aria-pressed="true">Todos</button><button data-f="pm" aria-pressed="false">Pueblos Mágicos</button><button data-f="ciudad" aria-pressed="false">Ciudades</button><button data-f="pueblo" aria-pressed="false">Pueblos</button><button data-f="otro" aria-pressed="false">Otros</button></div>
+<div id="epNear"></div>
 <ul class="list" id="pList"></ul>
 </div>
-<div class="spane" id="s-est" hidden><div class="grid32" id="g32"></div></div>
+<div class="spane" id="s-est" hidden><div class="epf" id="epF"></div><div id="g32" class="epgrid"></div></div>
 <div class="spane" id="s-rod" hidden><div id="rodList"></div></div>
 <div class="spane" id="s-com" hidden><div id="comList"></div></div>
 <div class="spane" id="s-ley" hidden><div id="leyList"></div></div>
@@ -1105,9 +1180,9 @@ function render(){
   setOdo($('#sKm'),km.cuota+km.libre+km.terra);$('#sKm').setAttribute('aria-label',fmt(km.cuota+km.libre+km.terra)+' km');
   const mx=Math.max(1,km.cuota,km.libre,km.terra);
   $('#kmBars').innerHTML=Object.entries(RT).map(([k,r])=>`<div class="r"><span>${r.l}</span><div class="t"><b style="width:${km[k]/mx*100}%;background:${r.c}"></b></div><span class="n">${fmt(km[k])} km</span></div>`).join('');
-  $('#g32').innerHTML=Object.entries(ST).sort((a,b)=>a[1].localeCompare(b[1],'es')).map(([c,n])=>`<button data-c="${c}" style="--c:${SCOL[c]}" aria-pressed="${!!S.states[c]}">${n}</button>`).join('');
+  epRender();
   const fl=Object.entries(S.places).filter(([i,p])=>filt=='all'||p.k==filt||(filt=='otro'&&!['pm','ciudad','pueblo'].includes(p.k))).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||'')||a[1].n.localeCompare(b[1].n,'es'));
-  $('#pList').innerHTML=fl.length?fl.map(([i,p])=>`<li><div class="m"><b>${esc(p.n)}</b><span>${esc(ST[p.st]||'')}${p.d?' · '+esc(p.d):''}${(p.r||[]).length?' · '+p.r.length+' ruta(s)':''}</span></div><span class="tag" style="background:${PK[p.k].c};color:#fff">${PK[p.k].l}</span><button data-p="${esc(i)}" aria-label="Ver ${esc(p.n)}">Ver</button></li>`).join(''):`<li class="empty">${pl.length?'Nada en este filtro.':'Aún no marcas lugares. Búscalos arriba o elige “Lugar” y toca el mapa.'}</li>`;
+  $('#pList').innerHTML=epPlaces(fl,pl);
   const rl=Object.entries(S.routes).sort(RSORT=='curvas'?(a,b)=>curvOf(b[0],b[1]).cpk-curvOf(a[0],a[1]).cpk:(a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
   $('#rList').innerHTML=rl.length?rl.map(([i,r])=>{const sg=segsOf(r),tot=kmR(r)||1;const by={cuota:0,libre:0,terra:0};sg.forEach(s=>by[s.t]+=s.km||0);
     return `<li><div class="m"><b><span class="dot" style="background:${rcol(i,r)}"></span>${esc(r.n)}${r.hid?' <small style="color:var(--mut);font-weight:400">(oculta)</small>':''}</b><span>${iniFin(r)?iniFin(r)+' · ':''}${fmt(kmR(r))} km${r.d?' · '+esc(r.d):''}${(r.st||[]).length?' · '+r.st.length+' estado(s)':''}</span><div class="mix">${Object.entries(by).filter(e=>e[1]>0).map(([t,v])=>`<b style="width:${v/tot*100}%;background:${RT[t].c}" title="${RT[t].l}"></b>`).join('')}</div>${(()=>{const c=curvOf(i,r);return `<span class="rcs" role="img" aria-label="${c.sc} de 5 cascos: ${CTAG[c.sc]}">${cascosSVG(c.sc,16)}<em>${CTAG[c.sc]}</em></span>`})()}</div><button data-r="${esc(i)}">Ver</button></li>`}).join(''):'<li class="empty">Aún no subes rutas. Pulsa “Subir GPX”.</li>';
@@ -1705,17 +1780,25 @@ function kmByState(){const o={};for(const [id,r] of Object.entries(S.routes)){co
 const pmOf=c=>PRE.filter(p=>p.k=='pm'&&p.s==c);
 const visitedPM=p=>Object.values(S.places).some(x=>nn(x.n)==nn(p.n)&&kmXY([x.lon,x.lat],[p.lon,p.lat])<6);
 function stateSheet(c){
-  const v=!!S.states[c];const km=(kmByState()[c])||{cuota:0,libre:0,terra:0,tot:0,n:0};
-  const pls=Object.values(S.places).filter(p=>p.st==c);const pm=pmOf(c);const done=pm.filter(visitedPM);const miss=pm.filter(p=>!done.includes(p));
-  sh.innerHTML=`<h3><span class="dot" style="background:${SCOL[c]}"></span>${ST[c]}</h3><span class="lab">${v?'Visitado':'Sin visitar'} · ${km.n} ruta(s) · ${pls.length} lugar(es)</span>
-  <div class="km" style="padding:8px 0 0"><div class="r"><span><b>Total</b></span><div></div><span class="n">${fmt1(km.tot)} km</span></div>${Object.entries(RT).map(([k,t])=>`<div class="r"><span>${t.l}</span><div class="t"><b style="width:${km.tot?km[k]/km.tot*100:0}%;background:${t.c}"></b></div><span class="n">${fmt1(km[k])} km</span></div>`).join('')}</div>
-  <p style="margin:10px 0 4px"><b>Pueblos Mágicos: ${done.length} de ${pm.length}</b></p>
-  ${done.length?`<p class="lab" style="margin:0">Visitados: ${done.map(p=>esc(p.n)).join(' · ')}</p>`:''}
-  ${miss.length?`<p class="lab" style="margin:6px 0 0">Te faltan:</p><div class="plist">${miss.map(p=>`<button data-pm="${PRE.indexOf(p)}">${esc(p.n)}<small>${S.wish[wid(p)]?'★ en tu lista':'Agregar a por visitar'}</small></button>`).join('')}</div>`:''}
-  ${pls.filter(p=>p.k!='pm').length?`<p class="lab" style="margin:8px 0 0">Otros lugares: ${pls.filter(p=>p.k!='pm').map(p=>esc(p.n)).join(' · ')}</p>`:''}
-  <div class="btns"><button class="pri" id="fT">${v?'Quitar de visitados':'Marcar como visitado'}</button><button id="fA">Marcar un lugar aquí</button><button id="fC">Cerrar</button></div>`;
+  const v=!!S.states[c];const km=(epKm()[c])||{cuota:0,libre:0,terra:0,tot:0,n:0};
+  const pls=Object.values(S.places).filter(p=>p.st==c);const P=epPM(c);const d=v?epDate(c):'';
+  const mp=missingPM();const miss=P.miss.map(p=>mp.find(x=>x.n==p.n&&x.s==p.s)||p).sort((a,b)=>(a.dist==null?1e9:a.dist)-(b.dist==null?1e9:b.dist));const tgt=miss[0];
+  const S0=120,pj=(()=>{const f=feats.find(x=>String(x.id).slice(3)==c);return f?d3.geoMercator().fitExtent([[2,2],[S0-2,S0-2]],f):null})();
+  let rl='';if(pj){const gp=d3.geoPath(pj);for(const r of Object.values(S.routes))if((r.st||[]).includes(c))for(const s of segsOf(r))rl+=`<path d="${gp({type:'LineString',coordinates:s.pts})}"/>`}
+  sh.innerHTML=`<div class="esh"><div class="esil"><svg width="${S0}" height="${S0}" viewBox="0 0 ${S0} ${S0}" aria-hidden="true"><defs><clipPath id="esc"><path d="${epSil(c,S0)}"/></clipPath></defs><path d="${epSil(c,S0)}" fill="${v?'#ff7a1a':'#2b2e30'}" stroke="${v?'#ffb27a':'#4d5255'}" stroke-width="1.4" stroke-linejoin="round"/><g clip-path="url(#esc)" fill="none" stroke="#1c1e1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${rl}</g></svg></div>
+    <div class="esx"><span class="estamp${v?'':' no'}">${v?'SELLADO'+(d?' · '+epFecha(d):''):'TE FALTA'}</span><h3>${esc(ST[c])}</h3><span class="lab">${km.n} rodada${km.n==1?'':'s'} · ${fmt(km.tot)} km · ${pls.length} lugar${pls.length==1?'':'es'}</span></div></div>
+  <div class="ekm">${Object.entries(RT).map(([k,t])=>`<div><b style="color:${t.c}">${fmt(km[k])} km</b><small>${t.l.toLowerCase()}</small></div>`).join('')}</div>
+  ${P.all.length?`<div class="epmh"><b>Pueblos Mágicos</b><span>${P.done.length} de ${P.all.length}</span></div><div class="epbar"><i style="width:${Math.round(P.done.length/P.all.length*100)}%"></i></div>
+  <div class="epch">${P.done.map(p=>`<span>✓ ${esc(p.n)}</span>`).join('')}${miss.map(p=>`<button type="button" data-pm="${PRE.indexOf(P.miss.find(x=>x.n==p.n))}" aria-pressed="${!!S.wish[wid(p)]}">${S.wish[wid(p)]?'★':'+'} ${esc(p.n)}</button>`).join('')}</div>`:'<p class="lab" style="margin:12px 0 0">Este estado no tiene Pueblos Mágicos.</p>'}
+  ${tgt?`<div class="ereto"><small>TU RETO</small><b>Completa ${esc(ST[c])}</b><span>${miss.length==1?'Te falta '+esc(tgt.n)+'.':'Te faltan '+miss.length+' Pueblos Mágicos.'}${tgt.dist!=null&&tgt.near?' '+esc(tgt.n)+' queda a '+fmt(tgt.dist)+' km de tu ruta.':''}</span><div class="btns"><button class="pri" id="eGo">Armar la ruta a ${esc(tgt.n)}</button><button id="eWi">${miss.every(p=>S.wish[wid(p)])?'Ya están en por visitar':'Todos a por visitar'}</button></div></div>`:''}
+  ${pls.filter(p=>p.k!='pm').length?`<p class="lab" style="margin:12px 0 0">Otros lugares: ${pls.filter(p=>p.k!='pm').map(p=>esc(p.n)).join(' · ')}</p>`:''}
+  <div class="btns"><button id="eMap">Ver en el mapa</button><button id="eSh">Compartir sello</button></div>
+  <div class="btns"><button class="${v?'':'pri'}" id="fT">${v?'Quitar el sello':'Marcar como visitado'}</button><button id="fA">Marcar un lugar aquí</button><button id="fC">Cerrar</button></div>`;
   sheet.classList.add('on');
-  sh.querySelectorAll('button[data-pm]').forEach(b=>b.onclick=()=>{const p=PRE[+b.dataset.pm];addWish(p);stateSheet(c)});
+  sh.querySelectorAll('button[data-pm]').forEach(b=>b.onclick=()=>{const p=PRE[+b.dataset.pm];if(S.wish[wid(p)])write('wish',wid(p),null);else addWish(p);stateSheet(c)});
+  const go=$('#eGo');if(go)go.onclick=()=>planTo(tgt);
+  const wi=$('#eWi');if(wi)wi.onclick=()=>{P.miss.forEach(p=>addWish(p,false));toast('Agregados a por visitar');stateSheet(c)};
+  $('#eMap').onclick=()=>{close();sel=null;emOpen(c)};$('#eSh').onclick=()=>epShare(c);
   $('#fC').onclick=()=>{close();sel=null;render()};
   $('#fT').onclick=()=>{toggleState(c);close();sel=null;render()};
   $('#fA').onclick=()=>{close();sel=null;startPlacing()};
@@ -1838,7 +1921,7 @@ $('#stabs').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;
 $('#stabs').onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const bs=[...document.querySelectorAll('#stabs button')];const i=bs.findIndex(x=>x.getAttribute('aria-selected')=='true');const n=bs[(i+(e.key=='ArrowRight'?1:bs.length-1))%bs.length];n.click();n.focus()};
 
 /* ---------- logros ---------- */
-const REG={'Bajío':['AGU','GUA','QUE'],'Península de Yucatán':['CAM','YUC','ROO'],'Frontera norte':['BCN','SON','CHH','COA','NLE','TAM'],'Baja California completa':['BCN','BCS'],'Centro':['CMX','MEX','MOR','HID','TLA','PUE'],'Sureste':['OAX','CHP','TAB','VER']};
+const REG={'Norte':['SON','CHH','COA','NLE','DUR','ZAC'],'Pacífico':['BCN','BCS','SIN','NAY','COL','GRO'],'Bajío':['AGU','GUA','QUE','JAL','MIC'],'Centro':['CMX','MEX','MOR','PUE','TLA','HID'],'Golfo':['TAM','SLP','VER'],'Sureste':['OAX','CHP','TAB'],'Península':['CAM','YUC','ROO']};
 const PAC=['BCN','BCS','SON','SIN','NAY','JAL','COL','MIC','GRO','OAX','CHP'],GOLF=['TAM','VER','TAB','CAM','YUC','ROO'];
 // carreteras legendarias: se logran al pasar (con tus GPX) cerca de todos sus puntos de control
 const ROADS=[
@@ -2155,9 +2238,10 @@ function setMode(m){
 document.querySelectorAll('.modes button[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 
 /* ---------- listas ---------- */
-$('#g32').onclick=e=>{const b=e.target.closest('button');if(b)toggleState(b.dataset.c)};
+$('#g32').onclick=e=>{const b=e.target.closest('button[data-c]');if(b)stateSheet(b.dataset.c)};
+$('#epQ').oninput=()=>render();
 $('#pf').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('#pf button').forEach(x=>x.setAttribute('aria-pressed',x==b));render()};
-$('#pList').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;const p=S.places[b.dataset.p];window.scrollTo({top:0,behavior:'smooth'});zoomTo([p.lon,p.lat],8);setTimeout(()=>placeSheet(Object.assign({id:b.dataset.p},p)),550)};
+$('#pList').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;const p=S.places[b.dataset.p];if(document.body.classList.contains('emode')){placeSheet(Object.assign({id:b.dataset.p},p));return}window.scrollTo({top:0,behavior:'smooth'});zoomTo([p.lon,p.lat],8);setTimeout(()=>placeSheet(Object.assign({id:b.dataset.p},p)),550)};
 $('#rList').onclick=e=>{const b=e.target.closest('button[data-r]');if(!b)return;window.scrollTo({top:0,behavior:'smooth'});zoomSegs(segsOf(S.routes[b.dataset.r]));setTimeout(()=>routeSheet(b.dataset.r),550)};
 
 /* ---------- búsqueda ---------- */
@@ -3405,8 +3489,9 @@ function bmDur(r){return r.stats&&(r.stats.tMov||r.stats.tTot)}
 /* quién se esconde: el mapa de arriba solo se quita en la Bitácora del celular */
 function bmSync(){try{
   const mb=$('#mapbox'),pl=$('#plan');const plan=pl&&!pl.hidden;
-  const on=bmNarrow.matches&&mode=='rutas'&&!plan&&!edit&&!placing&&!mb.classList.contains('navon')&&!mb.classList.contains('glon');
+  const base=bmNarrow.matches&&!plan&&!edit&&!placing&&!mb.classList.contains('navon')&&!mb.classList.contains('glon');const on=base&&mode=='rutas',eo=base&&mode=='estados';
   if(document.body.classList.contains('bmode')!=on)document.body.classList.toggle('bmode',on);
+  if(document.body.classList.contains('emode')!=eo)document.body.classList.toggle('emode',eo);
 }catch(e){}}
 try{bmNarrow.addEventListener('change',()=>{bmSync();render()})}catch(e){}
 try{const ob=new MutationObserver(bmSync);ob.observe($('#mapbox'),{attributes:true,attributeFilter:['class']});ob.observe($('#plan'),{attributes:true,attributeFilter:['hidden']})}catch(e){}
@@ -3685,6 +3770,182 @@ function bmShareSheet(blob,name,txt){const u=URL.createObjectURL(blob);
   <p class="lab" style="margin:0 0 8px">Guárdala y luego adjúntala en WhatsApp. En el celular también puedes mantener presionada la imagen.</p>
   <div class="btns"><button class="pri" id="bsG">Guardar imagen</button><a class="wa" id="bsW" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Abrir WhatsApp</a><button id="bsC">Cerrar</button></div>`;
   sheet.classList.add('on');$('#bsG').onclick=()=>saveFile(name,blob);$('#bsC').onclick=()=>{close();setTimeout(()=>URL.revokeObjectURL(u),2000)}}
+
+/* ---------- Estados: pasaporte motero, sellos, mapa flotante ---------- */
+var EP={anim:{},lastH:'',f:'all',seen:null,cmp:null,cmpT:0,nx:null,nxK:'',kmK:'',km:null,em:{on:false,m:'sel',sel:null,fz:null}};
+var EPMES=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+var EPAB={pm:'PM',ciudad:'CD',pueblo:'PB',otro:'LG',camp:'CMP',hotel:'HT',comida:'CO',turismo:'TU',arqueo:'RU',agua:'AG'};
+try{const s=localStorage.getItem('mmm.sellos');if(s)EP.seen=new Set(JSON.parse(s))}catch(e){}
+function epSaveSeen(){try{localStorage.setItem('mmm.sellos',JSON.stringify([...EP.seen]))}catch(e){}}
+function epVis(){return Object.keys(S.states).filter(c=>ST[c])}
+function epKm(){const k=Object.keys(S.routes).length+':'+kmTotal().toFixed(1);if(EP.km&&EP.kmK==k)return EP.km;EP.kmK=k;EP.km=kmByState();return EP.km}
+function epFecha(d){return d&&d.length>=10?(+d.slice(8,10))+' '+EPMES[+d.slice(5,7)-1]+' '+d.slice(0,4):''}
+// el sello lleva la fecha de la primera vez: la rodada o el lugar más antiguo del estado (o el día en que lo marcaste)
+function epDate(c){let d='';for(const r of Object.values(S.routes))if((r.st||[]).includes(c)&&r.d&&(!d||r.d<d))d=r.d;
+  for(const p of Object.values(S.places))if(p.st==c&&p.d&&(!d||p.d<d))d=p.d;
+  const s=S.states[c];if(!d&&s&&s.t)d=new Date(s.t).toISOString().slice(0,10);return d}
+var EPSIL={};
+function epSil(c,sz){const k=c+':'+sz;if(EPSIL[k]!=null)return EPSIL[k];const f=feats.find(x=>String(x.id).slice(3)==c);if(!f)return '';
+  const pj=d3.geoMercator().fitExtent([[2,2],[sz-2,sz-2]],f);EPSIL[k]=d3.geoPath(pj)(f)||'';return EPSIL[k]}
+function epSilSVG(c,sz,on){return `<svg class="eps" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><path d="${epSil(c,sz)}" fill="${on?'#ff7a1a':'#2b2e30'}" stroke="${on?'#ffb27a':'#4d5255'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`}
+function epPM(c){const pm=pmOf(c);const d=pm.filter(visitedPM);return {all:pm,done:d,miss:pm.filter(p=>!d.includes(p))}}
+function epRegFalta(){let best=null;for(const [n,l] of Object.entries(REG)){const f=l.filter(c=>!S.states[c]).length;if(f>0&&(!best||f<best.f||(f==best.f&&l.length>best.l)))best={n,f,l:l.length}}return best}
+
+/* siguiente estado sugerido: el que no has visitado más cerca de tus rutas */
+function epNext(){const vis=new Set(epVis());const k=vis.size+':'+Object.keys(S.routes).length+':'+Object.keys(S.places).length;if(EP.nxK==k)return EP.nx;EP.nxK=k;EP.nx=null;
+  const sm=[];for(const [id,r] of Object.entries(S.routes))for(const s of segsOf(r)){const st=Math.max(1,Math.floor(s.pts.length/60));for(let i=0;i<s.pts.length;i+=st)sm.push([s.pts[i],id])}
+  for(const p of Object.values(S.places))sm.push([[p.lon,p.lat],null]);
+  if(!sm.length)return null;const step=Math.max(1,Math.floor(sm.length/900));
+  let best=null;for(const p of PRE){if(!ST[p.s]||vis.has(p.s))continue;
+    for(let i=0;i<sm.length;i+=step){const d=kmXY(sm[i][0],[p.lon,p.lat]);if(!best||d<best.d)best={c:p.s,p,d,rid:sm[i][1]}}}
+  EP.nx=best;return best}
+
+/* comparar con la comunidad (perfiles públicos) */
+function epCmp(){if(typeof ME=='undefined'||!ME||typeof FS=='undefined'||!FS)return;if(Date.now()-EP.cmpT<30*60e3)return;EP.cmpT=Date.now();
+  FS.collection('perfiles').get().then(q=>{const o=[];q.forEach(d=>{if(d.id!=ME.uid){const e=d.data().est;o.push(Array.isArray(e)?e.length:(+e||0))}});EP.cmp=o;if(mode=='estados')epHero()}).catch(()=>{})}
+function epCmpTxt(){const o=EP.cmp;if(!o||o.length<5)return '';const me=epVis().length;if(!me)return '';
+  const pct=Math.round(o.filter(n=>n<me).length/o.length*100);
+  return pct>=1?`Llevas más estados que el ${pct} % de los moteros de la comunidad`:`El motero de la comunidad lleva en promedio ${Math.round(o.reduce((a,b)=>a+b,0)/o.length)} estados: ¡a rodar!`}
+
+function epRender(){if(!$('#epHero'))return;epHero();epGrid();epCmp()}
+function epHero(){const box=$('#epHero');const vis=epVis(),n=vis.length;const PA=PMALL(),pmd=PA.filter(visitedPM).length;const rf=epRegFalta();const nx=epNext();
+  const C=2*Math.PI*42,dash=(n/32*C).toFixed(1);const cmp=epCmpTxt();
+  box.innerHTML=`<div class="eph"><svg width="92" height="92" viewBox="0 0 100 100" role="img" aria-label="${n} de 32 estados"><circle cx="50" cy="50" r="42" fill="none" stroke="#33373a" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#ff7a1a" stroke-width="10" stroke-linecap="round" stroke-dasharray="${dash} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="52" text-anchor="middle" fill="#f4f1ea" style="font:700 30px 'Barlow Condensed',sans-serif">${n}</text><text x="50" y="69" text-anchor="middle" fill="#a9aea9" style="font:500 12px Barlow,sans-serif">de 32</text></svg>
+    <div class="ephx"><b>Tu pasaporte motero</b><span>${pmd} de ${PA.length} Pueblos Mágicos · ${fmt(kmTotal())} km</span>${rf?`<span class="y">Te falta${rf.f>1?'n '+rf.f:' 1'} para la medalla ${rf.n=='Península'?'de la':'del'} ${esc(rf.n)}</span>`:n==32?'<span class="y">¡Tienes las 32 entidades!</span>':''}${cmp?`<span class="c">${esc(cmp)}</span>`:''}</div></div>
+    <div class="epa"><button type="button" class="pri" id="epMap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button><button type="button" id="epShP">Compartir pasaporte</button></div>
+    ${nx&&nx.d<600?`<div class="epn"><button type="button" class="epnb" data-ec="${nx.c}">${epSilSVG(nx.c,48,false)}<span><small>SIGUIENTE ESTADO SUGERIDO</small><b>${esc(ST[nx.c])}</b><i>${esc(nx.p.n)}, a ${fmt(nx.d)} km de ${nx.rid&&S.routes[nx.rid]?'tu ruta «'+esc(S.routes[nx.rid].n)+'»':'donde ya estuviste'}</i></span></button><button type="button" class="pri" id="epGo">Armar ruta</button></div>`:''}`;
+  $('#epMap').onclick=()=>emOpen(null);$('#epShP').onclick=()=>epShare(null);
+  const g=$('#epGo');if(g)g.onclick=()=>planTo(nx.p);const nb=box.querySelector('.epnb');if(nb)nb.onclick=()=>stateSheet(nb.dataset.ec)}
+
+function epGrid(){const g=$('#g32');if(!g||mode!='estados')return;const vis=new Set(epVis());const km=epKm();
+  if(!EP.seen){EP.seen=new Set(vis);epSaveSeen()}
+  const showing=secTab=='est'&&!$('#s-est').hidden;const fresh=[...vis].filter(c=>!EP.seen.has(c));if(showing)fresh.forEach(c=>EP.anim[c]=Date.now());
+  const nx=epNext();const all=Object.keys(ST).sort((a,b)=>ST[a].localeCompare(ST[b],'es'));
+  const ff=$('#epF');const nV=vis.size;
+  ff.innerHTML=[['all','Todos'],['on','Sellados · '+nV],['off','Te faltan · '+(32-nV)],['reg','Por región'],['tl','Línea del tiempo']].map(([k,t])=>`<button type="button" data-ef="${k}" aria-pressed="${EP.f==k}">${t}</button>`).join('');
+  ff.querySelectorAll('[data-ef]').forEach(b=>b.onclick=()=>{EP.f=b.dataset.ef;epGrid()});
+  const card=c=>{const on=vis.has(c),k=km[c]||{tot:0,n:0},pm=epPM(c),d=on?epDate(c):'';
+    const sub=on?(k.tot?fmt(k.tot)+' km':'Marcado a mano'):(nx&&nx.c==c?'a '+fmt(nx.d)+' km de tu ruta':'Sin rodar aún');
+    return `<button type="button" class="epc${on?' on':''}" data-c="${c}">${epSilSVG(c,56,on)}<span class="epst${on?'':' no'}${on&&EP.anim[c]&&Date.now()-EP.anim[c]<1800?' drop':''}">${on?'SELLADO'+(d?'<br>'+epFecha(d):''):'TE FALTA'}</span><b>${esc(ST[c])}</b><small>${sub}</small>${pm.all.length?`<span class="epb"><span><i style="width:${Math.round(pm.done.length/pm.all.length*100)}%"></i></span><em>${pm.done.length}/${pm.all.length} PM</em></span>`:'<span class="epb"><em>Sin Pueblos Mágicos</em></span>'}</button>`};
+  let h='';
+  if(EP.f=='reg'){for(const [n,l] of Object.entries(REG)){const ok=l.filter(c=>vis.has(c)).length,done=ok==l.length;
+      h+=`<div class="eprh${done?' ok':''}"><span class="epmed" aria-hidden="true">${done?'★':ok+'/'+l.length}</span><b>${esc(n)}</b><small>${done?'Medalla ganada':'Te falta'+(l.length-ok>1?'n '+(l.length-ok):' 1')+' para la medalla'}</small></div><div class="epcs">${l.slice().sort((a,b)=>ST[a].localeCompare(ST[b],'es')).map(card).join('')}</div>`}}
+  else if(EP.f=='tl'){const L=[...vis].map(c=>[c,epDate(c)]).sort((a,b)=>(a[1]||'9').localeCompare(b[1]||'9'));
+    if(!L.length)h='<p class="lab">Cuando selles tu primer estado aparecerá aquí tu línea del tiempo.</p>';
+    else{let y='';h='<ol class="eptl">'+L.map(([c,d],i)=>{const yy=d?d.slice(0,4):'Sin fecha';const hd=yy!=y?`<li class="epty">${yy}</li>`:'';y=yy;
+      return hd+`<li><button type="button" data-c="${c}"><span class="epn1">${i+1}</span>${epSilSVG(c,40,true)}<span><b>${esc(ST[c])}</b><small>${d?epFecha(d):'Marcado a mano'}${(km[c]||{}).tot?' · '+fmt(km[c].tot)+' km':''}</small></span></button></li>`}).join('')+'</ol>'}}
+  else{const L=all.filter(c=>EP.f=='all'||(EP.f=='on'?vis.has(c):!vis.has(c)));h=`<div class="epcs">${L.map(card).join('')}</div>`}
+  if(EP.lastH!=h){g.innerHTML=h;EP.lastH=h}
+  if(showing&&fresh.length){fresh.forEach(c=>EP.seen.add(c));epSaveSeen();toast(fresh.length==1?'¡Nuevo sello: '+ST[fresh[0]]+'!':'¡'+fresh.length+' sellos nuevos!')}
+  for(const c of [...EP.seen])if(!vis.has(c)){EP.seen.delete(c);epSaveSeen()}}
+
+/* lugares: agrupados por estado y los Pueblos Mágicos que te quedan cerca */
+function epPlaces(fl,pl){const q=norm(($('#epQ')||{}).value||'').trim();const L=q?fl.filter(([i,p])=>norm(p.n).includes(q)):fl;
+  const near=missingPM().filter(p=>p.near).sort((a,b)=>a.dist-b.dist).slice(0,8);
+  const nb=$('#epNear');if(nb){nb.innerHTML=near.length?`<h4>Te quedan cerca de tus rutas</h4><p class="lab">Pueblos Mágicos que aún no visitas</p><div class="epnr">${near.map(p=>{const w=!!S.wish[wid(p)];return `<div class="epnc"><small>PUEBLO MÁGICO</small><button type="button" class="epnn" data-pi="${PRE.indexOf(p)}"><b>${esc(p.n)}</b><span>a ${fmt(p.dist)} km de ${p.rid&&S.routes[p.rid]?'«'+esc(S.routes[p.rid].n)+'»':'tu ruta'}</span></button><button type="button" class="epnw" data-pw="${PRE.indexOf(p)}" aria-pressed="${w}">${w?'★ En tu lista':'+ Por visitar'}</button></div>`}).join('')}</div>`:'';
+    nb.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>pmSheet(PRE[+b.dataset.pi]));
+    nb.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{const p=PRE[+b.dataset.pw];if(S.wish[wid(p)])write('wish',wid(p),null);else addWish(p)})}
+  if(!L.length)return `<li class="empty">${pl.length?(q?'Ningún lugar con ese nombre.':'Nada en este filtro.'):'Aún no marcas lugares. Toca + → «Marcar lugar».'}</li>`;
+  const by={};L.forEach(x=>{const s=x[1].st||'';(by[s]=by[s]||[]).push(x)});
+  return Object.entries(by).sort((a,b)=>b[1].length-a[1].length||(ST[a[0]]||'~').localeCompare(ST[b[0]]||'~','es')).map(([s,xs])=>`<li class="eplh">${esc(ST[s]||'Sin estado')} · ${xs.length} lugar${xs.length>1?'es':''}</li>`+xs.map(([i,p])=>{const k=PK[p.k]||PK.otro;
+    return `<li class="epl"><button type="button" data-p="${esc(i)}" aria-label="Ver ${esc(p.n)}"><span class="epi" style="background:${k.c}">${EPAB[p.k]||'LG'}</span><span class="m"><b>${esc(p.n)}</b><span>${esc(k.l)}${p.d?' · '+esc(epFecha(p.d).toLowerCase()):''}${(p.r||[]).length?' · '+p.r.length+' ruta'+(p.r.length>1?'s':''):''}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>`}).join('')).join('')}
+
+/* ---------- mapa flotante de estados (funciona sin internet) ---------- */
+function emEl(){let b=$('#em');if(b)return b;b=document.createElement('div');b.id='em';b.hidden=true;
+  b.innerHTML=`<div class="bmbk"></div><div class="bmw" role="dialog" aria-modal="true" aria-labelledby="emT">
+  <div class="bmg" id="emG"><i></i></div>
+  <div class="bmhd" id="emHd"><div><h3 id="emT">Mi mapa de México</h3><p id="emS"></p></div><button type="button" id="emSh" aria-label="Compartir pasaporte">${BMI.share}</button><button type="button" id="emX" aria-label="Cerrar mapa">${BMI.x}</button></div>
+  <div class="bmf" id="emF"></div>
+  <div class="bmm"><div id="emM" style="position:absolute;inset:0"></div><div class="bmlg" id="emLg"></div>
+    <div class="bmz"><button type="button" id="emZi" aria-label="Acercar">${BMI.plus}</button><button type="button" id="emZo" aria-label="Alejar">${BMI.minus}</button><button type="button" id="emZc" aria-label="Ver todo México">${BMI.fit}</button></div></div>
+  <div class="bmsel" id="emSel"></div></div>`;
+  document.body.appendChild(b);
+  b.querySelector('.bmbk').onclick=emClose;$('#emX').onclick=emClose;$('#emSh').onclick=()=>epShare(null);
+  $('#emZi').onclick=()=>{const z=EP.em.fz;if(z)z.svg.transition().duration(250).call(z.z.scaleBy,1.6)};$('#emZo').onclick=()=>{const z=EP.em.fz;if(z)z.svg.transition().duration(250).call(z.z.scaleBy,1/1.6)};
+  $('#emZc').onclick=()=>{const z=EP.em.fz;if(z)z.svg.transition().duration(300).call(z.z.transform,d3.zoomIdentity)};
+  const w=b.querySelector('.bmw');let y0=null,dy=0;
+  const dn=e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;w.style.transition='none';try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}};
+  const mv=e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);w.style.transform=dy?`translateY(${dy}px)`:''};
+  const up=()=>{if(y0==null)return;y0=null;w.style.transition='';w.style.transform='';if(dy>90)emClose()};
+  for(const el of [$('#emG'),$('#emHd')]){el.addEventListener('pointerdown',dn);el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+  document.addEventListener('keydown',e=>{if(e.key=='Escape'&&EP.em.on)emClose()});
+  return b}
+function emOpen(c){const b=emEl();EP.em.sel=c||null;const was=EP.em.on;EP.em.on=true;b.hidden=false;document.body.classList.add('bmopen');
+  if(!was)requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));
+  emFill();setTimeout(()=>{emDraw();if(!was){const x=$('#emX');if(x)x.focus({preventScroll:true})}},was?0:30)}
+function emClose(){const b=$('#em');if(!b||!EP.em.on)return;EP.em.on=false;b.classList.remove('on');document.body.classList.remove('bmopen');setTimeout(()=>{if(!EP.em.on)b.hidden=true},230)}
+function emColor(){const m=EP.em.m,km=epKm();const mx=Math.max(1,...Object.values(km).map(o=>o.tot||0));
+  if(m=='km')return c=>{const v=(km[c]||{}).tot||0;if(!v)return '#2b2e30';const t=Math.sqrt(v/mx);return `rgb(255,${Math.round(205-125*t)},${Math.round(70-55*t)})`};
+  if(m=='pm')return c=>{const p=epPM(c);if(!p.all.length)return '#222527';if(!p.done.length)return '#2b2e30';const t=p.done.length/p.all.length;return `rgba(255,198,26,${(.3+.7*t).toFixed(2)})`};
+  if(m=='wish')return c=>Object.values(S.wish).some(w=>w.s==c)?'#3a3320':(S.states[c]?'#4a3426':'#2b2e30');
+  return c=>S.states[c]?'#ff7a1a':'#2b2e30'}
+function emFill(){const n=epVis().length;$('#emS').textContent=n+' de 32 estados · '+fmt(kmTotal())+' km';
+  $('#emF').innerHTML=[['sel','Sellados'],['km','Kilómetros'],['pm','Pueblos Mágicos'],['wish','Por visitar']].map(([k,t])=>`<button type="button" data-em="${k}" aria-pressed="${EP.em.m==k}">${t}</button>`).join('');
+  $('#emF').querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>{EP.em.m=b.dataset.em;emFill();emPaint()});
+  const m=EP.em.m,km=epKm(),mx=Math.max(0,...Object.values(km).map(o=>o.tot||0));
+  $('#emLg').innerHTML=m=='km'?`<div style="display:block">Kilómetros rodados</div><div style="display:block;width:150px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgb(255,205,70),rgb(255,80,15))"></div><div style="justify-content:space-between;width:150px;color:#c3c7c3"><span style="width:auto;height:auto;background:none">0</span><span style="width:auto;height:auto;background:none">${fmt(mx)} km</span></div>`
+    :m=='pm'?`<div><span style="background:rgba(255,198,26,.35)"></span>Algunos Pueblos Mágicos</div><div><span style="background:#ffc61a"></span>Todos los del estado</div>`
+    :m=='wish'?`<div><span style="background:#ffc61a;width:10px;height:10px;border-radius:50%"></span>Lugar por visitar (${Object.keys(S.wish).length})</div>`
+    :`<div><span style="background:#ff7a1a"></span>Sellado (${n})</div><div><span style="background:#2b2e30;border:1px solid #4d5255"></span>Te falta (${32-n})</div>`;
+  emSel()}
+function emDraw(){const box=$('#emM');if(!box)return;box.innerHTML='';const W=box.clientWidth||340,H=box.clientHeight||420;
+  const sv=d3.select(box).append('svg').attr('width',W).attr('height',H).attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label','Mapa de México por estados').style('display','block').style('touch-action','none');
+  const g=sv.append('g');const pj=d3.geoMercator().fitExtent([[14,24],[W-60,H-70]],{type:'FeatureCollection',features:feats});const gp=d3.geoPath(pj);EP.em.gp=gp;EP.em.pj=pj;
+  g.append('g').attr('class','ems').selectAll('path').data(feats).join('path').attr('d',gp).attr('stroke','#15171a').attr('stroke-width',.8).attr('vector-effect','non-scaling-stroke').style('cursor','pointer')
+    .on('click',(e,d)=>{e.stopPropagation();EP.em.sel=String(d.id).slice(3);emPaint();emSel()});
+  g.append('g').attr('class','emw');g.append('path').attr('class','emo').attr('fill','none').attr('stroke','#fff').attr('stroke-width',2.2).attr('vector-effect','non-scaling-stroke').attr('pointer-events','none');
+  sv.on('click',()=>{EP.em.sel=null;emPaint();emSel()});
+  const z=d3.zoom().scaleExtent([1,12]).on('zoom',e=>g.attr('transform',e.transform));sv.call(z);EP.em.fz={z,svg:sv,g};emPaint();
+  if(EP.em.sel){const f=feats.find(x=>String(x.id).slice(3)==EP.em.sel);if(f){const b=gp.bounds(f),k=Math.min(4,.6/Math.max((b[1][0]-b[0][0])/W,(b[1][1]-b[0][1])/H));if(k>1.3)sv.call(z.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-(b[0][0]+b[1][0])/2,-(b[0][1]+b[1][1])/2))}}}
+function emPaint(){const z=EP.em.fz;if(!z)return;const col=emColor();const sel=EP.em.sel;
+  z.g.select('.ems').selectAll('path').attr('fill',d=>col(String(d.id).slice(3)));
+  const f=sel&&feats.find(x=>String(x.id).slice(3)==sel);z.g.select('.emo').attr('d',f?EP.em.gp(f):null);
+  const W=EP.em.m=='wish'?Object.values(S.wish).filter(w=>isFinite(w.lon)):[];
+  z.g.select('.emw').selectAll('circle').data(W).join('circle').attr('cx',d=>EP.em.pj([d.lon,d.lat])[0]).attr('cy',d=>EP.em.pj([d.lon,d.lat])[1]).attr('r',3.2).attr('fill','#ffc61a').attr('stroke','#15171a').attr('stroke-width',1).attr('vector-effect','non-scaling-stroke')}
+function emSel(){const box=$('#emSel');const c=EP.em.sel;if(!c){box.innerHTML='<p class="bmhint">Toca un estado para ver su resumen · desliza hacia abajo para cerrar</p>';return}
+  const k=epKm()[c]||{tot:0,n:0},pm=epPM(c),on=!!S.states[c];
+  box.innerHTML=`<div class="bmsc" style="border-color:${on?'#ff7a1a':'rgba(255,255,255,.2)'}">${epSilSVG(c,48,on)}<div><b>${esc(ST[c])}</b><small>${on?'Sellado'+(epDate(c)?' el '+epFecha(epDate(c)).toLowerCase():''):'Te falta'} · ${fmt(k.tot)} km${pm.all.length?' · '+pm.done.length+'/'+pm.all.length+' PM':''}</small></div><button type="button" class="pri" id="emFi">Ficha</button></div>`;
+  $('#emFi').onclick=()=>{emClose();setTimeout(()=>stateSheet(c),240)}}
+
+/* ---------- compartir el pasaporte o un sello ---------- */
+async function epShare(c){const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
+  const F=(w,sz,cd)=>`${w} ${sz}px ${cd?'"Barlow Condensed",sans-serif':'Barlow,sans-serif'}`;try{await document.fonts.ready}catch(e){}
+  x.fillStyle='#1c1e1f';x.fillRect(0,0,1080,1350);const vis=new Set(epVis());const km=epKm();
+  const stamp=(cx,cy,txt,sub,s)=>{x.save();x.translate(cx,cy);x.rotate(-.2);x.strokeStyle='#ff7a1a';x.fillStyle='#ff7a1a';x.lineWidth=6*s;x.font=F(700,44*s,1);
+    const w=Math.max(x.measureText(txt).width,sub?x.measureText(sub).width*.75:0)+60*s,h=(sub?120:80)*s;x.beginPath();x.roundRect?x.roundRect(-w/2,-h/2,w,h,18*s):x.rect(-w/2,-h/2,w,h);x.stroke();
+    x.textAlign='center';x.fillText(txt,0,sub?-4*s:15*s);if(sub){x.font=F(700,32*s,1);x.fillText(sub,0,38*s)}x.restore()};
+  let name,txt;
+  if(!c){const n=vis.size,PA=PMALL(),pmd=PA.filter(visitedPM).length;
+    x.fillStyle='#f4f1ea';x.font=F(700,88,1);x.fillText('Mi pasaporte motero',64,130);x.fillStyle='#bfc3bf';x.font=F(500,34);x.fillText(n+' de 32 estados · '+pmd+(pmd==1?' Pueblo Mágico · ':' Pueblos Mágicos · ')+fmt(kmTotal())+' km',64,182);
+    const pj=d3.geoMercator().fitExtent([[64,230],[1016,820]],{type:'FeatureCollection',features:feats});const gp=d3.geoPath(pj,x);
+    for(const f of feats){const cd=String(f.id).slice(3);x.beginPath();gp(f);x.fillStyle=vis.has(cd)?'#ff7a1a':'#2b2e30';x.fill();x.strokeStyle='#15171a';x.lineWidth=2;x.stroke()}
+    const R=Object.entries(REG);const cw=952/R.length;
+    R.forEach(([rn,l],i)=>{const ok=l.filter(c2=>vis.has(c2)).length,done=ok==l.length,cx=64+cw*i+cw/2,cy=950;
+      x.beginPath();x.arc(cx,cy,52,0,7);x.fillStyle=done?'#ffc61a':'#26292b';x.fill();x.lineWidth=5;x.strokeStyle=done?'#ffc61a':'#3a3e40';x.stroke();
+      if(!done){x.beginPath();x.arc(cx,cy,52,-Math.PI/2,-Math.PI/2+ok/l.length*Math.PI*2);x.strokeStyle='#ff7a1a';x.lineWidth=8;x.stroke()}
+      x.textAlign='center';x.fillStyle=done?'#1c1e1f':'#f4f1ea';x.font=F(700,done?50:38,1);x.fillText(done?'★':ok+'/'+l.length,cx,cy+(done?17:13));
+      x.fillStyle='#d6d9d5';x.font=F(600,26);x.fillText(rn,cx,cy+92);x.textAlign='left'});
+    const big=[[n+'/32','estados'],[String(pmd),pmd==1?'Pueblo Mágico':'Pueblos Mágicos'],[fmt(kmTotal()),'km rodados']];
+    big.forEach(([v,l],i)=>{const cx=64+i*320;x.fillStyle='#f4f1ea';x.font=F(700,80,1);x.fillText(v,cx,1160);x.fillStyle='#bfc3bf';x.font=F(500,28);x.fillText(l,cx,1198)});
+    name='mi-pasaporte-motero.png';txt='Mi pasaporte motero: '+n+' de 32 estados 🏍️ '+location.origin+'/'}
+  else{const on=vis.has(c),k=km[c]||{tot:0,n:0,cuota:0,libre:0,terra:0},pm=epPM(c),d=epDate(c);
+    const f=feats.find(z=>String(z.id).slice(3)==c);const pj=d3.geoMercator().fitExtent([[140,190],[940,860]],f);const gp=d3.geoPath(pj,x);
+    x.beginPath();gp(f);x.fillStyle=on?'#ff7a1a':'#2b2e30';x.fill();x.strokeStyle=on?'#ffb27a':'#4d5255';x.lineWidth=4;x.stroke();
+    x.save();x.beginPath();gp(f);x.clip();x.lineCap='round';x.lineJoin='round';
+    for(const r of Object.values(S.routes))if((r.st||[]).includes(c))for(const s of segsOf(r)){x.beginPath();gp({type:'LineString',coordinates:s.pts});x.strokeStyle='#1c1e1f';x.lineWidth=9;x.stroke()}
+    x.restore();
+    x.fillStyle='#f4f1ea';x.font=F(700,96,1);x.fillText(ST[c],64,130);
+    if(on)stamp(820,210,'SELLADO',d?epFecha(d):'',1.1);
+    const big=[[fmt(k.tot)+' km','rodados'],[String(k.n),k.n==1?'rodada':'rodadas'],[pm.all.length?pm.done.length+'/'+pm.all.length:'—','Pueblos Mágicos']];
+    big.forEach(([v,l],i)=>{const cx=64+i*320;x.fillStyle='#f4f1ea';x.font=F(700,76,1);x.fillText(v,cx,1010);x.fillStyle='#bfc3bf';x.font=F(500,28);x.fillText(l,cx,1048)});
+    if(pm.done.length){x.fillStyle='#ffc61a';x.font=F(600,30);let t='✓ '+pm.done.map(p=>p.n).join(' · ');while(x.measureText(t).width>950&&t.length>6)t=t.slice(0,-2);x.fillText(t,64,1130)}
+    name=safeName('sello-'+ST[c])+'.png';txt=(on?'¡Sellé '+ST[c]+' en mi pasaporte motero!':ST[c]+': me falta este sello')+' 🏍️ '+location.origin+'/'}
+  x.fillStyle='#ff7a1a';x.fillRect(64,1258,80,6);x.fillStyle='#f4f1ea';x.font=F(700,40,1);x.textAlign='left';x.fillText('MI MÉXICO EN MOTO',64,1310);
+  x.fillStyle='#bfc3bf';x.font=F(500,28);x.textAlign='right';x.fillText('mimexenmoto.com',1016,1308);x.textAlign='left';
+  const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));if(!blob){toast('No se pudo crear la imagen');return}
+  let file=null;try{file=new File([blob],name,{type:'image/png'})}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:txt});return}catch(e){if(e&&e.name=='AbortError')return}}
+  emClose();bmShareSheet(blob,name,txt)}
 
 /* ---------- arranque ---------- */
 setMode('rutas');
