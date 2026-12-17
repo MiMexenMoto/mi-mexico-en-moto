@@ -298,6 +298,78 @@ details.pois{margin-top:8px}.poif{display:flex;gap:6px;overflow-x:auto;scrollbar
 #drop{position:absolute;inset:0;background:color-mix(in srgb,var(--acc) 35%,transparent);border:3px dashed #fff;color:#fff;font:700 26px "Barlow Condensed",sans-serif;display:none;place-items:center;pointer-events:none}
 #mapbox.over #drop{display:grid}
 </style>
+<style>
+body.bmode #mapbox,body.bmode #panel{display:none!important}
+body.bmopen{overflow:hidden}
+@media(max-width:899px){#dbT,#dbAll{display:none!important}}
+@media(min-width:900px){#dbC,#bmTop{display:none!important}}
+#bmTop{margin:0 0 10px}
+@media(max-width:899px){#s-bit .dbf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#s-bit .dbf input{grid-column:1/-1}#s-bit .dbf select{min-width:0;width:100%;font-size:14px;min-height:42px;padding:0 6px}}
+.bmall{width:100%;min-height:48px;border-radius:14px;background:var(--acc);border:0;color:#1c1e1f;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.bmall:disabled{opacity:.5}
+#dbC{display:flex;flex-direction:column;gap:10px;margin:6px 0 10px}
+.bmh{font-size:12.5px;color:var(--mut);letter-spacing:.5px;text-transform:uppercase;margin:8px 2px 0}
+.bmc{display:flex;gap:10px;align-items:center;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.bmc.off{opacity:.6}
+.bmc .bmt{flex:none;width:64px;height:64px;min-height:64px;padding:0;border-radius:12px;background:#17191a;border:0;display:grid;place-items:center;overflow:hidden}
+.bmc .bmi{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;background:none;padding:0;min-height:56px;border-radius:0;color:inherit;font:inherit}
+.bmi b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bmi small{font-size:13px;color:var(--mut);margin-top:2px}
+.bmch{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.bmch i{font-style:normal;font-size:12px;line-height:18px;padding:0 8px;border-radius:999px;border:1px solid}
+.bmch i.pm{border-color:transparent;background:#33373a;color:#e8e4da}
+.bmc .bmp{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;background:#33373a;border:0;display:grid;place-items:center;color:var(--ink)}
+#bm{position:fixed;inset:0;z-index:18;color:#f4f1ea}
+#bm[hidden]{display:none}
+.bmbk{position:absolute;inset:0;background:rgba(8,9,10,.45);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;transition:opacity .22s}
+#bm.on .bmbk{opacity:1}
+.bmw{position:absolute;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 40px);bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:760px;margin:0 auto;border-radius:28px;background:rgba(30,33,35,.74);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);box-shadow:0 24px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;transform:translateY(44px);opacity:0;transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#bm.on .bmw{transform:none;opacity:1}
+@media (prefers-reduced-motion: reduce){.bmw,.bmbk{transition:none}}
+.bmg{height:22px;flex:none;display:grid;place-items:center;touch-action:none;cursor:grab}.bmg i{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.3)}
+.bmhd{display:flex;gap:8px;align-items:flex-start;padding:0 12px 8px 18px;touch-action:none;flex:none}
+.bmhd>div{flex:1;min-width:0}
+.bmhd h3{margin:0;font:700 26px/1.08 "Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f4f1ea}
+.bmhd p{margin:3px 0 0;font-size:13.5px;color:#c3c7c3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bmhd button{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.1);border:0;color:#f4f1ea;display:grid;place-items:center}
+.bmhd button[hidden]{display:none}
+.bmf{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none;flex:none}.bmf::-webkit-scrollbar{display:none}.bmf[hidden]{display:none}
+.bmf button{flex:none;min-height:38px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:500;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#f4f1ea}
+.bmf button[aria-pressed=true]{background:#f4f1ea;color:#1c1e1f;border-color:#f4f1ea}
+.bmf .sep{flex:none;width:1px;background:rgba(255,255,255,.18);margin:6px 2px}
+.bmm{position:relative;margin:0 10px;flex:1;min-height:220px;border-radius:20px;overflow:hidden;background:#141617}
+#bmMap{position:absolute;inset:0}
+.bmz{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:3}
+.bmz button{width:44px;height:44px;min-height:44px;padding:0;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(30,33,35,.74);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#f4f1ea;display:grid;place-items:center;font:700 13px Barlow,sans-serif}
+.bmz button[hidden]{display:none}
+.bmz button[aria-pressed=true]{background:#ff7a1a;color:#1c1e1f;border-color:#ff7a1a}
+.bmlg{position:absolute;left:10px;top:10px;z-index:3;display:flex;flex-direction:column;gap:5px;padding:8px 10px;border-radius:12px;background:rgba(20,22,23,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:12px;max-width:calc(100% - 90px)}
+.bmlg[hidden]{display:none}
+.bmlg div{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bmlg span{flex:none;width:16px;height:4px;border-radius:2px}
+.bmpf{position:absolute;left:10px;right:46px;bottom:10px;z-index:3;border-radius:14px;background:rgba(20,22,23,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:6px 10px 4px}
+.bmpf[hidden]{display:none}
+.bmpf svg{display:block;width:100%;height:40px}
+.bmpl{display:flex;justify-content:space-between;font-size:11px;color:#c3c7c3;margin-top:2px}
+.bmmsg{position:absolute;left:10px;bottom:10px;z-index:3;font-size:12px;padding:5px 9px;border-radius:10px;background:rgba(20,22,23,.8);color:#e9e6de}
+.bmmsg[hidden]{display:none}
+.bmst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 16px 2px;flex:none}
+.bmst:empty{display:none}
+.bmst b{display:block;font:700 21px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:#f4f1ea;white-space:nowrap}
+.bmst small{font-size:12px;color:#c3c7c3}
+.bmsel{padding:10px 10px 0;flex:none}.bmsel[hidden]{display:none}
+.bmhint{margin:0 0 12px;text-align:center;font-size:12.5px;color:#c3c7c3}
+.bmsc{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid;margin-bottom:12px}
+.bmsc>span{flex:none;width:8px;height:36px;border-radius:4px}
+.bmsc>div{flex:1;min-width:0}.bmsc b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bmsc small{font-size:13px;color:#c3c7c3}
+.bmsc button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;background:#ff7a1a;border-color:#ff7a1a;color:#1c1e1f;font-weight:700}
+.bmac{display:flex;gap:8px;padding:10px 12px 12px;flex:none}.bmac[hidden]{display:none}
+.bmac button{flex:1;min-height:48px;border-radius:14px;font-size:15px;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#f4f1ea;padding:0 8px}
+.bmac button.pri{background:#ff7a1a;border-color:#ff7a1a;color:#1c1e1f}
+.bmac .bmar{flex:none;width:48px;padding:0;display:grid;place-items:center}
+.bmac button:disabled{opacity:.35}
+.bmdot{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #ff7a1a;box-shadow:0 0 0 6px rgba(255,122,26,.3)}
+#bm .maplibregl-ctrl-attrib{font-size:10px}
+</style>
 <div id="mapbox">
 <svg id="map" role="img" aria-label="Mapa de la República Mexicana"></svg>
 <div id="loadmsg">Cargando el mapa de los 32 estados…</div>
@@ -522,9 +594,12 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px}
 <button role="tab" data-s="aju" data-for="rutas" aria-selected="false">Ajustes</button>
 </div>
 <div class="spane" id="s-bit">
+<div id="bmTop"><button type="button" id="bmAll" class="bmall"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Ver todas en el mapa</button></div>
 <div class="dbf"><input id="dbQ" type="search" placeholder="Buscar ruta, ciudad o pueblo…" aria-label="Buscar en la bitácora"><select id="dbSt" aria-label="Estado"><option value="">Todos los estados</option></select><select id="dbY" aria-label="Año"><option value="">Todos los años</option></select><select id="dbO" aria-label="Ordenar"><option value="">Más recientes</option><option value="curvas">Más sabrosas (curvas)</option></select></div>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div id="dbSum"></div><div class="btns" style="margin:0"><button id="dbAll">Mostrar / ocultar todas</button></div></div>
+
 <table class="stack" id="dbT"><thead><tr><th>Fecha</th><th>Ruta</th><th>Inicio → destino</th><th class="num">Cuota</th><th class="num">Libre</th><th class="num">Terracería</th><th class="num">Total</th><th class="num">Gastos</th><th>Pasaste por</th><th>Mapa</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+<div id="dbC"></div>
 </div>
 <div class="spane" id="s-lug" hidden>
 <div class="filters" id="pf"><button data-f="all" aria-pressed="true">Todos</button><button data-f="pm" aria-pressed="false">Pueblos Mágicos</button><button data-f="ciudad" aria-pressed="false">Ciudades</button><button data-f="pueblo" aria-pressed="false">Pueblos</button><button data-f="otro" aria-pressed="false">Otros</button></div>
@@ -702,6 +777,7 @@ function flush(){if(!db||dbRO||!pending.length)return;for(const [c,i,ob] of pend
 window.addEventListener('online',flush);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')flush()});
 function write(col,id,obj){
+  if(obj&&col=='routes'&&!S.routes[id]&&!obj.mo){const m=motoNow();if(m)obj=Object.assign({},obj,{mo:m})}
   if(obj&&col=='routes'){const b=kmBy(obj);obj=Object.assign({},obj,{kmT:{cuota:b.cuota,libre:b.libre,terra:b.terra,total:Math.round((b.cuota+b.libre+b.terra)*10)/10}})}
   if(obj)S[col][id]=obj;else delete S[col][id];
   saveLocal();render();
@@ -892,7 +968,7 @@ function rewind(f){
 }
 let W=0,H=0;
 function fit(){
-  const el=$('#mapbox');W=el.clientWidth;H=el.clientHeight;
+  const el=$('#mapbox');if(!el.clientWidth)return;W=el.clientWidth;H=el.clientHeight;
   svg.attr('viewBox',`0 0 ${W} ${H}`);
   if(!feats.length)return;
   proj=d3.geoMercator().fitExtent([[6,6],[W-6,H-24]],{type:'FeatureCollection',features:feats});
@@ -990,6 +1066,7 @@ function drawPlaces(noScale){
 
 /* ---------- render ---------- */
 function render(){
+  bmSync();
   if(typeof navSync=='function'&&document.getElementById('bnav'))navSync();
   const vis=Object.keys(S.states).filter(c=>ST[c]);
   if(path){
@@ -1117,6 +1194,7 @@ function renderDB(){
   $('#dbT tbody').innerHTML=rows.map(([i,r])=>{const ps=(r.pl||[]).map(x=>S.places[x]).filter(Boolean);const pmN=ps.filter(p=>p.k=='pm').map(p=>p.n);
     const kb=kmBy(r);
     return `<tr data-r="${esc(i)}"${r.hid?' class="off"':''}><td>${esc(r.d||'—')}</td><td><span class="dot" style="background:${rcol(i,r)}"></span><b>${esc(r.n)}</b> <span class="rcs" role="img" aria-label="${curvOf(i,r).sc} de 5 cascos">${cascosSVG(curvOf(i,r).sc,14)}</span><br><small>${(r.st||[]).map(c=>esc(ST[c]||c)).join(', ')}</small></td><td>${iniFin(r)||'—'}</td><td class="num" style="color:var(--cuota)">${kb.cuota?fmt1(kb.cuota):'—'}</td><td class="num" style="color:var(--libre)">${kb.libre?fmt1(kb.libre):'—'}</td><td class="num" style="color:var(--terra)">${kb.terra?fmt1(kb.terra):'—'}</td><td class="num"><b>${fmt1(kmR(r))}</b></td><td class="num">${gTot(r)?money(gTot(r)):'—'}</td><td>${ps.length?ps.length+' lugar(es)'+(pmN.length?'<br><small>PM: '+pmN.map(esc).join(', ')+'</small>':''):'—'}</td><td><button class="vis" data-v="${esc(i)}" aria-pressed="${!r.hid}">${r.hid?'Mostrar':'Ocultar'}</button></td></tr>`}).join('');
+  bmCards(rows);
 }
 $('#dbQ').oninput=renderDB;$('#dbSt').onchange=renderDB;$('#dbY').onchange=renderDB;
 const setHid=(id,h)=>{const r=S.routes[id];if(r)write('routes',id,Object.assign({},r,{hid:h}))};
@@ -1555,6 +1633,7 @@ function routeSheet(id){
   <div class="sec2"><b>Datos de la ruta</b>
   <label>Nombre<input id="fN" value="${esc(r.n)}"></label>
   <label>Fecha<input id="fD" type="date" value="${esc(r.d||'')}"></label>
+  <label>Moto<input id="fMo" list="fMoL" maxlength="60" value="${esc(r.mo||motoNow())}" placeholder="Ej. Honda NX190"></label><datalist id="fMoL">${[...new Set(Object.values(S.routes).map(x=>x.mo).concat([motoNow()]).filter(Boolean))].map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
   <label>Notas<textarea id="fO" placeholder="Estado del camino, curvas, retenes…">${esc(r.o||'')}</textarea></label></div>
   <div class="btns"><button class="pri" id="fS">Guardar</button></div>
   <div class="btns"><button id="fE">Editar tramos</button><button id="fT">Detectar tipo de camino</button><button id="fR">Volver a detectar lugares</button><button class="del" id="fX">Eliminar ruta</button></div></div>
@@ -1568,7 +1647,7 @@ function routeSheet(id){
   $('#fG').onclick=()=>{const x=gpxOf(S.routes[id]);saveFile(safeName(r.n)+'.gpx',new Blob([x],{type:'application/gpx+xml'}),x)};
   $('#gEst').onclick=()=>{const c=CFG();$('#gGas').value=Math.round(kmR(r)/c.rend*c.lit);$('#gCas').value=Math.round(calcTolls(r).total)};
   $('#fC').onclick=close;
-  $('#fS').onclick=()=>{const prev=S.routes[id];write('routes',id,Object.assign({},prev,{n:$('#fN').value.trim()||prev.n,d:$('#fD').value,o:$('#fO').value.trim(),g:readGastos()}));close();toast('Ruta actualizada',()=>write('routes',id,prev))};
+  $('#fS').onclick=()=>{const prev=S.routes[id];write('routes',id,Object.assign({},prev,{n:$('#fN').value.trim()||prev.n,d:$('#fD').value,o:$('#fO').value.trim(),g:readGastos(),mo:($('#fMo')?$('#fMo').value.trim().slice(0,60):prev.mo)||null}));close();toast('Ruta actualizada',()=>write('routes',id,prev))};
   $('#fE').onclick=()=>{close();startEdit(id)};
   $('#fX').onclick=()=>{const prev=S.routes[id];const pu=unlinkRoute(id);write('routes',id,null);const gs=cleanStates();close();
     toast('Ruta eliminada'+(pu.length?' · lugares actualizados':''),()=>{write('routes',id,prev);pu.forEach(([i,p])=>write('places',i,p));gs.forEach(([c,v])=>write('states',c,v))})};
@@ -3295,6 +3374,318 @@ async function plcMapClick(e){const m=glMap;const f=m.queryRenderedFeatures(e.po
     else plcPick({n:mxpName(p),sub:MXPSUB[p.subclass]||'',lon:xy[0],lat:xy[1],k:mxpKind(p)});return}
   const lon=+e.lngLat.lng.toFixed(5),lat=+e.lngLat.lat.toFixed(5);plcPick({n:'',sub:'Punto en el mapa',lon,lat});
   const nm=await photonReverse(lon,lat);if(nm&&PLC.cand&&PLC.cand.lon==lon&&!PLC.cand.n){PLC.cand.n=(PLC.kind=='camp'?'Acampada en ':'')+nm.split(',')[0];plcCard()}}
+/* ---------- bitácora: lista en tarjetas + mapa flotante translúcido ---------- */
+var BM={on:false,id:null,all:false,map:null,ready:null,ids:[],cm:'t',heat:false,d3:false,fz:null,play:0,mk:null,sel:null,three:false,cam:null,prof:{}};
+try{const c=JSON.parse(localStorage.getItem('mmm.bm')||'{}');if(c.cm)BM.cm=c.cm;if(c.heat)BM.heat=true;if(c.cam)BM.cam=c.cam}catch(e){}
+function bmSave(){try{localStorage.setItem('mmm.bm',JSON.stringify({cm:BM.cm,heat:BM.heat,cam:BM.cam}))}catch(e){}}
+var bmNarrow=matchMedia('(max-width: 899px)');
+var BMC={cuota:'#3fcf86',libre:'#5ea8ff',terra:'#e0a15f'};
+var BMPAL=['#ff7a1a','#5ea8ff','#3fcf86','#ffc61a','#c77dff','#ff5d8f','#4dd4c6','#e0a15f'];
+var BMMES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var BMDEM='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+var BMI={
+  pin:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  map:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  minus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14"/></svg>',
+  fit:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  play:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  stop:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  share:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.3M8.3 13.2l7.4 4.3"/></svg>',
+  prev:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
+  next:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'};
+
+function motoNow(){try{const c=CFG();return [c.marca,c.modelo].filter(Boolean).join(' ').trim()}catch(e){return ''}}
+function motoOf(r){return (r&&r.mo)||motoNow()||'Sin moto registrada'}
+function bmFecha(d){if(!d||d.length<10)return 'Sin fecha';const y=d.slice(0,4);return +d.slice(8,10)+' '+BMMES[+d.slice(5,7)-1].slice(0,3)+(y!=String(new Date().getFullYear())?' '+y:'')}
+function bmMes(d){if(!d||d.length<7)return 'Sin fecha';const m=BMMES[+d.slice(5,7)-1]||'';return m.charAt(0).toUpperCase()+m.slice(1)+' '+d.slice(0,4)}
+function bmDur(r){return r.stats&&(r.stats.tMov||r.stats.tTot)}
+
+/* quién se esconde: el mapa de arriba solo se quita en la Bitácora del celular */
+function bmSync(){try{
+  const mb=$('#mapbox'),pl=$('#plan');const plan=pl&&!pl.hidden;
+  const on=bmNarrow.matches&&mode=='rutas'&&!plan&&!edit&&!placing&&!mb.classList.contains('navon')&&!mb.classList.contains('glon');
+  if(document.body.classList.contains('bmode')!=on)document.body.classList.toggle('bmode',on);
+}catch(e){}}
+try{bmNarrow.addEventListener('change',()=>{bmSync();render()})}catch(e){}
+try{const ob=new MutationObserver(bmSync);ob.observe($('#mapbox'),{attributes:true,attributeFilter:['class']});ob.observe($('#plan'),{attributes:true,attributeFilter:['hidden']})}catch(e){}
+
+/* miniaturas: un dibujo SVG ligero del trazo (no un mapa) */
+var BMTH={};
+function bmThumb(id,r,sz){const sg=segsOf(r);const key=(r.kmT?r.kmT.total:0)+':'+sg.length+':'+sz;if(BMTH[id]&&BMTH[id].k==key)return BMTH[id].h;
+  const all=sg.flatMap(s=>s.pts);if(all.length<2)return '';
+  const lat0=all.reduce((a,p)=>a+p[1],0)/all.length,cl=Math.cos(lat0*Math.PI/180);
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of all){const x=p[0]*cl,y=-p[1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const pad=8,w=sz-2*pad,s=Math.min(w/Math.max(x1-x0,1e-6),w/Math.max(y1-y0,1e-6)),ox=pad+(w-(x1-x0)*s)/2,oy=pad+(w-(y1-y0)*s)/2;
+  const T=p=>[(ox+(p[0]*cl-x0)*s).toFixed(1),(oy+(-p[1]-y0)*s).toFixed(1)];
+  const paths=sg.map(sv=>{const st=Math.max(1,Math.floor(sv.pts.length/40));const pp=sv.pts.filter((p,i)=>i%st==0||i==sv.pts.length-1).map(T);return `<path d="M${pp.map(q=>q.join(' ')).join('L')}" stroke="${BMC[sv.t]||'#ff7a1a'}"/>`}).join('');
+  const a=T(all[0]),b=T(all[all.length-1]);
+  const h=`<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${paths}</g><circle cx="${a[0]}" cy="${a[1]}" r="3.4" fill="#f4f1ea"/><circle cx="${b[0]}" cy="${b[1]}" r="3.4" fill="#ff7a1a"/></svg>`;
+  BMTH[id]={k:key,h};return h}
+
+function bmCards(rows){const box=$('#dbC');if(!box)return;BM.ids=rows.map(x=>x[0]);
+  let last='';
+  box.innerHTML=rows.map(([i,r])=>{const m=bmMes(r.d);const hd=m!=last?`<div class="bmh">${esc(m)}</div>`:'';last=m;
+    const kb=kmBy(r);const top=Object.keys(RT).sort((a,b)=>(kb[b]||0)-(kb[a]||0))[0];const dur=bmDur(r);
+    const pm=(r.pl||[]).map(x=>S.places[x]).filter(p=>p&&p.k=='pm').length;let cs=0;try{cs=curvOf(i,r).sc}catch(e){}
+    return hd+`<div class="bmc${r.hid?' off':''}"><button type="button" class="bmt" data-bo="${esc(i)}" aria-label="Ver ${esc(r.n)} en el mapa">${bmThumb(i,r,64)}</button>
+      <button type="button" class="bmi" data-bo="${esc(i)}"><b>${esc(r.n)}</b><small>${esc(bmFecha(r.d))} · ${fmt1(kmR(r))} km${dur?' · '+hm(dur):''}</small>
+      <span class="bmch"><i style="border-color:${BMC[top]};color:${BMC[top]}">${RT[top].l}</i>${pm?`<i class="pm">${pm} Pueblo${pm>1?'s':''} Mágico${pm>1?'s':''}</i>`:''}${cs?`<span class="rcs" role="img" aria-label="${cs} de 5 cascos">${cascosSVG(cs,13)}</span>`:''}</span></button>
+      <button type="button" class="bmp" data-bo="${esc(i)}" aria-label="Abrir mapa de ${esc(r.n)}">${BMI.pin}</button></div>`}).join('');
+  const t=$('#bmAll');if(t)t.disabled=!rows.length;
+  if(BM.on){if(!BM.all&&!S.routes[BM.id])bmClose();else if(BM.all&&!BM.play){bmFill();bmDraw(false)}}}
+try{$('#dbC').onclick=e=>{const b=e.target.closest('[data-bo]');if(b)bmOpen(b.dataset.bo)};$('#bmAll').onclick=()=>bmOpen(null)}catch(e){}
+
+/* ---------- el panel ---------- */
+function bmEl(){let b=$('#bm');if(b)return b;b=document.createElement('div');b.id='bm';b.hidden=true;
+  b.innerHTML=`<div class="bmbk"></div><div class="bmw" role="dialog" aria-modal="true" aria-labelledby="bmT">
+  <div class="bmg" id="bmG"><i></i></div>
+  <div class="bmhd" id="bmHd"><div><h3 id="bmT"></h3><p id="bmS"></p></div><button type="button" id="bmSh" aria-label="Compartir imagen de la ruta">${BMI.share}</button><button type="button" id="bmX" aria-label="Cerrar mapa">${BMI.x}</button></div>
+  <div class="bmf" id="bmF"></div>
+  <div class="bmm"><div id="bmMap"></div><div class="bmlg" id="bmLg"></div>
+    <div class="bmz"><button type="button" id="bmZi" aria-label="Acercar">${BMI.plus}</button><button type="button" id="bmZo" aria-label="Alejar">${BMI.minus}</button><button type="button" id="bmZc" aria-label="Encuadrar">${BMI.fit}</button><button type="button" id="bm3" aria-pressed="false" aria-label="Relieve en 3D">3D</button><button type="button" id="bmPl" aria-pressed="false" aria-label="Recorrido animado">${BMI.play}</button></div>
+    <div class="bmpf" id="bmPf"></div><div class="bmmsg" id="bmMsg" hidden></div></div>
+  <div class="bmst" id="bmSt"></div><div class="bmsel" id="bmSel"></div><div class="bmac" id="bmAc"></div></div>`;
+  document.body.appendChild(b);
+  b.querySelector('.bmbk').onclick=bmClose;$('#bmX').onclick=bmClose;$('#bmSh').onclick=bmShare;
+  $('#bmZi').onclick=()=>bmZoom(1);$('#bmZo').onclick=()=>bmZoom(-1);$('#bmZc').onclick=()=>{BM.cam=null;bmSave();bmDraw(true)};
+  $('#bm3').onclick=()=>bm3d(!BM.three);$('#bmPl').onclick=bmPlay;
+  // deslizar hacia abajo para cerrar
+  const w=b.querySelector('.bmw');let y0=null,dy=0;
+  const dn=e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;w.style.transition='none';try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}};
+  const mv=e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);w.style.transform=dy?`translateY(${dy}px)`:''};
+  const up=()=>{if(y0==null)return;y0=null;w.style.transition='';w.style.transform='';if(dy>90)bmClose()};
+  for(const el of [$('#bmG'),$('#bmHd')]){el.addEventListener('pointerdown',dn);el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+  document.addEventListener('keydown',e=>{if(e.key=='Escape'&&BM.on){if(BM.play)bmStop();else bmClose()}});
+  return b}
+
+function bmOpen(id){if(id&&!S.routes[id])return;const b=bmEl();bmStop();BM.all=!id;BM.id=id||null;BM.sel=null;
+  if(BM.all&&!BM.ids.length)BM.ids=Object.keys(S.routes);
+  const was=BM.on;BM.on=true;b.hidden=false;document.body.classList.add('bmopen');
+  if(!was)requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));
+  bmFill();
+  if(BM.d3&&navigator.onLine){BM.d3=false;BM.fz=null;BM.map=null;BM.ready=null;$('#bmMap').innerHTML=''}
+  $('#bmMsg').hidden=true;
+  if(BM.d3||(!navigator.onLine&&!BM.map))bmFallback();
+  else bmMapEnsure().then(m=>{setTimeout(()=>{try{m.resize()}catch(e){}},260);bmDraw(true)}).catch(()=>bmFallback());
+  if(!was)setTimeout(()=>{const x=$('#bmX');if(x)x.focus({preventScroll:true})},60)}
+function bmClose(){const b=$('#bm');if(!b||!BM.on)return;bmStop();BM.on=false;b.classList.remove('on');document.body.classList.remove('bmopen');
+  setTimeout(()=>{if(!BM.on)b.hidden=true},230)}
+
+function bmYears(){return [...new Set(Object.values(S.routes).map(r=>(r.d||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort().reverse()}
+function bmGroups(ids){// color por año o por moto
+  const key=BM.cm=='a'?(r=>(r.d||'').slice(0,4)||'Sin fecha'):(r=>motoOf(r));const cnt={};
+  for(const id of ids){const r=S.routes[id];if(!r)continue;const k=key(r);cnt[k]=(cnt[k]||0)+1}
+  const ks=Object.keys(cnt).sort(BM.cm=='a'?(a,b)=>b.localeCompare(a):(a,b)=>cnt[b]-cnt[a]);const col={};ks.forEach((k,i)=>col[k]=BMPAL[i%BMPAL.length]);
+  return {key,cnt,ks,col}}
+
+function bmFill(){const ids=BM.all?BM.ids:[BM.id];
+  const tot=ids.reduce((a,i)=>a+(S.routes[i]?kmR(S.routes[i]):0),0);
+  $('#bmSh').hidden=!ids.length;$('#bm3').hidden=BM.all;$('#bmPl').hidden=BM.all;
+  if(BM.all){const sts=new Set();ids.forEach(i=>((S.routes[i]||{}).st||[]).forEach(c=>sts.add(c)));
+    $('#bmT').textContent='Todas mis rutas';$('#bmS').textContent=ids.length+' rodada'+(ids.length==1?'':'s')+' · '+fmt(tot)+' km · '+sts.size+' estado'+(sts.size==1?'':'s');
+    const fy=$('#dbY').value,yrs=bmYears();
+    $('#bmF').hidden=false;
+    $('#bmF').innerHTML=(yrs.length>1?[['','Todos los años'],...yrs.map(y=>[y,y])].map(([v,t])=>`<button type="button" data-by="${v}" aria-pressed="${fy==v}">${t}</button>`).join('')+'<span class="sep"></span>':'')
+      +[['t','Por tipo'],['a','Por año'],['m','Por moto']].map(([v,t])=>`<button type="button" data-bc="${v}" aria-pressed="${BM.cm==v}">${t}</button>`).join('')
+      +`<span class="sep"></span><button type="button" id="bmHt" aria-pressed="${BM.heat}">Mapa de calor</button>`;
+    $('#bmF').querySelectorAll('[data-by]').forEach(b=>b.onclick=()=>{$('#dbY').value=b.dataset.by;BM.cam=null;bmSave();renderDB();bmFill();bmDraw(true)});
+    $('#bmF').querySelectorAll('[data-bc]').forEach(b=>b.onclick=()=>{BM.cm=b.dataset.bc;bmSave();bmFill();bmDraw(false)});
+    $('#bmHt').onclick=()=>{BM.heat=!BM.heat;bmSave();bmFill();bmDraw(false)};
+    $('#bmSt').innerHTML='';$('#bmPf').innerHTML='';$('#bmPf').hidden=true;
+    bmSelCard();
+    $('#bmAc').innerHTML='';$('#bmAc').hidden=true;
+  }else{const r=S.routes[BM.id];const ini=r.ini&&r.ini.n,fin=r.fin&&r.fin.n;
+    $('#bmT').textContent=r.n;$('#bmS').textContent=[ini&&fin?ini+' → '+fin:(r.st||[]).map(c=>ST[c]||c).join(', '),r.d?(fechaTxt(r.d)||r.d):'Sin fecha'].filter(Boolean).join(' · ');
+    $('#bmF').hidden=true;$('#bmF').innerHTML='';$('#bmSel').innerHTML='';$('#bmSel').hidden=true;
+    const P=r.prof&&r.prof.length>2?r.prof:BM.prof[BM.id];const st=r.stats||{};
+    const eMax=st.eMax||(P?Math.max(...P.map(p=>p[1])):0);const dur=bmDur(r);let cs=0;try{cs=curvOf(BM.id,r).sc}catch(e){}
+    const it=[[fmt1(kmR(r))+' km','distancia']];
+    if(dur)it.push([hm(dur).replace(' min',''),'en moto']);
+    if(eMax)it.push([fmt(eMax)+' m','altura máx.']);
+    if(st.vAvg)it.push([Math.round(st.vAvg)+' km/h','promedio']);
+    if(it.length<4&&cs)it.push([cs+'/5','curvas']);
+    if(it.length<4&&(r.st||[]).length)it.push([String(r.st.length),r.st.length==1?'estado':'estados']);
+    if(it.length<4&&(r.pl||[]).length)it.push([String(r.pl.length),'lugares']);
+    $('#bmSt').innerHTML=it.slice(0,4).map(([v,l])=>`<div><b>${esc(v)}</b><small>${l}</small></div>`).join('');$('#bmSt').style.gridTemplateColumns=`repeat(${Math.min(4,it.length)},minmax(0,1fr))`;
+    bmProfPaint(P,!(r.prof&&r.prof.length>2));
+    if(!P&&navigator.onLine){const id=BM.id;bmDemProf(id,r).then(p=>{if(p&&BM.on&&BM.id==id&&!BM.all){BM.prof[id]=p;bmFill()}})}
+    const L=BM.ids.includes(BM.id)?BM.ids:Object.keys(S.routes);const k=L.indexOf(BM.id);
+    $('#bmAc').hidden=false;
+    $('#bmAc').innerHTML=`<button type="button" class="bmar" id="bmPv" aria-label="Rodada anterior"${k<=0?' disabled':''}>${BMI.prev}</button><button type="button" id="bmTd">Todas</button><button type="button" class="pri" id="bmDt">Detalles</button><button type="button" class="bmar" id="bmNx" aria-label="Rodada siguiente"${k<0||k>=L.length-1?' disabled':''}>${BMI.next}</button>`;
+    $('#bmPv').onclick=()=>{if(k>0)bmOpen(L[k-1])};$('#bmNx').onclick=()=>{if(k>=0&&k<L.length-1)bmOpen(L[k+1])};
+    $('#bmTd').onclick=()=>bmOpen(null);$('#bmDt').onclick=()=>{const id=BM.id;bmClose();setTimeout(()=>routeSheet(id),240)}}
+  $('#bm3').setAttribute('aria-pressed',BM.three&&!BM.all);bmLegend()}
+
+function bmSelCard(){const box=$('#bmSel');box.hidden=false;const r=BM.sel&&S.routes[BM.sel];
+  if(!r){box.innerHTML='<p class="bmhint">Toca una línea para ver esa rodada · desliza hacia abajo para cerrar</p>';return}
+  const dur=bmDur(r);const c=bmColorOf(BM.sel,r);
+  box.innerHTML=`<div class="bmsc" style="border-color:${c}"><span style="background:${c}"></span><div><b>${esc(r.n)}</b><small>${esc(bmFecha(r.d))} · ${fmt1(kmR(r))} km${dur?' · '+hm(dur):''}</small></div><button type="button" class="pri" id="bmOp">Abrir</button></div>`;
+  $('#bmOp').onclick=()=>bmOpen(BM.sel)}
+function bmColorOf(id,r){if(BM.cm=='t'){const kb=kmBy(r);return BMC[Object.keys(RT).sort((a,b)=>(kb[b]||0)-(kb[a]||0))[0]]}const g=bmGroups(BM.ids);return g.col[g.key(r)]||'#ff7a1a'}
+
+function bmLegend(){const box=$('#bmLg');const ids=BM.all?BM.ids:[BM.id];let it=[];
+  if(!BM.all||BM.cm=='t'){const km={cuota:0,libre:0,terra:0};ids.forEach(i=>{const r=S.routes[i];if(r){const b=kmBy(r);for(const k in km)km[k]+=b[k]||0}});
+    it=Object.entries(RT).filter(([k])=>km[k]>0.05).map(([k,v])=>[BMC[k],v.l+' · '+fmt(km[k])+' km'])}
+  else{const g=bmGroups(ids);it=g.ks.slice(0,6).map(k=>[g.col[k],k+' · '+g.cnt[k]]);if(g.ks.length>6)it.push(['#777','+'+(g.ks.length-6)+' más'])}
+  if(BM.all&&BM.heat)it.unshift(['linear-gradient(90deg,#ffc61a,#ff2d55)','Más veces rodada']);
+  box.innerHTML=it.map(([c,t])=>`<div><span style="background:${c}"></span>${esc(t)}</div>`).join('');box.hidden=!it.length}
+
+/* ---------- mapa (MapLibre) ---------- */
+function bmMapEnsure(){if(BM.map&&BM.map.getSource&&BM.map.getSource('bmr'))return Promise.resolve(BM.map);if(BM.ready)return BM.ready;
+  BM.ready=glLoad().then(ml=>new Promise((ok,ko)=>{let m;
+    try{m=new ml.Map({container:'bmMap',style:SRV.style,center:BM.cam?BM.cam.c:[-101.5,23.4],zoom:BM.cam?BM.cam.z:3.6,attributionControl:{compact:true},cooperativeGestures:false,maxPitch:75,dragRotate:true})}catch(e){ko(e);return}
+    let done=false;const to=setTimeout(()=>{if(!done){done=true;try{m.remove()}catch(e){}ko(new Error('sin mapa'))}},16000);
+    m.on('load',()=>{if(done)return;done=true;clearTimeout(to);BM.map=m;try{const a=m.getContainer().querySelector('.maplibregl-ctrl-attrib');if(a)a.classList.remove('maplibregl-compact-show')}catch(e){}try{bmDark(m);bmLayers(m)}catch(e){}ok(m)});
+  }));
+  BM.ready.catch(()=>{BM.ready=null});return BM.ready}
+
+function bmDark(m){const st=m.getStyle();if(!st||!st.layers)return;
+  for(const l of st.layers){const id=l.id;const sp=(k,v)=>{try{m.setPaintProperty(id,k,v)}catch(e){}};
+    if(l.type=='background')sp('background-color','#15171a');
+    else if(l.type=='fill'){if(/water|ocean|sea|lake|river/.test(id))sp('fill-color','#0c2430');else if(/building/.test(id))sp('fill-color','#25292c');else if(/park|wood|forest|grass|landcover/.test(id))sp('fill-color','#1b2620');else sp('fill-color','#1d2022')}
+    else if(l.type=='line'){if(/water|river|stream|canal/.test(id))sp('line-color','#123848');else if(/motorway|trunk/.test(id))sp('line-color','#6b6f72');else if(/primary|secondary/.test(id))sp('line-color','#53585b');else if(/road|street|highway|transportation|minor|service|path|track/.test(id))sp('line-color','#3b3f42');else if(/boundary|admin/.test(id))sp('line-color','#5a6064')}
+    else if(l.type=='symbol'){sp('text-color','#d9d4c9');sp('text-halo-color','#15171a');sp('icon-opacity',.7)}}}
+function bmLayers(m){const E={type:'FeatureCollection',features:[]};
+  for(const s of ['bmr','bmh','bmp','bme'])m.addSource(s,{type:'geojson',data:E});
+  m.addLayer({id:'bmh-l',type:'heatmap',source:'bmh',layout:{visibility:'none'},paint:{'heatmap-radius':['interpolate',['linear'],['zoom'],3,5,8,12,12,22],'heatmap-intensity':['interpolate',['linear'],['zoom'],3,.7,10,1.6],'heatmap-opacity':.9,
+    'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(0,0,0,0)',.15,'rgba(255,198,26,.35)',.4,'#ffc61a',.7,'#ff7a1a',1,'#ff2d55']}});
+  m.addLayer({id:'bmr-h',type:'line',source:'bmr',paint:{'line-color':'#0b0c0d','line-opacity':.85,'line-width':['interpolate',['linear'],['zoom'],3,6.5,12,12]},layout:{'line-cap':'round','line-join':'round'}});
+  m.addLayer({id:'bmr-l',type:'line',source:'bmr',paint:{'line-color':['get','c'],'line-width':['interpolate',['linear'],['zoom'],3,3.6,12,6.5]},layout:{'line-cap':'round','line-join':'round'}});
+  m.addLayer({id:'bmr-hit',type:'line',source:'bmr',paint:{'line-color':'#000','line-opacity':0,'line-width':22}});
+  m.addLayer({id:'bmp-l',type:'line',source:'bmp',paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],3,3,12,7]},layout:{'line-cap':'round','line-join':'round'}});
+  m.addLayer({id:'bme-c',type:'circle',source:'bme',paint:{'circle-radius':7,'circle-color':['get','c'],'circle-stroke-color':'#0b0c0d','circle-stroke-width':3}});
+  m.on('click',e=>{if(!BM.all||BM.d3)return;let f=null;try{f=m.queryRenderedFeatures([[e.point.x-12,e.point.y-12],[e.point.x+12,e.point.y+12]],{layers:['bmr-hit']})[0]}catch(x){}
+    BM.sel=f?f.properties.id:null;bmHi();bmSelCard()});
+  m.on('click',()=>{if(BM.play)bmStop()});
+  m.on('moveend',()=>{if(BM.on&&BM.all&&!BM.fitting){const c=m.getCenter();BM.cam={c:[+c.lng.toFixed(4),+c.lat.toFixed(4)],z:+m.getZoom().toFixed(2)};bmSave()}BM.fitting=false})}
+function bmHi(){const m=BM.map;if(!m||BM.d3)return;try{m.setPaintProperty('bmr-l','line-opacity',BM.sel?['case',['==',['get','id'],BM.sel],1,.28]:(BM.all&&BM.heat?.35:1))}catch(e){}}
+function bmFC(){const ids=BM.all?BM.ids:[BM.id];const fs=[];const g=BM.all&&BM.cm!='t'?bmGroups(ids):null;
+  for(const id of ids){const r=S.routes[id];if(!r)continue;const c=g?g.col[g.key(r)]:null;
+    for(const s of segsOf(r))if(s.pts.length>1)fs.push({type:'Feature',properties:{id,c:c||BMC[s.t]||'#ff7a1a'},geometry:{type:'LineString',coordinates:s.pts}})}
+  return {type:'FeatureCollection',features:fs}}
+function bmHeatFC(){const fs=[];for(const id of BM.ids){const r=S.routes[id];if(!r)continue;
+  for(const s of segsOf(r)){let acc=1;for(let i=1;i<s.pts.length;i++){acc+=kmXY(s.pts[i-1],s.pts[i]);if(acc>=1){acc=0;fs.push({type:'Feature',properties:{},geometry:{type:'Point',coordinates:s.pts[i]}})}}}}
+  return {type:'FeatureCollection',features:fs}}
+function bmBounds(fc){let a=[180,90,-180,-90];for(const f of fc.features)for(const p of f.geometry.coordinates){if(p[0]<a[0])a[0]=p[0];if(p[1]<a[1])a[1]=p[1];if(p[0]>a[2])a[2]=p[0];if(p[1]>a[3])a[3]=p[1]}return a[0]<=a[2]?a:null}
+function bmDraw(fit){if(BM.d3){bmFallback();return}const m=BM.map;if(!m||!m.getSource('bmr'))return;
+  const fc=bmFC();m.getSource('bmr').setData(fc);
+  m.getSource('bmh').setData(BM.all&&BM.heat?bmHeatFC():{type:'FeatureCollection',features:[]});
+  try{m.setLayoutProperty('bmh-l','visibility',BM.all&&BM.heat?'visible':'none')}catch(e){}
+  let ends=[];if(!BM.all&&fc.features.length){const f0=fc.features[0].geometry.coordinates,fl=fc.features[fc.features.length-1].geometry.coordinates;
+    ends=[{type:'Feature',properties:{c:'#3fcf86'},geometry:{type:'Point',coordinates:f0[0]}},{type:'Feature',properties:{c:'#ff7a1a'},geometry:{type:'Point',coordinates:fl[fl.length-1]}}]}
+  m.getSource('bme').setData({type:'FeatureCollection',features:ends});bmHi();
+  if(!BM.all&&!BM.three&&m.getTerrain&&m.getTerrain())bm3d(false,true);
+  if(fit){const bb=bmBounds(fc);const pf=!BM.all&&!$('#bmPf').hidden;
+    if(BM.all&&BM.cam){BM.fitting=true;m.jumpTo({center:BM.cam.c,zoom:BM.cam.z,pitch:0,bearing:0})}
+    else if(bb){BM.fitting=true;m.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:{top:56,bottom:pf?90:40,left:34,right:78},maxZoom:13,duration:BM.on?600:0,pitch:BM.three&&!BM.all?60:0})}
+    else{BM.fitting=true;m.jumpTo({center:[-101.5,23.4],zoom:3.6})}}}
+function bmZoom(d){if(BM.d3&&BM.fz){BM.fz.svg.transition().duration(250).call(BM.fz.z.scaleBy,d>0?1.6:1/1.6);return}const m=BM.map;if(m)d>0?m.zoomIn():m.zoomOut()}
+
+/* relieve 3D: terreno y sombreado con Terrain Tiles (datos abiertos de AWS) */
+function bm3d(on,quiet){const m=BM.map;if(!m||BM.d3){if(!quiet&&on)toast('El relieve 3D necesita internet');return}
+  try{if(on){if(!m.getSource('bmdem')){const src={type:'raster-dem',tiles:[BMDEM],tileSize:256,encoding:'terrarium',maxzoom:12,attribution:'Relieve: Terrain Tiles (Mapzen · AWS Open Data)'};
+        m.addSource('bmdem',src);m.addSource('bmdem2',Object.assign({},src));
+        const sym=(m.getStyle().layers||[]).find(l=>l.type=='symbol');
+        m.addLayer({id:'bmhs',type:'hillshade',source:'bmdem2',paint:{'hillshade-shadow-color':'#000000','hillshade-highlight-color':'#6b6f72','hillshade-accent-color':'#111','hillshade-exaggeration':.55}},sym?sym.id:'bmh-l')}
+      m.setLayoutProperty('bmhs','visibility','visible');m.setTerrain({source:'bmdem',exaggeration:1.5});m.easeTo({pitch:62,bearing:-18,duration:900})}
+    else{if(m.getTerrain&&m.getTerrain())m.setTerrain(null);if(m.getLayer('bmhs'))m.setLayoutProperty('bmhs','visibility','none');if(!quiet)m.easeTo({pitch:0,bearing:0,duration:700})}
+    BM.three=on}catch(e){BM.three=false;if(!quiet)toast('El relieve 3D no está disponible en este teléfono')}
+  const b=$('#bm3');if(b)b.setAttribute('aria-pressed',BM.three)}
+
+/* recorrido animado */
+function bmPlay(){if(BM.play){bmStop();return}const r=S.routes[BM.id];if(!r||BM.all)return;
+  if(BM.d3||!BM.map){toast('El recorrido animado necesita el mapa con internet');return}const m=BM.map;
+  const pts=segsOf(r).flatMap((s,i)=>i?s.pts.slice(1):s.pts);if(pts.length<2)return;
+  const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+kmXY(pts[i-1],pts[i]));const L=cum[cum.length-1]||1;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const dur=reduce?1:Math.min(16000,5000+L*12);
+  try{m.setPaintProperty('bmr-l','line-opacity',.3)}catch(e){}
+  const el=document.createElement('div');el.className='bmdot';BM.mk=new maplibregl.Marker({element:el}).setLngLat(pts[0]).addTo(m);
+  const b=$('#bmPl');b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','Detener recorrido');b.innerHTML=BMI.stop;
+  const t0=performance.now();let j=0;
+  const step=now=>{if(!BM.play)return;const f=Math.min(1,(now-t0)/dur),km=L*f;while(j<pts.length-2&&cum[j+1]<km)j++;
+    const seg=cum[j+1]-cum[j]||1,u=Math.max(0,Math.min(1,(km-cum[j])/seg));const q=[pts[j][0]+(pts[j+1][0]-pts[j][0])*u,pts[j][1]+(pts[j+1][1]-pts[j][1])*u];
+    try{m.getSource('bmp').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:pts.slice(0,j+1).concat([q])}}]});BM.mk.setLngLat(q);if(BM.three)m.jumpTo({center:q})}catch(e){}
+    if(f<1)BM.play=requestAnimationFrame(step);else BM.play=setTimeout(bmStop,1800)};
+  BM.play=requestAnimationFrame(step)}
+function bmStop(){if(!BM.play)return;cancelAnimationFrame(BM.play);clearTimeout(BM.play);BM.play=0;const m=BM.map;
+  try{m.getSource('bmp').setData({type:'FeatureCollection',features:[]})}catch(e){}if(BM.mk){BM.mk.remove();BM.mk=null}bmHi();
+  const b=$('#bmPl');if(b){b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Recorrido animado');b.innerHTML=BMI.play}}
+
+/* ---------- sin internet: mapa simplificado con los estados ---------- */
+function bmFallback(){BM.d3=true;const box=$('#bmMap');if(!box)return;box.innerHTML='';const W=box.clientWidth||340,H=box.clientHeight||420;
+  const fc=bmFC();const sv=d3.select(box).append('svg').attr('width',W).attr('height',H).attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label','Mapa simplificado de tus rutas').style('display','block').style('touch-action','none');
+  const g=sv.append('g');const base=fc.features.length?fc:{type:'FeatureCollection',features:feats};
+  const pj=d3.geoMercator().fitExtent([[26,26],[W-70,H-(BM.all?26:84)]],base);const gp=d3.geoPath(pj);
+  g.append('g').selectAll('path').data(feats).join('path').attr('d',gp).attr('fill','#24282a').attr('stroke','#3d4245').attr('stroke-width',.8).attr('vector-effect','non-scaling-stroke');
+  g.append('g').selectAll('path').data(fc.features).join('path').attr('d',gp).attr('fill','none').attr('stroke','#0b0c0d').attr('stroke-width',7).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('vector-effect','non-scaling-stroke');
+  g.append('g').selectAll('path').data(fc.features).join('path').attr('class','bmfr').attr('d',gp).attr('fill','none').attr('stroke',d=>d.properties.c).attr('stroke-width',3.5).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('vector-effect','non-scaling-stroke')
+    .attr('opacity',d=>BM.sel&&d.properties.id!=BM.sel?.3:1).style('cursor',BM.all?'pointer':'').on('click',(e,d)=>{if(!BM.all)return;e.stopPropagation();BM.sel=d.properties.id;bmSelCard();g.selectAll('.bmfr').attr('opacity',x=>x.properties.id!=BM.sel?.3:1)});
+  const z=d3.zoom().scaleExtent([1,60]).on('zoom',e=>g.attr('transform',e.transform));sv.call(z);BM.fz={z,svg:sv};
+  const msg=$('#bmMsg');msg.hidden=false;msg.textContent='Sin conexión: mapa simplificado';$('#bm3').hidden=true;$('#bmPl').hidden=true;const ht=$('#bmHt');if(ht)ht.hidden=true}
+
+/* ---------- perfil de altura ---------- */
+function bmProfPaint(P,dem){const box=$('#bmPf');if(!P||P.length<3){box.innerHTML='';box.hidden=true;return}
+  const W=300,H=46,tot=P[P.length-1][0]||1;let mn=1e9,mx=-1e9;for(const p of P){if(p[1]<mn)mn=p[1];if(p[1]>mx)mx=p[1]}const rg=Math.max(40,mx-mn);
+  const xy=P.map(p=>[(p[0]/tot*W).toFixed(1),(4+(1-(p[1]-mn)/rg)*(H-8)).toFixed(1)]);const d='M'+xy.map(q=>q.join(' ')).join('L');
+  box.hidden=false;box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Perfil de altura: de ${fmt(mn)} a ${fmt(mx)} metros"><path d="${d}L${W} ${H}L0 ${H}Z" fill="rgba(255,122,26,.25)"/><path d="${d}" fill="none" stroke="#ff7a1a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="bmpl"><span>${fmt(mx)} m</span><span>${fmt(mn)} m${dem?' · relieve: Terrain Tiles':''}</span></div>`}
+// si el GPX no traía altura, se calcula con los mosaicos de relieve (una sola vez por ruta)
+function bmDemProf(id,r){const key='mmm.el.'+id+':'+(r.kmT?r.kmT.total:0);try{const c=localStorage.getItem(key);if(c)return Promise.resolve(JSON.parse(c))}catch(e){}
+  const pts=segsOf(r).flatMap((s,i)=>i?s.pts.slice(1):s.pts);if(pts.length<2)return Promise.resolve(null);
+  const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+kmXY(pts[i-1],pts[i]));const L=cum[cum.length-1];if(L<1)return Promise.resolve(null);
+  const N=120,sm=[];let j=0;for(let k=0;k<=N;k++){const km=L*k/N;while(j<pts.length-2&&cum[j+1]<km)j++;const sg=cum[j+1]-cum[j]||1,u=Math.max(0,Math.min(1,(km-cum[j])/sg));sm.push([km,pts[j][0]+(pts[j+1][0]-pts[j][0])*u,pts[j][1]+(pts[j+1][1]-pts[j][1])*u])}
+  const px=(lon,lat,z)=>{const n=256*2**z;const s=Math.sin(lat*Math.PI/180);return [(lon+180)/360*n,(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]};
+  let z=11,tiles;for(;z>=5;z--){tiles=new Set(sm.map(([k,lo,la])=>{const p=px(lo,la,z);return Math.floor(p[0]/256)+'/'+Math.floor(p[1]/256)}));if(tiles.size<=16)break}
+  const load=t=>new Promise(ok=>{const [x,y]=t.split('/');const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);ok([t,g.getImageData(0,0,256,256).data])}catch(e){ok([t,null])}};im.onerror=()=>ok([t,null]);im.src=BMDEM.replace('{z}',z).replace('{x}',x).replace('{y}',y)});
+  return Promise.all([...tiles].map(load)).then(arr=>{const D=Object.fromEntries(arr);const out=[];
+    for(const [km,lo,la] of sm){const p=px(lo,la,z);const t=Math.floor(p[0]/256)+'/'+Math.floor(p[1]/256);const d=D[t];if(!d)continue;const ix=Math.min(255,Math.floor(p[0]%256)),iy=Math.min(255,Math.floor(p[1]%256)),o=(iy*256+ix)*4;
+      const e=d[o]*256+d[o+1]+d[o+2]/256-32768;if(e>-500&&e<6000)out.push([Math.round(km*100)/100,Math.round(e)])}
+    if(out.length<N*.6)return null;for(let i=1;i<out.length-1;i++)out[i][1]=Math.round((out[i-1][1]+out[i][1]*2+out[i+1][1])/4);
+    try{localStorage.setItem(key,JSON.stringify(out))}catch(e){}return out}).catch(()=>null)}
+
+/* ---------- compartir la imagen por WhatsApp ---------- */
+async function bmShare(){const ids=(BM.all?BM.ids:[BM.id]).filter(i=>S.routes[i]);if(!ids.length)return;
+  const fc={type:'FeatureCollection',features:[]};const g=BM.all&&BM.cm!='t'?bmGroups(ids):null;
+  for(const id of ids){const r=S.routes[id];for(const s of segsOf(r))if(s.pts.length>1)fc.features.push({type:'Feature',properties:{c:g?g.col[g.key(r)]:BMC[s.t]},geometry:{type:'LineString',coordinates:s.pts}})}
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+  const F=(w,sz,cd)=>`${w} ${sz}px ${cd?'"Barlow Condensed",sans-serif':'Barlow,sans-serif'}`;
+  try{await document.fonts.ready}catch(e){}
+  x.fillStyle='#1c1e1f';x.fillRect(0,0,1080,1350);
+  const r0=BM.all?null:S.routes[BM.id];const tot=ids.reduce((a,i)=>a+kmR(S.routes[i]),0);
+  const title=BM.all?'Mis rutas en moto':r0.n,sub=BM.all?ids.length+' rodada(s) · '+fmt(tot)+' km':[r0.ini&&r0.fin?r0.ini.n+' → '+r0.fin.n:'',r0.d?(fechaTxt(r0.d)||r0.d):''].filter(Boolean).join(' · ');
+  x.fillStyle='#f4f1ea';x.font=F(700,80,1);let t=title;while(x.measureText(t).width>950&&t.length>4)t=t.slice(0,-2);if(t!=title)t=t.trim()+'…';x.fillText(t,64,128);
+  x.fillStyle='#bfc3bf';x.font=F(500,34);x.fillText(sub.slice(0,60),64,180);
+  const mx0=48,my0=222,mw=984,mh=700;x.save();x.beginPath();x.roundRect?x.roundRect(mx0,my0,mw,mh,36):x.rect(mx0,my0,mw,mh);x.fillStyle='#141617';x.fill();x.clip();
+  const pj=d3.geoMercator().fitExtent([[mx0+70,my0+70],[mx0+mw-70,my0+mh-70]],fc.features.length?fc:{type:'FeatureCollection',features:feats});const gp=d3.geoPath(pj,x);
+  for(const f of feats){x.beginPath();gp(f);x.fillStyle='#24282a';x.fill();x.strokeStyle='#3d4245';x.lineWidth=1.5;x.stroke()}
+  x.lineCap='round';x.lineJoin='round';
+  const lw=BM.all?11:8;for(const f of fc.features){x.beginPath();gp(f.geometry);x.strokeStyle='#0b0c0d';x.lineWidth=lw+7;x.stroke()}
+  for(const f of fc.features){x.beginPath();gp(f.geometry);x.strokeStyle=f.properties.c;x.lineWidth=lw;x.stroke()}
+  if(!BM.all&&fc.features.length){const a=pj(fc.features[0].geometry.coordinates[0]),lf=fc.features[fc.features.length-1].geometry.coordinates,b=pj(lf[lf.length-1]);
+    for(const [p,col] of [[a,'#3fcf86'],[b,'#ff7a1a']]){x.beginPath();x.arc(p[0],p[1],14,0,7);x.fillStyle=col;x.fill();x.lineWidth=6;x.strokeStyle='#0b0c0d';x.stroke()}}
+  x.restore();
+  const st=r0&&r0.stats||{};const P=r0?(r0.prof&&r0.prof.length>2?r0.prof:BM.prof[BM.id]):null;const dur=r0&&bmDur(r0);
+  let big=BM.all?(()=>{const sts=new Set(),pls=new Set();ids.forEach(i=>{(S.routes[i].st||[]).forEach(s=>sts.add(s));(S.routes[i].pl||[]).forEach(p=>pls.add(p))});return [[fmt(tot),'km'],[String(ids.length),'rodadas'],[String(sts.size),'estados'],[String(pls.size),'lugares']]})()
+    :[[fmt1(kmR(r0)),'km'],dur?[hm(dur).replace(' min',''),'en moto']:null,(st.eMax||P)?[fmt(st.eMax||Math.max(...P.map(p=>p[1])))+' m','altura máx.']:null,st.vAvg?[Math.round(st.vAvg)+'','km/h promedio']:[String((r0.st||[]).length),'estados']].filter(Boolean);
+  big=big.slice(0,4);big.forEach(([v,l],i)=>{const cx=64+i*(952/big.length);x.fillStyle='#f4f1ea';x.font=F(700,76,1);x.fillText(v,cx,1030);x.fillStyle='#bfc3bf';x.font=F(500,28);x.fillText(l,cx,1072)});
+  if(P&&P.length>2){const pw=952,ph=110,px0=64,py0=1110,tt=P[P.length-1][0]||1;let mn=1e9,mx=-1e9;P.forEach(p=>{mn=Math.min(mn,p[1]);mx=Math.max(mx,p[1])});const rg=Math.max(40,mx-mn);
+    x.beginPath();P.forEach((p,i)=>{const X=px0+p[0]/tt*pw,Y=py0+(1-(p[1]-mn)/rg)*ph;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.lineTo(px0+pw,py0+ph);x.lineTo(px0,py0+ph);x.closePath();x.fillStyle='rgba(255,122,26,.25)';x.fill();
+    x.beginPath();P.forEach((p,i)=>{const X=px0+p[0]/tt*pw,Y=py0+(1-(p[1]-mn)/rg)*ph;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.strokeStyle='#ff7a1a';x.lineWidth=4;x.stroke()}
+  x.fillStyle='#ff7a1a';x.fillRect(64,1268,80,6);x.fillStyle='#f4f1ea';x.font=F(700,40,1);x.fillText('MI MÉXICO EN MOTO',64,1318);
+  x.fillStyle='#bfc3bf';x.font=F(500,28);x.textAlign='right';x.fillText('mimexenmoto.com',1016,1316);x.textAlign='left';
+  x.fillStyle='#7d827f';x.font=F(400,20);x.textAlign='right';x.fillText('Tipos de camino: © colaboradores de OpenStreetMap',1016,956);x.textAlign='left';
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!blob){toast('No se pudo crear la imagen');return}
+  const name=(BM.all?'mis-rutas':safeName(r0.n))+'.png';const txt=(BM.all?'Mis rutas en moto: '+fmt(tot)+' km':r0.n+' · '+fmt1(kmR(r0))+' km')+' 🏍️ '+location.origin+'/';
+  let file=null;try{file=new File([blob],name,{type:'image/png'})}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:txt});return}catch(e){if(e&&e.name=='AbortError')return}}
+  bmShareSheet(blob,name,txt)}
+function bmShareSheet(blob,name,txt){const u=URL.createObjectURL(blob);
+  sh.innerHTML=`<h3>Tu imagen está lista</h3><img src="${u}" alt="Imagen de la ruta para compartir" style="width:100%;max-width:420px;border-radius:14px;display:block;margin:6px auto 10px">
+  <p class="lab" style="margin:0 0 8px">Guárdala y luego adjúntala en WhatsApp. En el celular también puedes mantener presionada la imagen.</p>
+  <div class="btns"><button class="pri" id="bsG">Guardar imagen</button><a class="wa" id="bsW" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Abrir WhatsApp</a><button id="bsC">Cerrar</button></div>`;
+  sheet.classList.add('on');$('#bsG').onclick=()=>saveFile(name,blob);$('#bsC').onclick=()=>{close();setTimeout(()=>URL.revokeObjectURL(u),2000)}}
+
 /* ---------- arranque ---------- */
 setMode('rutas');
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem('motoMX.guia')}catch(e){}if(!seen&&!Object.keys(S.routes).length&&!sheet.classList.contains('on'))guideSheet(0)},1500);
