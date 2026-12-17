@@ -813,8 +813,8 @@ function acctSheet(){
   sh.innerHTML=`<h3>Mi cuenta</h3><span class="lab">${esc((PROFILE&&PROFILE.name)||'')} · ${esc(ME.email)}${isAdmin?' · administrador':''}</span>
   <label class="vchk" id="bioRow" hidden style="margin:12px 0 0;font-size:15px"><input type="checkbox" id="bioOn"> Pedir <span id="bioNm">Face ID</span> al abrir la app en este dispositivo</label>
   <div class="btns">${isAdmin?'<button class="pri" id="aAdm">Panel de administrador</button>':''}<button id="aPw">Cambiar contraseña</button><button id="aLo">Cerrar sesión</button><button id="fC">Cerrar</button></div>
-  <p class="lab" style="margin-top:10px">Al cerrar sesión, tus datos siguen guardados en tu cuenta.</p><p class="lab" style="margin-top:6px"><a href="emergencia/" style="color:inherit">🆘 Emergencia en carretera</a> · <a href="carreteras/" style="color:inherit">Carreteras legendarias</a> · <a href="calculadora/" style="color:inherit">Calculadora de viaje</a></p><p class="lab" style="margin-top:6px"><a href="privacidad/" style="color:inherit">Aviso de privacidad</a> · <a href="#hola" id="aHola" style="color:inherit">Conoce la app y compártela</a></p>`;
-  sheet.classList.add('on');$('#fC').onclick=close;$('#aHola').onclick=e=>{e.preventDefault();close();holaShow()};
+  <p class="lab" style="margin-top:10px">Al cerrar sesión, tus datos siguen guardados en tu cuenta.</p><p class="lab" style="margin-top:6px"><a href="#" id="aSos" style="color:inherit">🆘 Emergencia</a> · <a href="carreteras/" style="color:inherit">Carreteras legendarias</a> · <a href="calculadora/" style="color:inherit">Calculadora de viaje</a></p><p class="lab" style="margin-top:6px"><a href="privacidad/" style="color:inherit">Aviso de privacidad</a> · <a href="#hola" id="aHola" style="color:inherit">Conoce la app y compártela</a></p>`;
+  sheet.classList.add('on');$('#fC').onclick=close;$('#aHola').onclick=e=>{e.preventDefault();close();holaShow()};$('#aSos').onclick=e=>{e.preventDefault();sosSheet()};
   $('#aLo').onclick=()=>{close();unsubs.forEach(f=>{try{f()}catch(e){}});AUTH.signOut()};
   $('#aPw').onclick=()=>AUTH.sendPasswordResetEmail(ME.email).then(()=>{close();toast('Te enviamos un correo para cambiar tu contraseña')},e=>toast(fbErr(e)));
   if($('#aAdm'))$('#aAdm').onclick=adminSheet;
@@ -2191,12 +2191,18 @@ function planUI(){
       else{const pool=ALC.concat(LOC);hits=pool.filter(l=>nn(l.n).startsWith(v)).concat(pool.filter(l=>!nn(l.n).startsWith(v)&&nn(l.n).includes(v))).sort((a,b)=>(nn(a.n).startsWith(v)?0:1)-(nn(b.n).startsWith(v)?0:1)||(b.k=='alc')-(a.k=='alc')||(b.k=='pm')-(a.k=='pm')||(b.pop||0)-(a.pop||0)).slice(0,7)}
       sg.innerHTML=head+(hits.map((l,j)=>`<button data-j="${j}">${esc(l.n)} <small>· ${esc(locLabel(l))}</small></button>`).join('')||(online()&&nn(inp.value).length>=3?'<p class="lab" style="padding:8px">Buscando direcciones…</p>':'<p class="lab" style="padding:8px">Sin coincidencias. Usa «Mapa» para tocar el punto.</p>'));
       sg.classList.add('on');
-      if(online()&&nn(inp.value).length>=3&&!isCDMX(inp.value)){clearTimeout(inp._t);const q=inp.value;inp._t=setTimeout(async()=>{try{const ds=await photonSearch(q);if(inp.value!=q)return;const bp=[...sg.querySelectorAll('p.lab')].find(x=>x.textContent.startsWith('Buscando'));
-        if(!ds.length){if(bp)bp.textContent='Sin coincidencias. Usa «Mapa» para tocar el punto.';return}if(bp)bp.remove();
-        const base=hits.length;ds.forEach(d=>hits.push(Object.assign({k:'dir'},d)));
-        sg.insertAdjacentHTML('beforeend','<p class="lab" style="padding:8px 10px 2px">Direcciones y lugares</p>'+ds.map((d,j)=>`<button data-j="${base+j}">${esc(d.n)} <small>· ${esc(d.sub||'')}</small></button>`).join(''));
-        }catch(er){const bp=[...sg.querySelectorAll('p.lab')].find(x=>x.textContent.startsWith('Buscando'));if(bp)bp.textContent='Sin conexión para buscar direcciones. Usa «Mapa».'}},380)}
-      sg.onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=hits[+b.dataset.j];st[i]=l.k=='dir'?{n:l.n+(l.sub?', '+l.sub.split(', ').slice(-2).join(', '):''),lon:+l.lon.toFixed(5),lat:+l.lat.toFixed(5)}:stopOf(l);PL.res=null;PL.pick=-1;setHint();planUI();planDraw();readyHint()}};
+      if(online()&&nn(inp.value).length>=3&&!isCDMX(inp.value)){clearTimeout(inp._t);clearTimeout(inp._t2);const q=inp.value;
+        const addDirs=(ds,title)=>{const base=hits.length;const fresh=ds.filter(d=>!hits.some(h=>h.k=='dir'&&geoSame(h,d)));fresh.forEach(d=>hits.push(Object.assign({k:'dir'},d)));if(!fresh.length)return 0;
+          const ft=sg.querySelector('.gfoot');const html='<p class="lab" style="padding:8px 10px 2px">'+title+'</p>'+fresh.map((d,j)=>`<button data-j="${base+j}">${esc(d.n)} <small>· ${esc(d.sub||'')}${d.approx?' · <span class="gapx">sin número exacto: afínalo en el mapa</span>':''}</small></button>`).join('');
+          if(ft)ft.insertAdjacentHTML('beforebegin',html);else sg.insertAdjacentHTML('beforeend',html);return fresh.length};
+        const foot=()=>{if(!sg.querySelector('.gfoot'))sg.insertAdjacentHTML('beforeend','<p class="lab gfoot" style="padding:8px 10px">¿No aparece? Pega el enlace de Google Maps o las coordenadas, o toca «Mapa» y marca el punto.</p>')};
+        const busy=t=>{const bp=[...sg.querySelectorAll('p.lab')].find(x=>/^Buscando/.test(x.textContent));if(t){if(bp)bp.textContent=t;else sg.insertAdjacentHTML('beforeend','<p class="lab" style="padding:8px">'+t+'</p>')}else if(bp)bp.remove()};
+        inp._t=setTimeout(async()=>{let n=0;try{const ds=await geoSearch(q);if(inp.value!=q)return;busy(null);n=addDirs(ds,'Direcciones y lugares')}catch(er){if(inp.value!=q)return;busy(null)}
+          const A=geoSplit(q);
+          if(A.addr){busy('Buscando la calle en el mapa de calles…');inp._t2=setTimeout(async()=>{try{const ds=await nominatimSearch(q);if(inp.value!=q)return;busy(null);const m=addDirs(ds,'Calles');if(!m&&!n&&!hits.length)sg.insertAdjacentHTML('afterbegin','<p class="lab" style="padding:8px">No encontré esa dirección.</p>')}catch(er){if(inp.value==q)busy(null)}foot()},900)}
+          else{if(!n&&!hits.length)sg.insertAdjacentHTML('afterbegin','<p class="lab" style="padding:8px">Sin coincidencias.</p>');foot()}},380)}
+      sg.onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=hits[+b.dataset.j];st[i]=l.k=='dir'?{n:l.n+(l.sub?', '+l.sub.split(', ').slice(-2).join(', '):''),lon:+l.lon.toFixed(5),lat:+l.lat.toFixed(5)}:stopOf(l);PL.res=null;PL.pick=-1;setHint();planUI();planDraw();readyHint();
+        if(l.approx){PL.pick=i;planUI();$('#hint').textContent='Encontré la calle, pero no el número. Toca en el mapa el punto exacto, o deja el punto así.';try{glMap.flyTo({center:[l.lon,l.lat],zoom:17})}catch(er){}$('#mapbox').scrollIntoView({behavior:'smooth',block:'start'})}}};
     inp.onkeydown=e=>{if(e.key=='Enter'){const b=sg.querySelector('button');if(b)b.click()}}});
   box.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>planSheet(b.dataset.pv));
   box.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{b.disabled=true;toast('Buscando tu ubicación con el GPS…');myLocation().then(s=>{st[0]=s;PL.res=null;planUI();planDraw();if(glMap)glMap.flyTo({center:[s.lon,s.lat],zoom:14});readyHint();toast('Tu ubicación, con precisión de ±'+s.acc+' m')},e=>{toast(e.message);b.disabled=false})});
@@ -2371,10 +2377,39 @@ async function poisAlong(segs,km=4){
 /* ---------- búsqueda de direcciones ---------- */
 function photonLabel(f){const p=f.properties||{};const main=p.name||[p.street,p.housenumber].filter(Boolean).join(' ')||p.city||'Lugar';
   const sub=[p.name&&p.street?[p.street,p.housenumber].filter(Boolean).join(' '):'',p.district||p.locality,p.city,p.state].filter((x,i,a)=>x&&a.indexOf(x)==i&&x!=main).join(', ');return {main,sub}}
+/* Direcciones de México: se normaliza lo que escribe la gente («av», «col.», «#»), se separa el número de casa
+   y se combinan dos buscadores de OpenStreetMap: Photon (mientras escribes) y Nominatim (calles, al dejar de escribir). */
+const GEO_ABR=[[/\bav(?:da|e)?\.?(?=\s|$)/gi,'avenida'],[/\bav\.(?=\S)/gi,'avenida '],[/\bcalz\.?(?=\s|$)/gi,'calzada'],[/\bblvr?d?\.?(?=\s|$)/gi,'boulevard'],
+  [/\bprol\.?(?=\s|$)/gi,'prolongación'],[/\bpriv\.?(?=\s|$)/gi,'privada'],[/\bcda\.?(?=\s|$)/gi,'cerrada'],[/\bfracc?\.?(?=\s|$)/gi,'fraccionamiento'],
+  [/\bcol\.?(?=\s|$)/gi,'colonia'],[/(^|\s)c\.(?=\s)/gi,'$1calle'],[/\bcdmx\b/gi,'ciudad de méxico'],[/\bedomex\b/gi,'estado de méxico'],
+  [/\b(?:no|num|núm)\.?\s*(?=\d)/gi,''],[/#\s*/g,''],[/\b(?:int|interior|depto|dpto|local)\.?\s*[\w-]+/gi,''],[/\bc\.?\s?p\.?\s*\d{5}\b/gi,''],[/\b\d{5}\b/g,''],[/\s*,\s*/g,', '],[/\s+/g,' ']];
+const GEO_CALLE=/^(avenida|calle|calzada|boulevard|prolongación|privada|cerrada|andador|retorno|eje|circuito|callejón|paseo|periférico|viaducto|carretera|camino|autopista|km|kilómetro|federal|ruta|mex)$/i;
+function geoSplit(q){let t=String(q||'').trim();GEO_ABR.forEach(([re,r])=>t=t.replace(re,r));t=t.trim().replace(/^,|,$/g,'').trim();
+  const tk=t.split(' ');let num=null,at=-1;
+  for(let k=1;k<tk.length;k++){if(/^\d{1,5}[a-z]?(-[a-z0-9]+)?,?$/i.test(tk[k])&&!GEO_CALLE.test(tk[k-1].replace(/,$/,''))){num=tk[k].replace(/,$/,'');at=k;break}}
+  const street=at<0?t:tk.filter((_,k)=>k!=at).join(' ').replace(/\s+,/g,',');
+  return {q:t,street,num,addr:!!num||tk.some(w=>GEO_CALLE.test(w.replace(/,$/,'')))||/\bcolonia\b/i.test(t)}}
+const geoSame=(a,b)=>String(a.n).toLowerCase()==String(b.n).toLowerCase()&&kmXY([a.lon,a.lat],[b.lon,b.lat])<0.25;
+async function geoSearch(q){const A=geoSplit(q);const L=await photonSearch(A.q);
+  if(A.num&&!L.some(d=>d.num)){try{const S2=await photonSearch(A.street);S2.forEach(d=>{if(!L.some(x=>geoSame(x,d)))L.push(Object.assign(d,{approx:true}))})}catch(e){}}
+  return L.slice(0,8)}
+let NOMI_T=0;const NOMI_C=new Map();
+async function nominatimSearch(q){const A=geoSplit(q);const key=A.q.toLowerCase();if(NOMI_C.has(key))return NOMI_C.get(key);
+  const wait=NOMI_T+1100-Date.now();if(wait>0)await new Promise(r=>setTimeout(r,wait));NOMI_T=Date.now();
+  const c=typeof glMap!='undefined'&&glMap&&glMap.getCenter?glMap.getCenter():null;
+  const vb=c?'&viewbox='+[c.lng-.6,c.lat+.6,c.lng+.6,c.lat-.6].map(v=>v.toFixed(3)).join(','):'';
+  const u='https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=mx&limit=6&addressdetails=1&accept-language=es'+vb+'&q='+encodeURIComponent(A.q);
+  const r=await fetch(u);if(!r.ok)throw new Error('búsqueda '+r.status);const j=await r.json();
+  const out=j.map(x=>{const a=x.address||{};const road=a.road||a.pedestrian||a.footway||'';const hn=a.house_number||'';
+    const main=road?(road+(hn?' '+hn:A.num?' '+A.num:'')):(x.name||String(x.display_name).split(',')[0]);
+    const sub=[a.neighbourhood||a.suburb||a.quarter,a.city_district||a.borough,a.city||a.town||a.village||a.municipality,a.state].filter((v,i,arr)=>v&&arr.indexOf(v)==i&&v!=main).join(', ');
+    return {n:main,sub,lon:+x.lon,lat:+x.lat,num:hn||null,approx:!!(A.num&&!hn&&road)}}).filter((d,i,arr)=>arr.findIndex(e=>geoSame(e,d))==i);
+  if(!out.length&&A.num&&A.street!=A.q&&!q._st){const o2=await nominatimSearch(Object.assign(new String(A.street),{_st:1}));o2.forEach(d=>{d.approx=true;if(!/\d$/.test(d.n))d.n+=' '+A.num});NOMI_C.set(key,o2);return o2}
+  NOMI_C.set(key,out);return out}
 async function photonSearch(q){const c=glMap?glMap.getCenter():null;
   const u=SRV.photon+'/api/?q='+encodeURIComponent(q)+'&limit=6&lang=default&bbox='+MXBOX+(c?'&lat='+c.lat.toFixed(3)+'&lon='+c.lng.toFixed(3):'');
   const r=await fetch(u);if(!r.ok)throw new Error('búsqueda '+r.status);const j=await r.json();
-  return (j.features||[]).map(f=>{const L=photonLabel(f);return {n:L.main,sub:L.sub,lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1]}})}
+  return (j.features||[]).map(f=>{const L=photonLabel(f);return {n:L.main,sub:L.sub,lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1],num:(f.properties||{}).housenumber||null}})}
 async function photonReverse(lon,lat){try{const r=await fetch(SRV.photon+'/reverse?lon='+lon+'&lat='+lat+'&lang=default');const j=await r.json();const f=(j.features||[])[0];if(!f)return null;const L=photonLabel(f);return L.main+(L.sub?', '+L.sub.split(', ').slice(-2).join(', '):'')}catch(e){return null}}
 function myLocation(){return new Promise((ok,ko)=>{if(!navigator.geolocation){ko(new Error('Este dispositivo no da su ubicación'));return}
   let best=null,done=false,w=null,tm=null;const fin=()=>{if(done)return;done=true;try{navigator.geolocation.clearWatch(w)}catch(e){}clearTimeout(tm);
@@ -2472,6 +2507,7 @@ function glShow(on){const box=$('#mapbox');const want=on&&glOn;box.classList.tog
     window.scrollTo({top:0,behavior:'smooth'});navSync()});
   document.getElementById('plusBtn').onclick=()=>{
     sh.innerHTML=`<h3>¿Qué quieres agregar?</h3><div class="plusm">
+      <button type="button" data-pa="sos" class="pasos"><span>SOS</span><b>Emergencia</b><small>Números, tu ubicación, tu ficha y tu QR para el casco</small></button>
       <button type="button" data-pa="gpx"><span>GPX</span><b>Subir GPX</b><small>Agrega una rodada a tu bitácora</small></button>
       <button type="button" data-pa="lugar"><span>PIN</span><b>Marcar lugar</b><small>Un pueblo o lugar que visitaste</small></button>
       <button type="button" data-pa="camp"><span>CMP</span><b>Registrar acampada</b><small>Toca en el mapa dónde pasaste la noche</small></button>
@@ -2483,7 +2519,8 @@ function glShow(on){const box=$('#mapbox');const want=on&&glOn;box.classList.tog
       if(a=='gpx'){document.getElementById('gpxIn').click()}
       else if(a=='lugar'||a=='camp'){if(!document.getElementById('plan').hidden)document.getElementById('planBtn').click();placing=true;pendingKind=a=='camp'?'camp':'';document.getElementById('hint').textContent=a=='camp'?'Toca en el mapa dónde acampaste (acerca primero para más precisión).':'Toca en el mapa el lugar que visitaste (acerca primero para más precisión).';window.scrollTo({top:0,behavior:'smooth'});toast(a=='camp'?'Toca en el mapa el lugar de tu acampada':'Toca en el mapa el lugar que visitaste')}
       else if(a=='selfie'){openLog('sel')}
-      else if(a=='grupo'){rodHowTo()}})};
+      else if(a=='grupo'){rodHowTo()}
+      else if(a=='sos'){sosSheet()}})};
   function openLog(f){if(!document.getElementById('plan').hidden)document.getElementById('planBtn').click();if(mode!='rutas')document.querySelector('.modes [data-m="rutas"]').click();
     const t=document.querySelector('[data-s="log"]');if(t)t.click();LF=f||'all';renderLog();navSync();
     setTimeout(()=>{const el=document.getElementById(f=='all'||!f?'vest':'logF');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60)}
@@ -2499,8 +2536,9 @@ const salidaTxt=v=>{if(!v)return 'Sin fecha';const d=new Date(v);if(isNaN(d))ret
 const motoTxt=()=>{const c=CFG();return [c.marca,c.modelo].filter(Boolean).join(' ')||(TIPOS[c.tipo]||'')};
 const myName=()=>((PROFILE&&PROFILE.name)||(ME&&ME.email)||'Motociclista').trim();
 function rodStart(){if(rodUnsub||!ME)return;
-  rodUnsub=FS.collection('rodadas').where('miembros','array-contains',ME.uid).onSnapshot(q=>{const o={};q.docs.forEach(d=>{o[d.id]=d.data()});RODS=o;if(secTab=='rod')rodList()},()=>{});
-  unsubs.push(()=>{rodUnsub&&rodUnsub();rodUnsub=null});
+  rodUnsub=FS.collection('rodadas').where('miembros','array-contains',ME.uid).onSnapshot(q=>{const o={};q.docs.forEach(d=>{o[d.id]=d.data()});RODS=o;if(secTab=='rod')rodList();sosWatch()},()=>{});
+  unsubs.push(()=>{rodUnsub&&rodUnsub();rodUnsub=null;Object.keys(SOSW).forEach(id=>{SOSW[id]();delete SOSW[id]})});
+  setTimeout(fichaSync,4000);setInterval(sosWatch,10*60e3);
   // ¿llegó con un enlace de invitación?
   const rid=new URLSearchParams(location.search).get('rodada');
   if(rid){try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(()=>rodOpen(rid,true),400)}}
@@ -2667,9 +2705,10 @@ function nvUI(){let u=$('#navui');if(u)return u;
   <div class="nvmsg" hidden></div>
   <div class="nvbot"><div class="nvspd" role="img" aria-label="Velocidad"><b>0</b><small>km/h</small></div>
     <div class="nvst"><div><b class="nvkm">0</b><small>km faltan</small></div><div><b class="nveta">--:--</b><small>llegada</small></div><div><b class="nvtm">—</b><small>restante</small></div></div>
-    <div class="nvb"><button type="button" id="nvV" aria-pressed="true" aria-label="Voz">Voz</button><button type="button" id="nvC" aria-label="Centrar en mí">Centrar</button><button type="button" id="nvX" class="nvx">Terminar</button></div></div></div>`);
+    <div class="nvb"><button type="button" id="nvV" aria-pressed="true" aria-label="Voz">Voz</button><button type="button" id="nvC" aria-label="Centrar en mí">Centrar</button><button type="button" id="nvS" class="nvsos" aria-label="Emergencia">SOS</button><button type="button" id="nvX" class="nvx">Terminar</button></div></div></div>`);
   u=$('#navui');
   $('#nvX').onclick=()=>navStop(true);
+  $('#nvS').onclick=()=>sosSheet();
   $('#nvV').onclick=()=>{NV.voice=!NV.voice;$('#nvV').setAttribute('aria-pressed',String(NV.voice));if(!NV.voice&&window.speechSynthesis)speechSynthesis.cancel();toast(NV.voice?'Voz activada':'Voz apagada')};
   $('#nvC').onclick=()=>{NV.follow=true;if(NV.last)nvCam(NV.last.show,NV.hd||0,NV.spd||0,true)};
   return u}
@@ -2745,6 +2784,107 @@ function planFromURL(){const v=new URLSearchParams(location.search).get('plan');
   if(st.length<2)return;
   setTimeout(()=>{close();if(mode!='rutas')document.querySelector('.modes [data-m="rutas"]').click();if($('#plan').hidden)$('#planBtn').click();
     PL.sel=null;PL.res=null;PL.stops=st;planUI();planDraw();window.scrollTo({top:0,behavior:'smooth'});toast('Ruta cargada: revísala y guárdala en tus planes');setTimeout(()=>{const g=$('#pGo');if(g)g.click()},150)},500)}
+/* ---------- emergencia (SOS) para usuarios registrados ---------- */
+// La ficha se guarda en tu cuenta (privada) y en este teléfono para usarla sin señal.
+const FICHA_K={nombre:'Nombre',sangre:'Tipo de sangre',alergias:'Alergias o padecimientos',medicamentos:'Medicamentos',contacto:'Contacto de emergencia',seguro:'Seguro y póliza',seguroTel:'Siniestros del seguro',moto:'Moto y placas'};
+const fichaGet=()=>{if(S.cfg.ficha)return S.cfg.ficha;try{return JSON.parse(localStorage.getItem('mmm.ficha')||'null')}catch(e){return null}};
+function fichaSave(d){write('cfg','ficha',d);try{localStorage.setItem('mmm.ficha',JSON.stringify(d))}catch(e){}}
+function fichaSync(){const l=(()=>{try{return JSON.parse(localStorage.getItem('mmm.ficha')||'null')}catch(e){return null}})();
+  if(!S.cfg.ficha&&l&&Object.values(l).some(Boolean))write('cfg','ficha',l);           // la que llenaste en la web pasa a tu cuenta
+  else if(S.cfg.ficha){try{localStorage.setItem('mmm.ficha',JSON.stringify(S.cfg.ficha))}catch(e){}}}
+const rodActivas=()=>{const now=Date.now();return Object.entries(RODS).filter(([id,r])=>{const t=Date.parse(r.salida||'');return !isNaN(t)&&t>now-36*3600e3&&t<now+24*3600e3})};
+const sosTxt=p=>`Necesito ayuda. Estoy aquí: ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)} https://maps.google.com/?q=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
+function sosSheet(){
+  const tels=[['911','Emergencias','Ambulancia, policía y bomberos'],['074','CAPUFE','Auxilio en autopistas de cuota'],['078','Ángeles Verdes','Auxilio mecánico gratis'],['088','Guardia Nacional','Seguridad en carreteras federales']];
+  const act=rodActivas();
+  sh.innerHTML=`<div class="sosh"><h3>🆘 Emergencia</h3>
+  <div class="sost">${tels.map(([n,t,d],i)=>`<a class="sostel${i?'':' big'}" href="tel:${n}"><b>${n}</b><span>${t}<small>${d}</small></span></a>`).join('')}</div>
+  <div class="sosb"><button type="button" class="pri" id="sosLoc">📍 Mandar mi ubicación</button>${act.length?`<button type="button" class="sosred" id="sosRod">🆘 Avisar a mi rodada</button>`:''}</div>
+  ${act.length?`<p class="lab">«Avisar a mi rodada» manda tu ubicación a la banda de ${act.map(([,r])=>'«'+esc(r.titulo||'tu rodada')+'»').join(', ')} y les sale una alerta en la app.</p>`:'<p class="lab">Cuando estés en una rodada de hoy, aquí te sale el botón para avisarle a tu banda con tu ubicación.</p>'}
+  <div id="sosOut"></div>
+  <h4>Mi ficha de emergencia</h4><div id="sosF"></div>
+  <h4>QR de emergencia para el casco</h4>
+  <p class="lab">Pégalo en tu casco o en la moto: quien lo escanee verá tu ficha y podrá llamar a tu contacto, aunque tú no puedas hablar.</p>
+  <div class="btns" style="justify-content:flex-start"><button type="button" id="sosQR">Hacer mi QR</button></div>
+  <p class="lab" style="margin-top:12px"><a href="emergencia/#accidente" style="color:inherit">Qué hacer en un accidente, tu seguro y qué llevar en la moto →</a></p>
+  <div class="btns"><button type="button" id="sosX">Cerrar</button></div></div>`;
+  sheet.classList.add('on');$('#sosX').onclick=close;
+  fichaUI();
+  $('#sosLoc').onclick=async()=>{const b=$('#sosLoc');b.disabled=true;b.textContent='Buscando señal GPS…';
+    try{const p=await myLocation();const t=sosTxt(p);
+      $('#sosOut').innerHTML=`<div class="sosloc"><b>${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</b><small>Precisión: unos ${p.acc} m</small>
+        <div class="btns" style="justify-content:flex-start"><a class="pri" href="https://wa.me/?text=${encodeURIComponent(t)}">WhatsApp</a><a href="sms:?&body=${encodeURIComponent(t)}">SMS</a><button type="button" id="sosCp">Copiar</button></div></div>`;
+      $('#sosCp').onclick=()=>navigator.clipboard.writeText(t).then(()=>toast('Ubicación copiada'),()=>{})}
+    catch(e){toast(e.message||'No se pudo obtener tu ubicación')}
+    b.disabled=false;b.textContent='📍 Mandar mi ubicación'};
+  if($('#sosRod'))$('#sosRod').onclick=()=>sosRodada(act);
+  $('#sosQR').onclick=sosQRSheet}
+function fichaUI(){const box=$('#sosF');if(!box)return;const d=fichaGet()||{};const has=Object.values(d).some(Boolean);
+  if(has&&!box._edit){box.innerHTML=`<dl class="sosdl">${Object.keys(FICHA_K).filter(k=>d[k]).map(k=>`<dt>${FICHA_K[k]}</dt><dd>${esc(d[k])}</dd>`).join('')}</dl>
+    <p class="lab">Guardada en tu cuenta: la ves en todos tus dispositivos y también sin señal.</p><div class="btns" style="justify-content:flex-start"><button type="button" id="fE">Editar ficha</button></div>`;
+    $('#fE').onclick=()=>{box._edit=true;fichaUI()};return}
+  box.innerHTML=`<form id="fF" class="sosform">${Object.keys(FICHA_K).map(k=>`<label>${FICHA_K[k]}<input name="${k}" value="${esc(d[k]||'')}"${k=='seguroTel'?' type="tel"':''}></label>`).join('')}
+    <div class="btns" style="justify-content:flex-start"><button type="submit" class="pri">Guardar ficha</button>${has?'<button type="button" id="fC">Cancelar</button><button type="button" id="fB">Borrar ficha</button>':''}</div></form>`;
+  $('#fF').onsubmit=e=>{e.preventDefault();const o={};Object.keys(FICHA_K).forEach(k=>o[k]=e.target.elements[k].value.trim().slice(0,120));fichaSave(o);box._edit=false;fichaUI();toast('Ficha guardada en tu cuenta')};
+  if($('#fC'))$('#fC').onclick=()=>{box._edit=false;fichaUI()};
+  if($('#fB'))$('#fB').onclick=()=>{if(!confirm('¿Borrar tu ficha de emergencia de tu cuenta y de este teléfono?'))return;write('cfg','ficha',null);try{localStorage.removeItem('mmm.ficha')}catch(e){}box._edit=false;fichaUI();toast('Ficha borrada')}}
+async function sosRodada(act){
+  if(!confirm('¿Mandar SOS con tu ubicación a la banda de tu rodada? Les sale una alerta en la app.'))return;
+  const b=$('#sosRod');b.disabled=true;b.textContent='Buscando señal GPS…';
+  try{const p=await myLocation();let ok=0;
+    for(const [rid] of act){const ref=FS.collection('rodadas').doc(rid).collection('banda').doc(ME.uid);
+      try{const d=await ref.get();const st=d.exists&&['si','duda','no'].includes(d.data().st)?d.data().st:'si';
+        await ref.set({name:myName(),moto:motoTxt(),st,t:Date.now(),sos:{t:Date.now(),lat:p.lat,lon:p.lon,acc:p.acc}},{merge:true});ok++}catch(e){}}
+    if(!ok)throw new Error('No se pudo avisar: revisa tu conexión');
+    $('#sosOut').innerHTML=`<div class="sosloc sent"><b>🆘 Aviso enviado a tu rodada</b><small>Tu banda ve tu ubicación (${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}). Si no tienes señal, se manda en cuanto regrese.</small>
+      <div class="btns" style="justify-content:flex-start"><button type="button" id="sosUp">Actualizar mi ubicación</button><button type="button" id="sosOk">Ya estoy bien</button></div></div>`;
+    $('#sosUp').onclick=()=>sosRodada(act);
+    $('#sosOk').onclick=async()=>{for(const [rid] of act){try{await FS.collection('rodadas').doc(rid).collection('banda').doc(ME.uid).set({sos:firebase.firestore.FieldValue.delete(),t:Date.now()},{merge:true})}catch(e){}}
+      $('#sosOut').innerHTML='<div class="sosloc"><b>✅ Le avisamos a tu banda que ya estás bien.</b></div>'}}
+  catch(e){toast(e.message||'No se pudo mandar el aviso')}
+  if($('#sosRod')){b.disabled=false;b.textContent='🆘 Avisar a mi rodada'}}
+// alertas de la banda: escucha solo las rodadas de hoy
+const SOSW={},SOSSEEN=new Set();
+function sosWatch(){if(!ME)return;const act=new Set(rodActivas().map(([id])=>id));
+  Object.keys(SOSW).forEach(id=>{if(!act.has(id)){SOSW[id]();delete SOSW[id]}});
+  act.forEach(id=>{if(SOSW[id])return;SOSW[id]=FS.collection('rodadas').doc(id).collection('banda').onSnapshot(q=>{
+    const now=Date.now();q.docs.forEach(d=>{const m=d.data();if(d.id==ME.uid||!m.sos||now-m.sos.t>6*3600e3)return;
+      const k=id+d.id+m.sos.t;let dis=false;try{dis=localStorage.getItem('mmm.sosvisto.'+k)=='1'}catch(e){}
+      if(dis||SOSSEEN.has(k))return;SOSSEEN.add(k);sosAlert(k,m,RODS[id]||{})})},()=>{})})}
+function sosAlert(k,m,r){let bar=$('#sosBar');if(!bar){document.body.insertAdjacentHTML('beforeend','<div id="sosBar" role="alert"></div>');bar=$('#sosBar')}
+  const s=m.sos,mins=Math.max(0,Math.round((Date.now()-s.t)/60000));
+  const el=document.createElement('div');el.className='sosal';
+  el.innerHTML=`<b>🆘 ${esc(m.name||'Alguien de tu banda')} pidió ayuda</b><small>${mins?'Hace '+mins+' min':'Ahora'} · ${esc(r.titulo||'tu rodada')} · precisión ${s.acc||'?'} m</small>
+    <div class="sosab"><button type="button" data-a="ver">Ver en el mapa</button><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}" target="_blank" rel="noopener">Ir hacia allá</a><a href="tel:911" class="r">Llamar al 911</a><button type="button" data-a="x" aria-label="Cerrar aviso">✕</button></div>`;
+  bar.appendChild(el);try{navigator.vibrate&&navigator.vibrate([500,200,500,200,500])}catch(e){}
+  el.querySelector('[data-a=ver]').onclick=()=>{try{if(!document.getElementById('plan').hidden)document.getElementById('planBtn').click();glMap.flyTo({center:[s.lon,s.lat],zoom:15});
+    if(el._mk)el._mk.remove();const d=document.createElement('div');d.className='sosmk';el._mk=new maplibregl.Marker({element:d}).setLngLat([s.lon,s.lat]).addTo(glMap)}catch(e){}window.scrollTo({top:0,behavior:'smooth'})};
+  el.querySelector('[data-a=x]').onclick=()=>{try{localStorage.setItem('mmm.sosvisto.'+k,'1')}catch(e){}if(el._mk)el._mk.remove();el.remove()}}
+// QR para el casco: los datos van dentro del propio enlace (no se guardan en ningún servidor)
+const b64u=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+let qrLib=null;const qrLoad=()=>qrLib||(qrLib=new Promise((ok,ko)=>{if(window.MMMQR)return ok();const s=document.createElement('script');s.src='qr.js';s.onload=ok;s.onerror=()=>{qrLib=null;ko(new Error('Sin conexión para hacer el QR'))};document.head.appendChild(s)}));
+async function sosQRSheet(){const d=fichaGet()||{};
+  if(!d.nombre&&!d.contacto){toast('Primero llena tu ficha (al menos nombre y contacto)');const b=$('#sosF');if(b){b._edit=true;fichaUI();b.scrollIntoView({behavior:'smooth'})}return}
+  try{await qrLoad()}catch(e){toast(e.message);return}
+  const def=['nombre','sangre','alergias','contacto'];
+  sh.innerHTML=`<div class="sosh"><h3>QR de emergencia</h3>
+   <p class="lab">Elige qué verá quien escanee tu código. <b>Cualquier persona con el código puede leer estos datos</b>: no pongas nada que no quieras que vea un desconocido.</p>
+   <div class="qrchk">${Object.keys(FICHA_K).filter(k=>d[k]).map(k=>`<label><input type="checkbox" value="${k}"${def.includes(k)?' checked':''}> ${FICHA_K[k]}</label>`).join('')}</div>
+   <div class="qrbox" id="qrB"></div><p class="lab" id="qrU" style="word-break:break-all"></p>
+   <div class="btns"><button type="button" class="pri" id="qrD">Descargar para imprimir</button><a id="qrT" target="_blank" rel="noopener">Probar</a><button type="button" id="qrX">Volver</button></div></div>`;
+  const url=()=>{const o={};sh.querySelectorAll('.qrchk input:checked').forEach(c=>o[c.value]=d[c.value]);return location.origin+'/sos/#d='+b64u(JSON.stringify(o))};
+  const draw=()=>{const u=url();$('#qrB').innerHTML=MMMQR.svg(u,{ecl:u.length<300?'M':'L',label:'Código QR de emergencia'});$('#qrT').href=u;$('#qrU').textContent=''};
+  sh.querySelectorAll('.qrchk input').forEach(c=>c.onchange=draw);draw();
+  $('#qrX').onclick=sosSheet;
+  $('#qrD').onclick=()=>{const u=url(),q=MMMQR.make(u,u.length<300?'M':'L'),W=1000,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+    g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#d32f2f';g.fillRect(0,0,W,200);g.fillRect(0,H-150,W,150);
+    g.fillStyle='#fff';g.textAlign='center';g.font='900 110px Arial Black,Arial,sans-serif';g.fillText('EMERGENCIA',W/2,145);
+    g.font='bold 50px Arial,sans-serif';g.fillText('Escanea con la cámara',W/2,H-62);
+    const n=q.size+8,cell=Math.floor(860/n),ox=(W-cell*n)/2+4*cell,oy=250+4*cell;g.fillStyle='#111';
+    for(let y=0;y<q.size;y++)for(let x=0;x<q.size;x++)if(q.dark(x,y))g.fillRect(ox+x*cell,oy+y*cell,cell,cell);
+    g.fillStyle='#333';g.font='bold 40px Arial,sans-serif';g.fillText(d.nombre?('Motociclista: '+d.nombre).slice(0,38):'Ficha médica de motociclista',W/2,250+n*cell+60);
+    cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='QR emergencia casco.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
+    toast('Imprímelo en papel adhesivo de unos 5 cm y pruébalo con tu cámara antes de pegarlo')}}
 /* ---------- arranque ---------- */
 setMode('rutas');
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem('motoMX.guia')}catch(e){}if(!seen&&!Object.keys(S.routes).length&&!sheet.classList.contains('on'))guideSheet(0)},1500);
@@ -2852,6 +2992,34 @@ html.locked #bnav{display:none}
 .rodok{background:#1f2b22;border:1px solid #2e5d3a;color:#c8e6c9;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:14px}
 .rodinfo{display:grid;gap:6px;background:#26292b;border-radius:12px;padding:10px 12px}.rodinfo>div{display:grid;gap:1px}.rodinfo b{font-size:15px}
 .rodh{display:flex;justify-content:space-between;align-items:baseline}.rodh b{font:800 19px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;letter-spacing:.5px}
+.gapx{color:#ffc61a}
+/* emergencia */
+.plusm .pasos{border-color:#e53935!important;background:#2a1514!important}.plusm .pasos span{background:#e53935!important;color:#fff!important}
+.sosh h3{color:#ff5a4f}.sosh h4{margin:18px 0 6px;font-size:17px}
+.sost{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.sostel{display:grid;grid-template-columns:58px 1fr;gap:8px;align-items:center;text-decoration:none;color:inherit;background:#1e2120;border:1.5px solid #3a3d3b;border-radius:14px;padding:10px 12px;min-height:64px}
+.sostel b{white-space:nowrap;font-size:30px;line-height:1;color:#ffc61a;font-family:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif}.sostel span{display:grid;font-weight:700;font-size:15px;line-height:1.2}.sostel small{font-weight:400;color:#a9aaa4;font-size:12.5px}
+.sostel.big{grid-template-columns:78px 1fr;grid-column:1/-1;border-color:#e53935;background:#2a1514}.sostel.big b{color:#ff5a4f;font-size:40px}
+.sosb{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.sosb button{flex:1 1 180px;min-height:52px;font-size:16px}
+button.sosred,.sosred{background:#e53935!important;border-color:#e53935!important;color:#fff!important;font-weight:800}
+.sosloc{background:#1e2120;border:1px solid #3a3d3b;border-radius:14px;padding:12px;margin:8px 0;display:grid;gap:4px}.sosloc b{color:#ffc61a;font-size:18px}.sosloc small{color:#a9aaa4}.sosloc.sent{border-color:#e53935}
+.sosloc a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.sosdl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0;background:#2a1514;border:1.5px solid #e53935;border-radius:14px;padding:12px}
+.sosdl dt{color:#ffb4ab;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding-top:2px}.sosdl dd{margin:0;font-weight:600}
+.sosform{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sosform label{display:grid;gap:3px;font-size:13px;color:#a9aaa4;font-weight:600}.sosform .btns{grid-column:1/-1}
+.qrchk{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.qrchk label{display:flex!important;flex-direction:row!important;gap:8px;align-items:center;font-size:15px;margin:0}
+.qrchk input{width:22px!important;height:22px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;flex:none;accent-color:#ffc61a;appearance:auto;-webkit-appearance:checkbox}
+.qrbox{width:min(280px,80vw);margin:10px auto;border:6px solid #e53935;border-radius:14px;overflow:hidden;background:#fff}.qrbox svg{display:block;width:100%;height:auto}
+#sosBar{position:fixed;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));z-index:120;display:grid;gap:8px}
+.sosal{background:#b71c1c;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px #000a;display:grid;gap:4px;animation:sosp 1.2s ease-in-out 3}
+.sosal b{font-size:18px}.sosal small{opacity:.9}
+.sosab{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.sosab button,.sosab a{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid #fff8;background:#0003;color:#fff;font:inherit;font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
+.sosab a.r{background:#fff;color:#b71c1c}
+@keyframes sosp{50%{transform:scale(1.02)}}
+.sosmk{width:22px;height:22px;border-radius:50%;background:#e53935;border:3px solid #fff;box-shadow:0 0 0 6px #e5393555}
+#navui .nvb .nvsos{background:#e53935!important;color:#fff!important;border-color:#e53935!important;font-weight:800}
+@media(max-width:430px){.sosform{grid-template-columns:1fr}}
+
 .banda{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
 .banda li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#26292b}
 .banda .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#1c1e1f;font:800 16px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;flex:none}
@@ -2892,7 +3060,7 @@ html.navmode #bnav,html.navmode #glBtn,html.navmode #hint,html.navmode .maplibre
 #navui .nvspd b{font:800 30px/1 "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif}#navui .nvspd small{font-size:11px;color:#b6bab5}
 #navui .nvst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #navui .nvst div{display:grid}#navui .nvst b{font:800 24px/1.05 "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;color:#ffc61a}#navui .nvst small{font-size:11.5px;color:#b6bab5}
-#navui .nvb{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px}
+#navui .nvb{display:grid;grid-template-columns:1fr 1fr .9fr 1.2fr;gap:6px}
 #navui .nvb button{min-height:44px;padding:0 4px;font:700 14px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;letter-spacing:0;text-transform:uppercase;background:#26292b;border-color:#3d4144;white-space:nowrap;overflow:hidden}
 #navui .nveta{font-size:20px!important;white-space:nowrap}
 #navui .nvb button[aria-pressed=false]{opacity:.55;text-decoration:line-through}

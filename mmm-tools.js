@@ -76,8 +76,33 @@ const SRV={photon:'https://photon.komoot.io',valhalla:'https://valhalla1.openstr
 const MXBOX='-118.5,14.4,-86.7,32.8';
 function photonLabel(f){const p=f.properties||{};const main=p.name||[p.street,p.housenumber].filter(Boolean).join(' ')||p.city||'Lugar';
   const sub=[p.district||p.locality,p.city,p.state].filter((x,i,a)=>x&&a.indexOf(x)==i&&x!=main).join(', ');return {main,sub}}
-async function buscar(q){const r=await fetch(SRV.photon+'/api/?q='+encodeURIComponent(q)+'&limit=6&lang=default&bbox='+MXBOX);if(!r.ok)throw new Error('búsqueda '+r.status);
-  const j=await r.json();return (j.features||[]).map(f=>{const L=photonLabel(f);return {n:L.main,sub:L.sub,lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1]}})}
+async function photon(q){const r=await fetch(SRV.photon+'/api/?q='+encodeURIComponent(q)+'&limit=6&lang=default&bbox='+MXBOX);if(!r.ok)throw new Error('búsqueda '+r.status);
+  const j=await r.json();return (j.features||[]).map(f=>{const L=photonLabel(f);return {n:L.main,sub:L.sub,lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1],num:(f.properties||{}).housenumber||null}})}
+const GEO_ABR=[[/\bav(?:da|e)?\.?(?=\s|$)/gi,'avenida'],[/\bav\.(?=\S)/gi,'avenida '],[/\bcalz\.?(?=\s|$)/gi,'calzada'],[/\bblvr?d?\.?(?=\s|$)/gi,'boulevard'],
+  [/\bprol\.?(?=\s|$)/gi,'prolongación'],[/\bpriv\.?(?=\s|$)/gi,'privada'],[/\bcda\.?(?=\s|$)/gi,'cerrada'],[/\bfracc?\.?(?=\s|$)/gi,'fraccionamiento'],
+  [/\bcol\.?(?=\s|$)/gi,'colonia'],[/(^|\s)c\.(?=\s)/gi,'$1calle'],[/\bcdmx\b/gi,'ciudad de méxico'],[/\bedomex\b/gi,'estado de méxico'],
+  [/\b(?:no|num|núm)\.?\s*(?=\d)/gi,''],[/#\s*/g,''],[/\b(?:int|interior|depto|dpto|local)\.?\s*[\w-]+/gi,''],[/\bc\.?\s?p\.?\s*\d{5}\b/gi,''],[/\b\d{5}\b/g,''],[/\s*,\s*/g,', '],[/\s+/g,' ']];
+const GEO_CALLE=/^(avenida|calle|calzada|boulevard|prolongación|privada|cerrada|andador|retorno|eje|circuito|callejón|paseo|periférico|viaducto|carretera|camino|autopista|km|kilómetro|federal|ruta|mex)$/i;
+function geoSplit(q){let t=String(q||'').trim();GEO_ABR.forEach(([re,r])=>t=t.replace(re,r));t=t.trim().replace(/^,|,$/g,'').trim();
+  const tk=t.split(' ');let num=null,at=-1;
+  for(let k=1;k<tk.length;k++){if(/^\d{1,5}[a-z]?(-[a-z0-9]+)?,?$/i.test(tk[k])&&!GEO_CALLE.test(tk[k-1].replace(/,$/,''))){num=tk[k].replace(/,$/,'');at=k;break}}
+  const street=at<0?t:tk.filter((_,k)=>k!=at).join(' ').replace(/\s+,/g,',');
+  return {q:t,street,num,addr:!!num||tk.some(w=>GEO_CALLE.test(w.replace(/,$/,'')))||/\bcolonia\b/i.test(t)}}
+const geoSame=(a,b)=>String(a.n).toLowerCase()==String(b.n).toLowerCase()&&kmXY([a.lon,a.lat],[b.lon,b.lat])<0.25;
+async function buscar(q){const A=geoSplit(q);const L=await photon(A.q);
+  if(A.num&&!L.some(d=>d.num)){try{const S2=await photon(A.street);S2.forEach(d=>{if(!L.some(x=>geoSame(x,d)))L.push(Object.assign(d,{approx:true}))})}catch(e){}}
+  return L.slice(0,8)}
+let NOMI_T=0;const NOMI_C=new Map();
+async function buscarCalles(q,_st){const A=geoSplit(q);const key=A.q.toLowerCase();if(NOMI_C.has(key))return NOMI_C.get(key);
+  const wait=NOMI_T+1100-Date.now();if(wait>0)await new Promise(r=>setTimeout(r,wait));NOMI_T=Date.now();
+  const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=mx&limit=6&addressdetails=1&accept-language=es&q='+encodeURIComponent(A.q));if(!r.ok)throw new Error('búsqueda '+r.status);
+  const j=await r.json();
+  let out=j.map(x=>{const a=x.address||{};const road=a.road||a.pedestrian||a.footway||'';const hn=a.house_number||'';
+    const main=road?(road+(hn?' '+hn:A.num?' '+A.num:'')):(x.name||String(x.display_name).split(',')[0]);
+    const sub=[a.neighbourhood||a.suburb||a.quarter,a.city_district||a.borough,a.city||a.town||a.village||a.municipality,a.state].filter((v,i,arr)=>v&&arr.indexOf(v)==i&&v!=main).join(', ');
+    return {n:main,sub,lon:+x.lon,lat:+x.lat,num:hn||null,approx:!!(A.num&&!hn&&road)}}).filter((d,i,arr)=>arr.findIndex(e=>geoSame(e,d))==i);
+  if(!out.length&&A.num&&A.street!=A.q&&!_st){out=(await buscarCalles(A.street,1)).map(d=>Object.assign({},d,{approx:true,n:/\d$/.test(d.n)?d.n:d.n+' '+A.num}))}
+  NOMI_C.set(key,out);return out}
 async function ruta(stops,pref){pref=pref||{};
   const body={locations:stops.map(s=>({lat:s.lat,lon:s.lon})),costing:'motorcycle',
     costing_options:{motorcycle:{use_tolls:pref.cuotas==null?.5:pref.cuotas,use_trails:0,use_highways:pref.cuotas===0?.3:.8}},directions_options:{language:'es-ES',units:'kilometers'}};
@@ -91,5 +116,5 @@ async function ruta(stops,pref){pref=pref||{};
 function casetas(pts,toll,km){const r={segs:segsFromToll(pts,toll,km)};return Object.assign(calcTolls(r),{km:kmBy(r)})}
 async function cargarCasetas(url){if(!TOLL){const r=await fetch(url||'/casetas.json',{cache:'no-cache'});TOLL=await r.json()}return TOLL}
 function usarCasetas(t){TOLL=t}
-G.MMM={kmXY,kmOf,buscar,ruta,casetas,cargarCasetas,usarCasetas,curvas,CTAG,decodePoly6};
+G.MMM={kmXY,kmOf,buscar,buscarCalles,geoSplit,geoSame,ruta,casetas,cargarCasetas,usarCasetas,curvas,CTAG,decodePoly6};
 })(typeof window!='undefined'?window:globalThis);

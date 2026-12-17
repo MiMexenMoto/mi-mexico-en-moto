@@ -16,9 +16,15 @@
     const inp = row.querySelector('input'), sug = row.querySelector('.sug'); let tm = null, seq = 0;
     inp.oninput = () => { ST[i] = null; clearTimeout(tm); const q = inp.value.trim(); sug.innerHTML = ''; if (q.length < 3) return;
       const c = coord(q); if (c) { sug.innerHTML = `<button type="button">📍 ${esc(c.n)}<small>Coordenadas</small></button>`; sug.firstChild.onclick = () => pick(i, c); return }
-      tm = setTimeout(async () => { const my = ++seq; try { const L = await MMM.buscar(q); if (my != seq) return;
-        sug.innerHTML = L.length ? L.map((p, k) => `<button type="button" data-k="${k}">${esc(p.n)}<small>${esc(p.sub || '')}</small></button>`).join('') : '<p class="mut">No encontré ese lugar.</p>';
-        sug.querySelectorAll('[data-k]').forEach(b => b.onclick = () => pick(i, L[+b.dataset.k])) } catch (e) { sug.innerHTML = '<p class="mut">Sin conexión para buscar.</p>' } }, 350) };
+      tm = setTimeout(async () => { const my = ++seq; let L = [];
+        const paint = (extra) => { sug.innerHTML = (L.length ? L.map((p, k) => `<button type="button" data-k="${k}">${esc(p.n)}<small>${esc(p.sub || '')}${p.approx ? ' · <span class="apx">calle encontrada, sin número exacto</span>' : ''}</small></button>`).join('') : '') + (extra || '');
+          sug.querySelectorAll('[data-k]').forEach(b => b.onclick = () => pick(i, L[+b.dataset.k])) };
+        try { L = await MMM.buscar(q); if (my != seq) return } catch (e) { if (my != seq) return }
+        const A = MMM.geoSplit(q);
+        if (A.addr) { paint('<p class="mut">Buscando la calle…</p>');
+          setTimeout(async () => { if (my != seq) return; try { const C = await MMM.buscarCalles(q); if (my != seq) return; C.forEach(d => { if (!L.some(x => MMM.geoSame(x, d))) L.push(d) }) } catch (e) { }
+            if (my != seq) return; paint(L.length ? '' : '<p class="mut">No encontré esa dirección. Prueba con la colonia y la ciudad, o escribe coordenadas.</p>') }, 900) }
+        else paint(L.length ? '' : '<p class="mut">No encontré ese lugar.</p>') }, 350) };
     const me = row.querySelector('.me'); if (me) me.onclick = () => { me.disabled = true; me.textContent = 'Buscando…';
       navigator.geolocation.getCurrentPosition(p => { me.disabled = false; me.textContent = '📍 Mi ubicación'; pick(i, { n: 'Mi ubicación', lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) }) },
         e => { me.disabled = false; me.textContent = '📍 Mi ubicación'; msg(e.code == 1 ? 'Permite el acceso a tu ubicación para usarla.' : 'No se pudo obtener tu ubicación.') }, { enableHighAccuracy: true, timeout: 15000 }) };

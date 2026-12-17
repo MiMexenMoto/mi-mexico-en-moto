@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EMERGENCIA · Ficha de motociclista</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#b71c1c">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#141615;color:#f1ede4;font:18px/1.5 system-ui,-apple-system,sans-serif;color-scheme:dark}
+header{background:#b71c1c;color:#fff;padding:max(16px,env(safe-area-inset-top)) 18px 16px}
+header h1{margin:0;font:900 clamp(34px,10vw,52px)/1 "Arial Black",system-ui,sans-serif;letter-spacing:1px}
+header p{margin:6px 0 0;font-weight:600}
+main{max-width:640px;margin:0 auto;padding:16px 18px 40px}
+.b{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:14px;font-weight:800;font-size:20px;text-decoration:none;color:#fff;background:#e53935;margin:10px 0}
+.b.alt{background:#1e2120;border:2px solid #3a3d3b;color:#f1ede4;font-size:18px}
+.card{background:#2a1514;border:2px solid #e53935;border-radius:16px;padding:16px;margin:14px 0}
+dt{color:#ffb4ab;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+dd{margin:0 0 12px;font-size:22px;font-weight:700}
+ol{padding-left:24px}li{margin:8px 0}
+.mut{color:#a9aaa4;font-size:15px}
+a{color:#ffc61a}
+</style>
+</head>
+<body>
+<header><h1>EMERGENCIA</h1><p>Ficha médica de un motociclista</p></header>
+<main>
+<div id="ok" hidden>
+ <a class="b" href="tel:911">📞 Llamar al 911</a>
+ <div class="card"><dl id="dl"></dl></div>
+ <div id="acts"></div>
+ <h2>Si tuvo un accidente</h2>
+ <ol>
+  <li><b>No le quites el casco</b> ni lo muevas, salvo que esté en peligro inmediato (fuego o tráfico).</li>
+  <li>Llama al <b>911</b> y di dónde están: carretera, kilómetro o pueblo más cercano.</li>
+  <li>Si sangra mucho, haz <b>presión firme</b> sobre la herida con una tela limpia.</li>
+  <li>Avísale a su contacto de emergencia con los botones de arriba.</li>
+ </ol>
+ <p class="mut">Estos datos vienen dentro del código QR; esta página no los guarda ni los envía a ningún lado.</p>
+</div>
+<div id="no" hidden>
+ <h2>Este enlace no trae una ficha</h2>
+ <p>Esta página muestra la ficha de emergencia de un motociclista cuando se escanea el QR de su casco o su moto.</p>
+ <a class="b" href="tel:911">📞 Llamar al 911</a>
+ <p>¿Eres motociclista? Haz tu propio QR de emergencia en <a href="/">Mi México en moto</a>.</p>
+</div>
+<p class="mut" style="margin-top:28px">Mi México en moto · <a href="/emergencia/">Números de emergencia en carretera</a></p>
+</main>
+<script>
+(function(){
+const L={nombre:'Nombre',sangre:'Tipo de sangre',alergias:'Alergias o padecimientos',medicamentos:'Medicamentos',contacto:'Contacto de emergencia',seguro:'Seguro y póliza',seguroTel:'Siniestros del seguro',moto:'Moto y placas'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let d=null;
+try{const m=location.hash.match(/[#&]d=([\w-]+)/);if(m){const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));d=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))))}}catch(e){d=null}
+if(!d||typeof d!='object'||!Object.keys(L).some(k=>d[k])){document.getElementById('no').hidden=false;return}
+document.getElementById('ok').hidden=false;
+document.getElementById('dl').innerHTML=Object.keys(L).filter(k=>d[k]).map(k=>'<dt>'+L[k]+'</dt><dd>'+esc(String(d[k]).slice(0,160))+'</dd>').join('');
+const tel=t=>{const m=String(t||'').replace(/[^\d+]/g,' ').match(/\+?\d[\d ]{7,}\d/);return m?m[0].replace(/ /g,''):null};
+const ct=tel(d.contacto),st=tel(d.seguroTel);let h='';
+if(ct){h+='<a class="b alt" href="tel:'+ct+'">📞 Llamar a su contacto</a><a class="b alt" id="loc" href="sms:'+ct+'">📍 Mandarle dónde estamos por SMS</a>'}
+if(st)h+='<a class="b alt" href="tel:'+st+'">📞 Llamar a su seguro</a>';
+document.getElementById('acts').innerHTML=h;
+const loc=document.getElementById('loc');
+if(loc&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude.toFixed(5),lo=p.coords.longitude.toFixed(5);
+  const n=d.nombre?d.nombre+' tuvo una emergencia en moto. ':'Emergencia en moto. ';
+  loc.href='sms:'+ct+'?&body='+encodeURIComponent(n+'Estamos aquí: https://maps.google.com/?q='+la+','+lo)},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+})();
+</script>
+</body>
+</html>

@@ -27,6 +27,7 @@ ol.steps{padding-left:24px}ol.steps li{margin:8px 0}ol.steps b{color:#fff}
 .fview{border:2px solid #e53935;border-radius:16px;padding:16px;background:#2a1514}
 .fview dt{color:#ffb4ab;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}.fview dd{margin:0 0 8px;font-size:19px;font-weight:600}
 .off{font-size:14px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.plus{display:grid;gap:4px;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,#2a2210,#1e2120);border:1.5px solid var(--yel);border-radius:16px;padding:14px 16px;margin:8px 0 4px}.plus b{color:var(--yel)}.plus span{font-size:15px}.plus i{font-style:normal;font-weight:800;color:var(--ora);margin-top:4px}
 @media(max-width:560px){.ficha{grid-template-columns:1fr}.tel b{font-size:38px}}
 </style>
 </head>
@@ -39,6 +40,8 @@ ol.steps{padding-left:24px}ol.steps li{margin:8px 0}ol.steps b{color:#fff}
 <p class="lead">Guarda esta página: después de abrirla una vez, funciona aunque no tengas internet. Los números sí necesitan señal de celular.</p>
 <p class="off" id="off" hidden>✅ Lista para usarse sin internet en este teléfono.</p>
 
+<a class="plus" href="/?hola"><b>🏍️ Con tu cuenta de Mi México en moto tienes más:</b>
+ <span>✓ Tu ficha guardada en tu cuenta, en todos tus teléfonos</span><span>✓ Un QR de emergencia para tu casco que cualquiera puede escanear</span><span>✓ Botón SOS que le manda tu ubicación a tu rodada y les suena una alerta</span><span>✓ Botón SOS a la mano mientras navegas</span><i>Crea tu cuenta gratis →</i></a>
 <h2 class="cond">Llama <b>ya</b></h2>
 <div class="tels">
  <a class="tel big" href="tel:911"><b>911</b><span>Emergencias</span><small>Ambulancia, policía, bomberos y Cruz Roja, en todo el país.</small></a>
@@ -59,7 +62,7 @@ ol.steps{padding-left:24px}ol.steps li{margin:8px 0}ol.steps b{color:#fff}
  <p class="mut" id="gpsmsg" style="margin:0;font-size:14px" hidden></p>
 </div>
 
-<h2 class="cond">Si hay un <b>accidente</b></h2>
+<h2 class="cond" id="accidente">Si hay un <b>accidente</b></h2>
 <div class="card"><ol class="steps">
  <li><b>Protégete primero.</b> Sal del carril, pon intermitentes o luces y, si puedes, señaliza atrás del accidente para que los demás frenen a tiempo.</li>
  <li><b>Llama al 911</b> y di: carretera, kilómetro o pueblo más cercano, dirección hacia donde ibas, cuántos heridos y si hay fuego o combustible derramado.</li>
@@ -78,7 +81,7 @@ ol.steps{padding-left:24px}ol.steps li{margin:8px 0}ol.steps b{color:#fff}
 </div>
 
 <h2 class="cond">Tu <b>ficha de emergencia</b></h2>
-<p>Llénala una vez. Se guarda <b>solo en este teléfono</b>; no se envía a ningún lado. Si te pasa algo, quien te ayude puede verla aquí.</p>
+<p>Llénala una vez. Aquí se guarda <b>solo en este teléfono</b>; no se envía a ningún lado. Si tienes cuenta, al abrir la app pasa a tu cuenta y desde ahí haces tu QR para el casco.</p>
 <div class="fview" id="fview" hidden><dl id="fdl"></dl><button class="btn sm" id="fedit" type="button">Editar</button></div>
 <form class="card" id="fform">
  <div class="ficha">
