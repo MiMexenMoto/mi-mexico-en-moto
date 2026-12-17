@@ -730,6 +730,7 @@ function startData(){
   rodStart();
   planFromURL();
   leyFromURL();
+  setTimeout(ridePending,2500);
   unsubs.push(FS.doc('config/gasolina').onSnapshot(d=>{const j=d.exists?d.data():null;gasSet(j)},()=>{}));
 }
 function authShow(view,msg){
@@ -1041,7 +1042,7 @@ fetch('places.txt').then(r=>r.ok?r.text():'').then(t=>{
   LOC=LOC.concat(add);
 }).catch(()=>{});
 function segDist(p,a,b){const c=Math.cos(p[1]*Math.PI/180);const ax=(a[0]-p[0])*c,ay=a[1]-p[1],bx=(b[0]-p[0])*c,by=b[1]-p[1];const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1e-12;const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L));return [Math.hypot(ax+t*dx,ay+t*dy)*111.2,t]}
-const radius=l=>l.pop>=500000?7:l.pop>=100000?4.5:l.k=='ciudad'?3.5:2;
+const radius=l=>l.pop>=500000?7:l.pop>=100000?4.5:l.k=='ciudad'?3.5:l.k=='pm'?3:2;
 // lugares por los que pasa la ruta, en orden de paso
 function detect(segs){
   const all=segs.flatMap(s=>s.pts);if(all.length<2)return {pass:[],ini:null,fin:null};
@@ -1057,7 +1058,7 @@ function detect(segs){
   const ini=near(all[0]),fin=near(all[all.length-1]);
   pass.sort((a,b)=>a.at-b.at);
   // si inicio/destino no salió en el paso (p. ej. termina a 5 km), añádelo
-  for(const [l,at] of [[ini,-1],[fin,1e9]])if(l&&!pass.some(p=>p.n==l.n&&p.lat==l.lat))pass.push(Object.assign({},l,{at}));
+  for(const [l,at,pt] of [[ini,-1,all[0]],[fin,1e9,all[all.length-1]]])if(l&&!pass.some(p=>p.n==l.n&&p.lat==l.lat)&&kmXY(pt,[l.lon,l.lat])<=radius(l)+3)pass.push(Object.assign({},l,{at}));
   pass.sort((a,b)=>a.at-b.at);
   return {pass,ini,fin};
 }
@@ -1205,7 +1206,7 @@ async function importFiles(files){gpxOn(true);try{return await importFiles0(file
 let importing=false;
 async function importFiles0(files){importing=true;try{return await importFiles1(files)}finally{importing=false}}
 async function importFiles1(files){
-  let added=[];
+  let added=[];const A0=achSnap();
   for(const f of files){
     try{const g=parseGPX(await f.text(),f.name);
       if(!g.segs.length){toast(f.name+': no trae tracks ni rutas');continue}
@@ -1231,8 +1232,9 @@ async function importFiles1(files){
   const all=added.flatMap(a=>a.segs);zoomSegs(all);
   const nSt=new Set(added.flatMap(a=>a.newSt)).size;
   const undo=()=>added.forEach(a=>{a.lk.created.forEach(i=>write('places',i,null));a.lk.touched.forEach(([i,p])=>write('places',i,p));write('routes',a.id,null);a.newSt.forEach(c=>write('states',c,null))});
-  if(added.length==1){const a=added[0];setTimeout(()=>importSheet(a.id,a.g.wpts,nSt,undo),550)}
-  else{const np=added.reduce((a,x)=>a+x.lk.created.length,0);toast(added.length+' rutas importadas · '+np+' lugar(es) nuevos'+(nSt?' · +'+nSt+' estado(s)':''),undo)}
+  const ach=achDiff(A0);
+  if(added.length==1){const a=added[0];setTimeout(()=>importSheet(a.id,a.g.wpts,nSt,undo,ach),550)}
+  else{const np=added.reduce((a,x)=>a+x.lk.created.length,0);toast(added.length+' rutas importadas · '+np+' lugar(es) nuevos'+(nSt?' · +'+nSt+' estado(s)':'')+(ach&&ach.pm.length?' · '+ach.pm.length+' Pueblo(s) Mágico(s)':'')+(ach&&ach.roads.length?' · '+ach.roads.length+' carretera(s) legendaria(s)':''),undo)}
 }
 function gpxOn(v){$('#gpxBtn').setAttribute('aria-pressed',String(v));paintTabs()}
 $('#gpxBtn').onclick=()=>{hidePlan();gpxOn(true);$('#gpxIn').click()};
@@ -1497,10 +1499,10 @@ const plLine=ids=>{const ps=(ids||[]).map(i=>S.places[i]).filter(Boolean);if(!ps
   const grp=k=>ps.filter(p=>p.k==k);
   return [['pm','Pueblos Mágicos'],['ciudad','Ciudades'],['pueblo','Pueblos'],['otro','Otros']].filter(([k])=>grp(k).length).map(([k,l])=>`<p style="margin:8px 0 0"><b>${l} (${grp(k).length}):</b> ${grp(k).map(p=>esc(p.n)).join(' · ')}</p>`).join('')};
 const iniFin=r=>(r.ini||r.fin)?`${esc(r.ini?r.ini.n:'?')} → ${esc(r.fin?r.fin.n:'?')}`:'';
-function importSheet(rid,wpts,nSt,undo){
+function importSheet(rid,wpts,nSt,undo,ach){
   const r=S.routes[rid];if(!r)return;const sg=segsOf(r);
   const ps=(r.pl||[]).map(i=>[i,S.places[i]]).filter(x=>x[1]);
-  sh.innerHTML=`<h3>Ruta importada</h3><span class="lab">${fmt(kmR(r))} km · ${sg.length} tramo(s) · ${(r.st||[]).length} estado(s)${nSt?' ('+nSt+' nuevo(s))':''}</span>
+  sh.innerHTML=`<h3>Ruta importada</h3>${achHTML(ach)}<span class="lab">${fmt(kmR(r))} km · ${sg.length} tramo(s) · ${(r.st||[]).length} estado(s)${nSt?' ('+nSt+' nuevo(s))':''}</span>
   ${r.auto!=null?`<p class="lab" style="margin:6px 0 0">Tipo de camino detectado con OpenStreetMap: ${r.auto}% de la ruta coincide con caminos conocidos. Revisa los tramos y corrige si hace falta.</p>`:''}
   <label>Nombre<input id="fN" value="${esc(r.n)}"></label>
   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><label>Inicio<input id="fI" value="${esc(r.ini?r.ini.n:'')}"></label><label>Destino<input id="fF" value="${esc(r.fin?r.fin.n:'')}"></label></div>
@@ -1509,7 +1511,7 @@ function importSheet(rid,wpts,nSt,undo){
   <p class="lab" style="margin:14px 0 4px">Lugares por los que pasaste (${ps.length}) — quita los que no visitaste:</p>
   ${ps.map(([i,p])=>`<label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin-top:4px"><input type="checkbox" data-p="${esc(i)}" checked style="width:22px;min-height:22px;margin:0"> ${esc(p.n)} <span class="tag" style="background:${PK[p.k].c};color:#fff">${PK[p.k].l}</span></label>`).join('')||'<p class="lab">No pasó cerca de ninguna localidad conocida.</p>'}
   <div class="btns"><button class="pri" id="fS">Guardar</button><button id="fE">Cortar en tramos</button><button class="del" id="fX">Descartar</button></div>`;
-  sheet.classList.add('on');
+  sheet.classList.add('on');achBind();
   const save=()=>{const segs=sg.map((s,i)=>({t:sh.querySelector(`select[data-i="${i}"]`).value,km:s.km,pts:s.pts}));
     const off=[...sh.querySelectorAll('input[data-p]')].filter(c=>!c.checked).map(c=>c.dataset.p);
     for(const i of off){const p=S.places[i];if(!p)continue;const rr=(p.r||[]).filter(x=>x!=rid);if(!rr.length&&p.auto)write('places',i,null);else write('places',i,Object.assign({},p,{r:rr}))}
@@ -2275,9 +2277,10 @@ function planResult(){
   ${R.man&&R.man.length?`<details class="man"><summary>🧭 Indicaciones paso a paso (${R.man.length})</summary><ol class="manl">${R.man.map((m,i)=>`<li><button data-man="${i}"><span>${esc(m.i)}</span>${m.toll?'<span class="tl">CUOTA</span>':''}<small>${m.k>=1?fmt1(m.k)+' km':Math.round(m.k*1000)+' m'}</small></button></li>`).join('')}</ol></details>`:''}
   <details class="pois" id="pPoi"><summary>📍 Lugares de interés en el camino</summary><p class="lab">Buscando…</p></details>
   <p class="lab" style="margin:8px 0 0">${R.src=='valhalla'?'Ruta calle por calle con datos de OpenStreetMap (servidor Valhalla de FOSSGIS). Casetas y gasolina, calculadas por la app.':'Calculado con la red principal de carreteras incluida en la app (sin conexión): no incluye calles dentro de las ciudades. Revisa el trazo antes de salir.'}</p>
-  <div class="btns">${PL.sel?`<button id="pSv2">Ya la recorrí</button><button id="pDel" class="del">Borrar plan</button>`:'<button class="pri" id="pSv">Guardar plan</button>'}<button id="pNav" class="pri">🧭 Navegar</button><button id="pGrp">👥 Rodada en grupo</button><button id="pGpx">Exportar GPX</button></div></div>`;
+  <div class="btns">${PL.sel?`<button id="pSv2">Ya la recorrí</button><button id="pDel" class="del">Borrar plan</button>`:'<button class="pri" id="pSv">Guardar plan</button><button id="pDone">✅ Ya la recorrí</button>'}<button id="pNav" class="pri">🧭 Navegar</button><button id="pGrp">👥 Rodada en grupo</button><button id="pGpx">Exportar GPX</button></div></div>`;
   const name=R.n||(R.stops[0].n+' → '+R.stops[R.stops.length-1].n);
   $('#pNav').onclick=()=>navSheet(R,name);
+  if($('#pDone'))$('#pDone').onclick=()=>rideSave({name,plan:R.segs,arrived:true});
   if($('#pGrp'))$('#pGrp').onclick=()=>rodForm(R,name);
   $('#pGpx').onclick=()=>{const x=gpxOf({n:name,segs:R.segs});saveFile(safeName(name)+'.gpx',new Blob([x],{type:'application/gpx+xml'}),x)};
   e.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{PL.res=PL.alts[+b.dataset.alt];planResult();planDraw();if(glMap)glFit(PL.res.segs)});
@@ -2331,6 +2334,7 @@ function navSheet(R,name){
   sheet.classList.add('on');$('#fC').onclick=close;
   $('#nApp').onclick=()=>{close();navStart(R)};
   sh.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;try{localStorage.setItem('motoMX.nav',k)}catch(e){}
+    lsSet(EXK,{name:name.replace(/ \(navegada\)$/,''),app:NAVS[k].n,plan:thinSegs(R.segs,.15),t:Date.now()});
     if(k=='osmand'){const x=gpxOf({n:name,segs:R.segs});saveFile(safeName(name)+'.gpx',new Blob([x],{type:'application/gpx+xml'}),x).then(ok=>{if(ok)toast('Abre el GPX con OsmAnd (elígelo en «Compartir» o desde Archivos) y toca «Seguir ruta»')});return}
     const u=navURL(k,R,$('#nHere').checked);const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()});
 }
@@ -2736,7 +2740,7 @@ async function navStart(R){if(!navigator.geolocation){toast('Este dispositivo no
 }
 function navFix(pos){if(!NV.on)return;const c=pos.coords,p=[c.longitude,c.latitude],acc=c.accuracy||50,now=pos.timestamp||Date.now();
   let sp=c.speed!=null&&c.speed>=0?c.speed*3.6:(NV.last?Math.min(250,kmXY(NV.last.p,p)/Math.max(.0003,(now-NV.last.t)/3600000)):0);sp=NV.spd==null?sp:NV.spd*.5+sp*.5;NV.spd=sp;
-  if(!NV.track.length||kmXY(NV.track[NV.track.length-1],p)>0.012)NV.track.push([+p[0].toFixed(6),+p[1].toFixed(6),now,c.altitude!=null?Math.round(c.altitude):null]);
+  if(!NV.track.length||kmXY(NV.track[NV.track.length-1],p)>0.012)NV.track.push([+p[0].toFixed(6),+p[1].toFixed(6),now,c.altitude!=null?Math.round(c.altitude):null]);navPersist();
   let s=nvSnap(p,false);if(!s||s.d>250)s=nvSnap(p,true)||s;
   const off=s.d>Math.max(50,Math.min(120,acc*1.3));NV.off=off?NV.off+1:0;if(NV.off>=3)nvReroute(p);
   if(!off&&s.km>=NV.km-0.05){NV.idx=s.i;NV.km=s.km;NV.pt=s.pt}
@@ -2766,19 +2770,16 @@ async function nvReroute(p){const now=Date.now();if(NV.rerouting||now-NV.lastRe<
     const keep={said:{}};nvLoad({segs:[{t:'libre',pts:t.pts,km:t.km}],man:t.man,h:t.time/3600,stops:st,pref});Object.assign(NV,keep);NV.off=0;nvMsg('')}
   catch(e){nvMsg('No se pudo recalcular: sigue hacia '+(NV.dest.n||'el destino'))}finally{NV.rerouting=false}}
 function nvArrive(){if(NV.arrived)return;NV.arrived=true;nvSay('Llegaste a '+(NV.dest.n||'tu destino')+'. Buena rodada.');
-  $('#navui .nvd').textContent='¡Llegaste!';$('#navui .nvi').textContent=NV.dest.n||'Destino';$('#navui .nvarr').innerHTML=nvArrow(4);$('#navui .nvn').textContent='Toca «Terminar» para guardar la rodada';}
+  $('#navui .nvd').textContent='¡Llegaste!';$('#navui .nvi').textContent=NV.dest.n||'Destino';$('#navui .nvarr').innerHTML=nvArrow(4);$('#navui .nvn').textContent='Guardando tu rodada en la bitácora…';navPersist(true);clearTimeout(NV.arrT);NV.arrT=setTimeout(()=>{if(NV.on&&NV.arrived)navStop(false,true)},10000)}
 function nvTrackKm(){let k=0;for(let i=1;i<NV.track.length;i++)k+=kmXY(NV.track[i-1],NV.track[i]);return k}
-async function navStop(ask){if(!NV.on)return;NV.on=false;NV.arrived=false;
+async function navStop(ask,auto){if(!NV.on)return;const info=navInfo();info.arrived=info.arrived||!!auto;clearTimeout(NV.arrT);NV.on=false;NV.arrived=false;
   try{navigator.geolocation.clearWatch(NV.watch)}catch(e){}try{NV.wl&&NV.wl.release()}catch(e){}NV.wl=null;if(window.speechSynthesis)speechSynthesis.cancel();
   nvDark(false);nvLayers(false);if(NV.mk){try{NV.mk.remove()}catch(e){}NV.mk=null}
   $('#navui').hidden=true;document.documentElement.classList.remove('navmode');$('#mapbox').classList.remove('navon');try{glMap&&glMap.resize();glMap&&glMap.easeTo({pitch:0,bearing:0,duration:300})}catch(e){}
   glShow(PL.open);planDraw();
-  const km=nvTrackKm();
-  if(ask&&km>=1&&confirm('Recorriste '+fmt1(km)+' km. ¿Guardar esta rodada en tu bitácora?')){
-    const name=((NV.R&&NV.R.stops&&NV.R.stops.length)?(stopName(NV.R.stops[0])+' → '+stopName(NV.dest)):'Rodada')+' (navegada)';
-    const pts=NV.track.map(t=>`<trkpt lat="${t[1]}" lon="${t[0]}">${t[3]!=null?`<ele>${t[3]}</ele>`:''}<time>${new Date(t[2]).toISOString()}</time></trkpt>`).join('');
-    const x=`<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Mi México en moto" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(name)}</name><trkseg>${pts}</trkseg></trk></gpx>`;
-    try{await importFiles([new File([x],safeName(name)+'.gpx',{type:'application/gpx+xml'})])}catch(e){toast('No se pudo guardar la rodada: '+(e.message||e))}}
+  const km=trkKm(info.track);lsSet(NVK,null);
+  if(info.arrived&&(km>=1||info.plan.length)){toast('¡Llegaste! Tu rodada quedó en la bitácora');await rideSave(info);return}
+  if(ask&&km>=1){if(confirm('Recorriste '+fmt1(km)+' km. ¿Guardar esta rodada en tu bitácora?'))await rideSave(info)}
 }
 document.addEventListener('visibilitychange',async()=>{if(NV.on&&document.visibilityState=='visible'&&navigator.wakeLock){try{NV.wl=await navigator.wakeLock.request('screen')}catch(e){}}});
 /* ruta que llega en el enlace (?plan=lon,lat~Nombre;lon,lat~Nombre), p. ej. desde las fichas de carreteras */
@@ -2957,6 +2958,54 @@ function leyFromURL(){const q=new URLSearchParams(location.search);const id=q.ge
   setTimeout(async()=>{try{await leyLoad()}catch(e){return}const r=LEY.find(x=>x.id==id||x.slug==id);if(!r)return;
     if(q.get('lista')=='1'&&!leyLista()[r.id]){const c=Object.assign({},LEYC());c.lista=Object.assign({},c.lista||{},{[r.id]:Date.now()});write('cfg','leyendas',c);toast(r.n+' quedó en tu lista')}
     if(mode!='rutas')document.querySelector('.modes [data-m="rutas"]').click();const t=document.querySelector('[data-s="ley"]');if(t)t.click();leySheet(r.id)},700)}
+/* ---------- registro automático de rodadas (navegación en la app, apps externas y GPX) ---------- */
+const NVK='mmm.navtrk',EXK='mmm.navext';
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const lsSet=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const trkKm=t=>{let k=0;for(let i=1;i<(t||[]).length;i++)k+=kmXY(t[i-1],t[i]);return k};
+function thinSegs(segs,step){return (segs||[]).map(s=>{const P=s.pts||[];if(P.length<2)return {t:s.t,pts:P.slice()};const p=[P[0]];let acc=0;
+  for(let i=1;i<P.length;i++){acc+=kmXY(P[i-1],P[i]);if(acc>=step||i==P.length-1){p.push([+P[i][0].toFixed(5),+P[i][1].toFixed(5)]);acc=0}}return {t:s.t,pts:p}}).filter(s=>s.pts.length>1)}
+const navName=()=>((NV.R&&NV.R.stops&&NV.R.stops.length)?(stopName(NV.R.stops[0])+' → '+stopName(NV.dest)):'Rodada')+' (navegada)';
+const navInfo=()=>({name:navName(),t0:NV.t0,t:Date.now(),track:NV.track.slice(),routeKm:kmR({segs:NV.R.segs}),plan:thinSegs(NV.R.segs,.15),arrived:!!NV.arrived});
+// guarda el recorrido en el teléfono mientras navegas, por si la app se cierra
+function navPersist(force){if(!NV.on||!NV.R)return;const now=Date.now();if(!force&&now-(navPersist.t||0)<15000)return;navPersist.t=now;lsSet(NVK,navInfo())}
+// convierte una rodada (recorrido GPS o ruta planeada) en una entrada de la bitácora
+async function rideSave(o){
+  const tk=trkKm(o.track);let x;
+  const usePlan=o.plan&&o.plan.length&&(!o.track||o.track.length<2||(o.arrived&&o.routeKm&&tk<o.routeKm*.8));
+  if(usePlan)x=gpxOf({n:o.name,segs:o.plan});
+  else{const pts=o.track.map(t=>`<trkpt lat="${t[1]}" lon="${t[0]}">${t[3]!=null?`<ele>${t[3]}</ele>`:''}${t[2]?`<time>${new Date(t[2]).toISOString()}</time>`:''}</trkpt>`).join('');
+    x=`<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Mi México en moto" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(o.name)}</name><trkseg>${pts}</trkseg></trk></gpx>`}
+  try{await importFiles([new File([x],safeName(o.name)+'.gpx',{type:'application/gpx+xml'})]);return true}catch(e){toast('No se pudo guardar la rodada: '+(e.message||e));return false}}
+// logros antes y después de guardar, para decirte qué ganaste
+function achSnap(){try{const pm=new Set(PMALL().filter(visitedPM).map(p=>p.n+'|'+p.lat));const rd={};ROADS.forEach(r=>{const d=roadDone(r);rd[r.id]={ok:d.ok,v:d.v}});return {pm,rd}}catch(e){return null}}
+function achDiff(a){if(!a)return null;try{VIX=null;const pm=PMALL().filter(p=>visitedPM(p)&&!a.pm.has(p.n+'|'+p.lat));const roads=[],prog=[];
+  ROADS.forEach(r=>{const d=roadDone(r),o=a.rd[r.id]||{ok:false,v:0};if(d.ok&&!o.ok)roads.push(r);else if(!d.ok&&d.v>o.v)prog.push(Object.assign({},r,{v:d.v}))});
+  return {pm,roads,prog}}catch(e){return null}}
+function achHTML(a){if(!a||(!a.roads.length&&!a.prog.length&&!a.pm.length))return '';
+  return `<div class="achn"><b>🏅 ¡Esto quedó registrado!</b>
+  ${a.roads.map(r=>`<p>🛣️ <b>${esc(r.n)}</b>: carretera legendaria completa. ¡Parche nuevo! <button type="button" data-ley="${r.id}">Firmar el muro</button></p>`).join('')}
+  ${a.pm.length?`<p>✨ ${a.pm.length==1?'Pueblo Mágico nuevo':a.pm.length+' Pueblos Mágicos nuevos'}: <b>${a.pm.map(p=>esc(p.n)).join(', ')}</b></p>`:''}
+  ${a.prog.map(r=>`<p>⏳ ${esc(r.n)}: llevas ${r.v} de ${r.cp.length} puntos de control</p>`).join('')}</div>`}
+function achBind(){sh.querySelectorAll('.achn [data-ley]').forEach(b=>b.onclick=()=>leySheet(b.dataset.ley))}
+// al abrir la app: rodadas que quedaron pendientes
+function ridePending(){if(NV.on)return;const p=lsGet(NVK),e=lsGet(EXK),now=Date.now();
+  if(p&&now-p.t>2*60e3&&trkKm(p.track)>=1){
+    sh.innerHTML=`<h3>Rodada sin guardar</h3><p>Navegaste <b>${esc(p.name.replace(/ \(navegada\)$/,''))}</b> el ${new Date(p.t0||p.t).toLocaleDateString('es-MX',{day:'numeric',month:'long'})} y la app se cerró antes de guardarla.</p>
+      <p class="lab">Recorriste ${fmt1(trkKm(p.track))} km${p.routeKm?' de '+fmt(Math.round(p.routeKm))+' km de la ruta':''}.</p>
+      ${p.routeKm&&trkKm(p.track)<p.routeKm*.8?`<label class="vchk" style="font-size:15px"><input type="checkbox" id="rpAll"> La terminé completa (usar toda la ruta planeada)</label>`:''}
+      <div class="btns"><button class="pri" id="rpS">Guardar en mi bitácora</button><button class="del" id="rpX">Descartar</button></div>`;
+    sheet.classList.add('on');
+    $('#rpS').onclick=async()=>{const all=$('#rpAll')&&$('#rpAll').checked;lsSet(NVK,null);close();await rideSave(Object.assign({},p,{arrived:all||p.arrived,track:all?null:p.track}))};
+    $('#rpX').onclick=()=>{if(!confirm('¿Descartar el recorrido? No se puede recuperar.'))return;lsSet(NVK,null);close()};return}
+  if(e&&now-e.t>30*60e3){if(now-e.t>10*864e5){lsSet(EXK,null);return}
+    sh.innerHTML=`<h3>¿Cómo te fue?</h3><p>Abriste <b>${esc(e.name)}</b> en ${esc(e.app)}. ¿La terminaste?</p>
+      <p class="lab">Si dices que sí, la ruta entra a tu bitácora y se registran solos los estados, Pueblos Mágicos y carreteras legendarias por donde pasa.</p>
+      <div class="btns"><button class="pri" id="reS">Sí, registrarla</button><button id="reL">Todavía no</button><button class="del" id="reX">No la hice</button></div>`;
+    sheet.classList.add('on');
+    $('#reS').onclick=async()=>{lsSet(EXK,null);close();await rideSave({name:e.name+' ('+e.app+')',plan:e.plan,arrived:true})};
+    $('#reL').onclick=()=>{lsSet(EXK,Object.assign({},e,{t:Date.now()}));close()};
+    $('#reX').onclick=()=>{lsSet(EXK,null);close()}}}
 /* ---------- arranque ---------- */
 setMode('rutas');
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem('motoMX.guia')}catch(e){}if(!seen&&!Object.keys(S.routes).length&&!sheet.classList.contains('on'))guideSheet(0)},1500);
@@ -3086,6 +3135,7 @@ html.locked #bnav{display:none}
 .leys .btns a{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid #3d4144;background:#26292b;color:#f1ede4;font-weight:700;font-size:15px}
 a.wa,.btns a.wa{background:#25d366!important;border-color:#25d366!important;color:#08310f!important;font-weight:800}
 @media(max-width:430px){.leyn b{font-size:17px}.leyc{grid-template-columns:90px 1fr}}
+.achn{background:linear-gradient(135deg,#3a2c10,#1e2120);border:1.5px solid #ffc61a;border-radius:14px;padding:10px 12px;margin:8px 0}.achn>b{color:#ffc61a;font-size:17px}.achn p{margin:6px 0}.achn button{min-height:34px;padding:0 10px;font-size:13px;margin-left:4px}
 /* emergencia */
 .plusm .pasos{border-color:#e53935!important;background:#2a1514!important}.plusm .pasos span{background:#e53935!important;color:#fff!important}
 .sosh h3{color:#ff5a4f}.sosh h4{margin:18px 0 6px;font-size:17px}
