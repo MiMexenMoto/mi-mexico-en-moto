@@ -21,9 +21,10 @@
           sug.querySelectorAll('[data-k]').forEach(b => b.onclick = () => pick(i, L[+b.dataset.k])) };
         try { L = await MMM.buscar(q); if (my != seq) return } catch (e) { if (my != seq) return }
         const A = MMM.geoSplit(q);
-        if (A.addr) { paint('<p class="mut">Buscando la calle…</p>');
-          setTimeout(async () => { if (my != seq) return; try { const C = await MMM.buscarCalles(q); if (my != seq) return; C.forEach(d => { if (!L.some(x => MMM.geoSame(x, d))) L.push(d) }) } catch (e) { }
-            if (my != seq) return; paint(L.length ? '' : '<p class="mut">No encontré esa dirección. Prueba con la colonia y la ciudad, o escribe coordenadas.</p>') }, 900) }
+        if (A.addr) { paint('<button type="button" class="gnomi">🔎 <b>Buscar la calle exacta</b><small>En el mapa de calles de OpenStreetMap</small></button>');
+          sug.querySelector('.gnomi').onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Buscando la calle…';
+            try { const C = await MMM.buscarCalles(q); if (my != seq) return; C.forEach(d => { if (!L.some(x => MMM.geoSame(x, d))) L.push(d) }) } catch (er) { }
+            if (my != seq) return; paint(L.length ? '' : '<p class="mut">No encontré esa dirección. Prueba con la colonia y la ciudad, o escribe coordenadas.</p>') } }
         else paint(L.length ? '' : '<p class="mut">No encontré ese lugar.</p>') }, 350) };
     const me = row.querySelector('.me'); if (me) me.onclick = () => { me.disabled = true; me.textContent = 'Buscando…';
       navigator.geolocation.getCurrentPosition(p => { me.disabled = false; me.textContent = '📍 Mi ubicación'; pick(i, { n: 'Mi ubicación', lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) }) },
