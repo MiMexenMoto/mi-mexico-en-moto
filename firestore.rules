@@ -114,6 +114,61 @@ service cloud.firestore {
       allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
     }
 
+    // Fotos de los pueblos que los moteros deciden compartir (solo moteros aprobados las ven).
+    // Con 3 reportes la app las oculta; quien la subió o el administrador la pueden borrar.
+    match /fotospub/{id} {
+      allow read: if approved();
+      allow create: if approved()
+        && request.resource.data.keys().hasOnly(['uid','name','pm','site','d','t','rep'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.rep == 0
+        && request.resource.data.pm is string && request.resource.data.pm.size() <= 80
+        && request.resource.data.site is string && request.resource.data.site.size() <= 60
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.d is string && request.resource.data.d.size() <= 250000;
+      allow update: if approved()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rep'])
+        && request.resource.data.rep == resource.data.rep + 1
+        && !exists(/databases/$(database)/documents/fotospub/$(id)/rep/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/fotospub/$(id)/rep/$(request.auth.uid));
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      match /rep/{uid} {
+        allow read: if isAdmin();
+        allow create: if approved() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['t']);
+      }
+    }
+
+    // Sitios que proponen los moteros: aparecen para todos cuando 3 moteros distintos los confirman.
+    match /sitiosprop/{id} {
+      allow read: if approved();
+      allow create: if approved()
+        && request.resource.data.keys().hasOnly(['uid','name','n','c','lat','lon','s','nota','t','ok','rep'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.ok == 0 && request.resource.data.rep == 0
+        && request.resource.data.n is string && request.resource.data.n.size() <= 80
+        && request.resource.data.nota is string && request.resource.data.nota.size() <= 200
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.lat is number && request.resource.data.lon is number;
+      allow update: if approved() && resource.data.uid != request.auth.uid && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok'])
+          && request.resource.data.ok == resource.data.ok + 1
+          && !exists(/databases/$(database)/documents/sitiosprop/$(id)/ok/$(request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/sitiosprop/$(id)/ok/$(request.auth.uid)))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rep'])
+          && request.resource.data.rep == resource.data.rep + 1
+          && !exists(/databases/$(database)/documents/sitiosprop/$(id)/rep/$(request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/sitiosprop/$(id)/rep/$(request.auth.uid))));
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      match /ok/{uid} {
+        allow read: if approved();
+        allow create: if approved() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['t']);
+      }
+      match /rep/{uid} {
+        allow read: if isAdmin();
+        allow create: if approved() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['t']);
+      }
+    }
+
     // Reportes en la carretera (derrumbe, bache, neblina…): los ve la banda aprobada
     match /reportes/{id} {
       allow read: if approved();

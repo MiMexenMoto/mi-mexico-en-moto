@@ -442,6 +442,70 @@ body.emode #mapbox,body.emode #panel,body.emode #sbar,body.emode #secStats{displ
 .ereto small{font-size:12px;letter-spacing:.8px;color:#ffc61a;font-weight:700}.ereto b{font-size:16px}.ereto span{font-size:13.5px;color:#d6d9d5}
 .ereto .btns{margin-top:8px}
 </style>
+<style>
+body.vmode #mapbox{display:none!important}
+#sbar{display:none!important}
+#vm{position:fixed;inset:0;z-index:18;color:#f4f1ea}#vm[hidden]{display:none}#vm.on .bmbk{opacity:1}#vm.on .bmw{transform:none;opacity:1}
+#gl3d{display:none;position:absolute;right:10px;top:250px;z-index:5;width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;font:700 13px Barlow,sans-serif;background:var(--card);box-shadow:0 1px 4px #0004;place-items:center}
+#mapbox.glon #gl3d{display:grid}#mapbox.navon #gl3d{display:none}
+#gl3d[aria-pressed=true]{background:#ff7a1a;color:#1c1e1f;border-color:#ff7a1a}
+.pvh{margin:4px 0 10px}.pvh .ephx b{font-size:22px}.pvh .pvmb{flex:none;align-self:flex-start;min-height:40px;padding:0 14px;border-radius:999px;background:#ff7a1a;border-color:#ff7a1a;color:#1c1e1f;font-weight:700}
+.pvtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px}.pvtabs::-webkit-scrollbar{display:none}
+.pvtabs button{flex:none;border-radius:22px;padding:0 14px;min-height:42px;font:700 15px "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.6px}
+.pvtabs button[aria-selected=true]{background:#ffc61a;color:#1c1e1f;border-color:#ffc61a}
+.pvsec{display:flex;align-items:baseline;gap:8px;margin:14px 2px 8px}.pvsec b{font-size:16px}.pvsec>span{font-size:13px;color:var(--mut)}
+.pvlink{margin-left:auto;border:0;background:none;color:#ff7a1a;font-weight:600;font-size:14px;min-height:36px;padding:0 4px}
+.pvhelp{margin:-2px 2px 8px!important;font-size:13px}
+.pvr{display:flex;align-items:center;gap:8px;padding:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.pvck{flex:none;width:24px;height:24px;margin:0 2px}
+.pvn{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;min-height:58px;border-radius:0}
+.pvn>span:last-child{display:flex;flex-direction:column;min-width:0}.pvn b{font-size:15.5px}.pvn small{font-size:12.5px;color:var(--mut)}
+.pvn i{font-style:normal;font-size:12px;color:#ff7a1a;margin-top:3px}.pvn em{font-style:normal;font-size:11px;color:#8b908c;margin-top:2px}
+.pvn2{padding:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;width:100%}
+.pvt{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font:700 19px "Barlow Condensed","Arial Narrow",sans-serif;color:rgba(255,255,255,.95)}
+.pvt.pvi{width:44px;height:44px;font:700 12px Barlow,sans-serif;color:#fff}
+.pvpl{flex:none;min-height:40px;padding:0 12px;border-radius:12px;font-size:13.5px;font-weight:600}
+.pvpl.on{background:#ffc61a;border-color:#ffc61a;color:#1c1e1f}
+.pvr .vstar{flex:none;width:44px;min-height:44px;padding:0;font-size:22px}
+.pvgo{width:100%;min-height:48px;border-radius:14px;background:#ff7a1a;border-color:#ff7a1a;color:#1c1e1f;font-weight:700;margin:2px 0 6px}
+.pvgo:disabled{opacity:.5}
+.pvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.pvc{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:0 0 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);overflow:hidden;text-align:left;color:inherit;font:inherit}
+.pvc>b,.pvc>small,.pvc>.epb{margin:0 12px}.pvc>b{margin-top:8px;font-size:15px}.pvc>small{font-size:12px;color:var(--mut)}.pvc>.epb{margin-top:6px;width:auto}
+.pvcv{position:relative;height:96px;background-size:cover!important;background-position:center!important}
+.pvcv em{position:absolute;right:8px;top:8px;font-style:normal;font-size:11.5px;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff}
+.pvcv i{position:absolute;left:8px;bottom:8px;font-style:normal;transform:rotate(-8deg);border:2px solid #fff;border-radius:8px;padding:1px 6px;font-size:10px;font-weight:700;letter-spacing:.6px;color:#fff}
+.pvsum{margin:0 2px 10px;font-size:14px;color:var(--mut)}.pvsum b{color:var(--ink)}
+.pvfa{width:100%;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:left;color:inherit;font:inherit;margin-bottom:8px}
+.pvfh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pvfh b{font-size:15.5px}.pvfh small{color:var(--mut);font-size:12.5px}
+.pvft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pvft span{aspect-ratio:1;border-radius:10px;background-size:cover!important;background-position:center!important}
+.pvpro{display:flex;gap:10px;align-items:center;padding:12px;border-radius:18px;background:linear-gradient(135deg,rgba(255,122,26,.16),rgba(255,198,26,.06));border:1px solid rgba(255,122,26,.5);margin-bottom:10px}
+.pvpro>div{flex:1;display:flex;flex-direction:column;gap:2px}.pvpro b{font-size:15px}.pvpro span{font-size:12.5px;color:#d6d9d5}
+.pvpro button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:#ff7a1a;border-color:#ff7a1a;color:#1c1e1f;font-weight:700}
+.pva{position:relative;height:140px;border-radius:18px;margin:4px 0 0;display:flex;align-items:flex-end;padding:12px 14px;box-sizing:border-box;background-size:cover!important;background-position:center!important;color:#fff}
+.pva h3{margin:0;font:700 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}.pva span{font-size:13px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.pva>i{position:absolute;right:12px;top:12px;font-style:normal;transform:rotate(-8deg);border:2px solid #fff;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700;letter-spacing:.6px}
+.pvd{margin:10px 2px 0;font-size:14px;color:var(--mut)}.pve{margin:8px 2px 0;font-size:13.5px;line-height:1.45}.pve b{color:#ffc61a}
+.pvchk{display:flex;gap:10px;align-items:center;font-size:14px;margin:0 2px 10px}.pvchk input{width:22px;height:22px;margin:0}
+.pvs{padding:10px;border-radius:14px;background:#26292b;border:1px solid var(--line);margin-bottom:8px}
+.pvs1{display:flex;align-items:center;gap:10px}.pvs1 b{flex:1;font-size:14.5px}.pvs1 small{color:var(--mut);font-size:12px}
+.pvok{flex:none;width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;border:2px solid #5d6266;background:none;color:#1c1e1f;font-weight:800}
+.pvok.on{background:#3fcf86;border-color:#3fcf86}
+.pvph{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pvph .ph{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden;background:#33373a}.pvph .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pvph .ph button{position:absolute;right:2px;top:2px;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:0;font-size:15px}
+.pvph .add{width:72px;height:72px;border-radius:10px;border:1.5px dashed #5d6266;display:grid;place-items:center;color:var(--mut);font-size:26px;cursor:pointer}.pvph .add input{display:none}
+.pvcom .ph{width:104px;height:120px}.pvcom .ph img{height:96px}.pvcom .ph small{display:block;font-size:10.5px;color:var(--mut);padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poih{margin:0 0 10px;border-radius:16px;overflow:hidden;position:relative;background:#26292b}.poih img{width:100%;max-height:220px;object-fit:cover;display:block}
+.poih a{position:absolute;right:6px;bottom:6px;font-size:10.5px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;text-decoration:none;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poitag{display:flex;gap:6px;flex-wrap:wrap}.poitag span{font-size:12px;padding:3px 9px;border-radius:999px;background:#33373a;color:#f4f1ea}.poitag span:first-child{color:#fff;font-weight:700}
+.poin{margin:8px 0 2px;font:700 28px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}
+#poiTx{margin:10px 0 2px;font-size:14px;line-height:1.45}.poicr{margin:0!important;font-size:12px!important}
+#camino{margin:10px 0 4px}.camh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.camh b{font-size:16px}.camh small{font-size:12.5px;color:var(--mut)}
+.camr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px 0 4px}.camr::-webkit-scrollbar{display:none}
+.camr button{flex:none;width:136px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;color:inherit;font:inherit;min-height:64px}
+.camr small{font-size:11px;font-weight:700}.camr b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.camr i{font-style:normal;font-size:11.5px;color:var(--mut)}
+</style>
 <div id="mapbox">
 <svg id="map" role="img" aria-label="Mapa de la República Mexicana"></svg>
 <div id="loadmsg">Cargando el mapa de los 32 estados…</div>
@@ -1872,24 +1936,7 @@ function renderPanel(){
     ${top.length?`<div class="card"><b>Dónde más has rodado</b><div class="mini">${top.slice(0,6).map(([c,o])=>`<span><span class="dot" style="background:${SCOL[c]}"></span>${ST[c]}: <b>${fmt1(o.tot)} km</b></span><span class="t" style="width:90px"><i style="width:${o.tot/mx*100}%;background:${SCOL[c]}"></i></span>`).join('')}</div></div>`:''}
     <p class="lab" style="margin:6px 0 0">Toca un estado para ver su ficha.</p>`;
     $('#hOn').onclick=()=>{heat=!heat;render()};
-  }else if(mode=='visitar'){
-    if(document.activeElement&&document.activeElement.id=='vQ'){vListRender();return}
-    const ws=Object.entries(S.wish);const mp=missingPM();const tot=PRE.filter(x=>x.k=='pm').length,done=tot-mp.length,nearN=mp.filter(x=>x.near).length;
-    if(!vTab)vTab=ws.length?'lista':'pm';
-    const sts=[...new Set(mp.map(x=>x.s))].sort((a,b)=>(ST[a]||'').localeCompare(ST[b]||'','es'));
-    p.innerHTML=`<div class="vsum"><div><b>${done}</b> de ${tot} Pueblos Mágicos visitados${nearN?` · <span class="vnear">${nearN} cerca de tus rutas</span>`:''}</div><div class="vbar"><i style="width:${done/tot*100}%"></i></div></div>
-    <div class="vtabs" role="tablist"><button role="tab" data-v="lista" aria-selected="${vTab=='lista'}">★ Mi lista <span>${ws.length}</span></button><button role="tab" data-v="pm" aria-selected="${vTab=='pm'}">Pueblos Mágicos que me faltan <span>${mp.length}</span></button></div>
-    ${vTab=='pm'?`<div class="vctl"><input id="vQ" type="search" placeholder="Buscar pueblo…" value="${esc(vQ)}" autocomplete="off" aria-label="Buscar Pueblo Mágico"><select id="vSt" aria-label="Estado"><option value="">Todos los estados</option>${sts.map(c=>`<option value="${c}"${vSt==c?' selected':''}>${esc(ST[c]||c)}</option>`).join('')}</select>
-      <div class="pf"><button data-o="near" aria-pressed="${vSort=='near'}">Más cerca de mis rutas</button><button data-o="az" aria-pressed="${vSort=='az'}">A–Z</button></div></div>`:''}
-    <div id="vList" class="vlist"></div>
-    <div class="vfoot"><label class="vchk"><input type="checkbox" id="vPM" ${showPM?'checked':''}> Mostrar en el mapa</label><span class="lab"><i class="lg lg1"></i>te falta <i class="lg lg2"></i>cerca de tus rutas <i class="lg lg3">★</i>en tu lista</span></div>
-    <div class="btns"><button id="vAdd">+ Agregar otro lugar (tocando el mapa)</button><button id="vMark">Marcar un lugar visitado</button></div>`;
-    p.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{vTab=b.dataset.v;renderPanel()});
-    p.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{vSort=b.dataset.o;renderPanel()});
-    if($('#vQ')){$('#vQ').oninput=e=>{vQ=e.target.value;vListRender()};$('#vSt').onchange=e=>{vSt=e.target.value;vListRender()}}
-    $('#vPM').onchange=e=>{showPM=e.target.checked;render()};$('#vMark').onclick=startPlacing;
-    $('#vAdd').onclick=()=>{$('#hint').textContent='Toca en el mapa el lugar que quieres visitar.';$('#mapbox').scrollIntoView({behavior:'smooth',block:'start'})};
-    vListRender();
+  }else if(mode=='visitar'){pvRender(p)
   }else p.innerHTML='';
 }
 let vTab='',vQ='',vSt='',vSort='near';
@@ -1977,7 +2024,7 @@ const LGc=()=>(S.cfg&&S.cfg.logros)||{};
 const SELF=()=>((S.cfg&&S.cfg.selfies)||{}).m||{};
 const roadDone=rd=>{const hit=rd.cp.map(p=>wasNear(p.lon,p.lat,p.n=='Paso del Águila'?2.5:3));const man=!!(LGc().m||{})[rd.id];return {hit,man,ok:man||hit.every(Boolean),v:man?rd.cp.length:hit.filter(Boolean).length}};
 const PMALL=()=>PRE.filter(p=>p.k=='pm');
-const LCAT={all:'Todos',car:'Carreteras',pm:'Pueblos Mágicos',sel:'Selfies',camp:'Acampadas',lug:'Lugares',km:'Kilómetros'};
+const LCAT={all:'Todos',car:'Carreteras',pm:'Pueblos Mágicos',sit:'Sitios',sel:'Selfies',camp:'Acampadas',lug:'Lugares',km:'Kilómetros'};
 let LF='all';
 function logros(){
   const rt=Object.values(S.routes),st=Object.keys(S.states).filter(c=>ST[c]);
@@ -2001,6 +2048,12 @@ function logros(){
   [[1,'Primera acampada'],[5,'5 noches de campamento'],[10,'10 acampadas'],[25,'25 acampadas'],[50,'Nómada: 50 acampadas']].forEach(([g,t])=>add('camp',t,'Acampadas registradas',camps.length,g,'⛺'));
   add('camp','Campista viajero','Acampar en 5 estados distintos',new Set(camps.map(p=>p.st).filter(Boolean)).size,5,'🏕️');
   add('camp','Campista de todo el año','Acampar en las 4 estaciones',new Set(camps.map(p=>{const m=+(p.d||'').slice(5,7);return m?['inv','pri','pri','pri','ver','ver','ver','oto','oto','oto','inv','inv'][(m+10)%12]:''}).filter(Boolean)).size,4,'🌗');
+  // sitios turísticos (pasaporte de sitios)
+  {const P=pvStats(),nA=Object.values(S.places).filter(p=>p.k=='arqueo').length+pvSitesMatch(/arqueol|ruinas|pir[aá]mide/i),nW=Object.values(S.places).filter(p=>p.k=='agua').length+pvSitesMatch(/cascada|lago|laguna|poza|r[ií]o/i);
+  [[1,'Primer sitio turístico'],[10,'10 sitios turísticos'],[25,'25 sitios turísticos'],[50,'50 sitios turísticos'],[100,'100 sitios turísticos']].forEach(([g,t])=>add('sit',t,'Sitios de «Qué ver» y lugares turísticos visitados',P.sit+P.tur,g,'ST'));
+  [[1,'Primera zona arqueológica'],[5,'5 zonas arqueológicas'],[10,'10 zonas arqueológicas']].forEach(([g,t])=>add('sit',t,'Zonas arqueológicas visitadas',nA,g,'ZA'));
+  [[1,'Primera cascada o lago'],[5,'5 cascadas y lagos'],[10,'10 cascadas y lagos']].forEach(([g,t])=>add('sit',t,'Cascadas, lagos y pozas visitados',nW,g,'AG'));
+  [[10,'10 fotos de sitios'],[50,'50 fotos de sitios'],[100,'100 fotos de sitios']].forEach(([g,t])=>add('sit',t,'Fotos subidas a tus álbumes de pueblos',P.fotos,g,'FT'))}
   // lugares
   [[5,'5 estados'],[10,'10 estados'],[20,'20 estados'],[32,'Las 32 entidades']].forEach(([g,t])=>add('lug',t,'Estados recorridos',st.length,g,'MX'));
   for(const [n,l] of Object.entries(REG))add('lug',n,'Todos sus estados',l.filter(c=>S.states[c]).length,l.length,'RG');
@@ -2030,7 +2083,7 @@ function logros(){
   return L;
 }
 const medal_old=(ic,ok)=>{const emo=/[^\x00-\x7f]/.test(ic);return `<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M18 2h8l4 14h-8zM30 2h8l-4 14h-8z" fill="${ok?'#0e5468':'#999'}"/><circle cx="28" cy="34" r="19" fill="${ok?'#f5c518':'#ccc'}" stroke="${ok?'#b8860b':'#999'}" stroke-width="3"/><text x="28" y="${emo?36:35}" text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="${emo?19:15}" fill="${ok?'#5a3d00':'#666'}">${ic}</text></svg>`};
-const PCOL={car:['#0f6b3a','#f4f1ea','#ffc61a'],pm:['#c4006b','#fff','#ffd1e8'],sel:['#1f7fa0','#fff','#bfe6f2'],camp:['#2e7d32','#f4f1ea','#c8e6c9'],lug:['#2d5fb0','#fff','#cfe0ff'],km:['#ffc61a','#1c1e1f','#1c1e1f']};
+const PCOL={sit:['#0e7a6e','#fff','#c6f0ea'],car:['#0f6b3a','#f4f1ea','#ffc61a'],pm:['#c4006b','#fff','#ffd1e8'],sel:['#1f7fa0','#fff','#bfe6f2'],camp:['#2e7d32','#f4f1ea','#c8e6c9'],lug:['#2d5fb0','#fff','#cfe0ff'],km:['#ffc61a','#1c1e1f','#1c1e1f']};
 // parche bordado: forma según el tipo de logro, costura punteada y su ícono
 const medal=(ic,ok,cat)=>{const c=PCOL[cat]||PCOL.km,emo=/[^\x00-\x7f]/.test(ic);const f=ok?c[0]:'none',fg=ok?c[1]:'#8a8f93',st=ok?c[2]:'#6b7072';
   const sh=cat=='car'?['M28 3l22 8v16c0 13-9 21-22 27C15 48 6 40 6 27V11z','M28 9l16 6v12c0 10-7 16-16 21-9-5-16-11-16-21V15z']:cat=='km'||cat=='sel'?['M8 6h40a4 4 0 0 1 4 4v36a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z','M12 11h32a2 2 0 0 1 2 2v30a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2z']:['M28 3a25 25 0 1 1 0 50a25 25 0 1 1 0-50z','M28 9a19 19 0 1 1 0 38a19 19 0 1 1 0-38z'];
@@ -2707,7 +2760,7 @@ async function glEnsure(){
     if(PL.stops.every(Boolean))readyHint();else{const j=PL.stops.findIndex(s=>!s);if(j>=0){PL.pick=j;planUI();$('#hint').textContent='Ahora toca en el mapa el '+(j==PL.stops.length-1?'destino':'punto de la parada '+j)+'.'}}});
   // todos los lugares turísticos (se ven al acercar)
   poiLoad().then(()=>glPois([]));
-  mxpLayers();
+  mxpLayers();glRelief();
   return glMap}
 async function glPois(near){if(!glMap||!glMap.getSource('pois'))return;const all=await poiLoad();POIALL=all;const nearIds=new Set(near.map(p=>p.id));
   const extra=near.filter(p=>p.c=='pm');
@@ -2716,9 +2769,10 @@ async function glPois(near){if(!glMap||!glMap.getSource('pois'))return;const all
 function poiPopup(p,xy){const C=PCAT[p.c]||['📍','Lugar'];
   const info=p.c=='pm'&&PMI[p.n];
   const html=`<div class="pop"><b>${C[0]} ${esc(p.n)}</b><small>${esc(C[1])}</small>${p.d?`<p>${esc(p.d)}</p>`:''}${info?`<p>${esc(info[0])}</p>`:''}
-    <div class="popb"><button data-addstop="1">+ Agregar como parada</button><button data-vis="1">✓ Lo visité</button>${p.w?`<a href="https://es.wikipedia.org/wiki/${encodeURIComponent(p.w)}" target="_blank" rel="noopener">Wikipedia</a>`:''}</div></div>`;
+    <div class="popb"><button data-addstop="1">+ Agregar como parada</button><button data-vis="1">✓ Lo visité</button><button data-mas="1">Más info</button>${p.w?`<a href="https://es.wikipedia.org/wiki/${encodeURIComponent(p.w)}" target="_blank" rel="noopener">Wikipedia</a>`:''}</div></div>`;
   if(glPopup)glPopup.remove();glPopup=new maplibregl.Popup({offset:10,maxWidth:'260px'}).setLngLat(xy).setHTML(html).addTo(glMap);
   glPopup.getElement().querySelector('[data-addstop]').onclick=()=>{addStop({n:p.n,lon:xy[0],lat:xy[1]});glPopup.remove()};
+  glPopup.getElement().querySelector('[data-mas]').onclick=()=>{glPopup.remove();poiSheet(Object.assign({},p,{x:+xy[0],y:+xy[1]}))};
   glPopup.getElement().querySelector('[data-vis]').onclick=()=>{glPopup.remove();placeSheet({lon:+(+xy[0]).toFixed(5),lat:+(+xy[1]).toFixed(5),st:stateAt(xy),n:p.n,k:poiKind(p.c)})}}
 function addStop(s){const had=!!(PL.res||PL.sel);const st=PL.stops;if(!st[0]){st[0]=s}else if(!st[st.length-1]){st[st.length-1]=s}else st.splice(st.length-1,0,s);PL.res=null;planUI();planDraw();if(had&&st.every(Boolean))planGo();else readyHint();toast(s.n+' agregado a la ruta')}
 let glMk=[];
@@ -2976,7 +3030,7 @@ async function navStart(R){if(!navigator.geolocation){toast('Este dispositivo no
 }
 function navFix(pos){if(!NV.on)return;const c=pos.coords,p=[c.longitude,c.latitude],acc=c.accuracy||50,now=pos.timestamp||Date.now();
   let sp=c.speed!=null&&c.speed>=0?c.speed*3.6:(NV.last?Math.min(250,kmXY(NV.last.p,p)/Math.max(.0003,(now-NV.last.t)/3600000)):0);sp=NV.spd==null?sp:NV.spd*.5+sp*.5;NV.spd=sp;
-  if(!NV.track.length||kmXY(NV.track[NV.track.length-1],p)>0.012)NV.track.push([+p[0].toFixed(6),+p[1].toFixed(6),now,c.altitude!=null?Math.round(c.altitude):null]);navPersist();try{repNear(p)}catch(e){}
+  if(!NV.track.length||kmXY(NV.track[NV.track.length-1],p)>0.012)NV.track.push([+p[0].toFixed(6),+p[1].toFixed(6),now,c.altitude!=null?Math.round(c.altitude):null]);navPersist();try{repNear(p)}catch(e){}try{nearWish(p)}catch(e){}
   let s=nvSnap(p,false);if(!s||s.d>250)s=nvSnap(p,true)||s;
   const off=s.d>Math.max(50,Math.min(120,acc*1.3));NV.off=off?NV.off+1:0;if(NV.off>=3)nvReroute(p);
   if(!off&&s.km>=NV.km-0.05){NV.idx=s.i;NV.km=s.km;NV.pt=s.pt}
@@ -3397,7 +3451,7 @@ function mxpLayers(){const m=glMap;if(!m||m.getLayer('mxp'))return;
 function mxpChips(){const box=$('#mapbox');let c=$('#mxpChips');if(!c){box.insertAdjacentHTML('beforeend','<div id="mxpChips" role="group" aria-label="Lugares en el mapa"></div>');c=$('#mxpChips')}
   c.innerHTML=Object.entries(MXP).map(([k,v])=>`<button type="button" data-mx="${k}" aria-pressed="${MXPON.includes(k)}"><i style="background:${v.c}"></i>${v.l}</button>`).join('');
   c.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{const k=b.dataset.mx;MXPON=MXPON.includes(k)?MXPON.filter(x=>x!=k):MXPON.concat(k);try{localStorage.setItem('mmm.mxp',JSON.stringify(MXPON))}catch(e){}
-    try{glMap.setFilter('mxp',mxpFilter(false));glMap.setFilter('mxp-food',mxpFilter(true))}catch(e){}mxpChips()})}
+    try{glMap.setFilter('mxp',mxpFilter(false));glMap.setFilter('mxp-food',mxpFilter(true))}catch(e){}mxpChips()});curChips()}
 function mxpPopup(p,xy){const cat=MXP[mxpCat(p)]||{l:'Lugar'};const n=mxpName(p)||cat.l;const sub=MXPSUB[p.subclass]||MXPSUB[p.class]||cat.l;
   const html=`<div class="pop"><b>${esc(n)}</b><small>${esc(sub)}</small>
    <div class="popb"><button data-a="stop">+ Agregar a la ruta</button><button data-a="vis">✓ Lo visité</button>
@@ -3489,7 +3543,8 @@ function bmDur(r){return r.stats&&(r.stats.tMov||r.stats.tTot)}
 /* quién se esconde: el mapa de arriba solo se quita en la Bitácora del celular */
 function bmSync(){try{
   const mb=$('#mapbox'),pl=$('#plan');const plan=pl&&!pl.hidden;
-  const base=bmNarrow.matches&&!plan&&!edit&&!placing&&!mb.classList.contains('navon')&&!mb.classList.contains('glon');const on=base&&mode=='rutas',eo=base&&mode=='estados';
+  const base=bmNarrow.matches&&!plan&&!edit&&!placing&&!mb.classList.contains('navon')&&!mb.classList.contains('glon');const on=base&&mode=='rutas',eo=base&&mode=='estados',vo=base&&mode=='visitar';
+  if(document.body.classList.contains('vmode')!=vo)document.body.classList.toggle('vmode',vo);
   if(document.body.classList.contains('bmode')!=on)document.body.classList.toggle('bmode',on);
   if(document.body.classList.contains('emode')!=eo)document.body.classList.toggle('emode',eo);
 }catch(e){}}
@@ -3946,6 +4001,314 @@ async function epShare(c){const cv=document.createElement('canvas');cv.width=108
   let file=null;try{file=new File([blob],name,{type:'image/png'})}catch(e){}
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:txt});return}catch(e){if(e&&e.name=='AbortError')return}}
   emClose();bmShareSheet(blob,name,txt)}
+
+/* ---------- Por visitar: pueblos, fotos de sitios, descubrir, propuestas ---------- */
+var PV={sel:new Set(),selOn:false,vf:'rec',df:'near',prop:null,propT:0,desK:'',des:null,camK:'',cam:null};
+var PVT=[['por','POR VISITAR'],['vis','VISITADOS'],['fot','FOTOS'],['des','DESCUBRIR']];
+var PVG=['linear-gradient(135deg,#e4007c,#ff7a1a)','linear-gradient(135deg,#0e5468,#3fcf86)','linear-gradient(135deg,#6b3a12,#e0a15f)','linear-gradient(135deg,#1a5fd6,#5ea8ff)','linear-gradient(135deg,#8e44ad,#e4007c)'];
+var PVCAT={near:['Cerca de mis rutas',null],agua:['Agua',['cascada','lago','rio','termal','playa']],arq:['Ruinas',['arqueologia']],nat:['Naturaleza',['monte','volcan','canon','cueva','parque','mirador']],cul:['Museos y templos',['museo','templo']]};
+function pvGrad(n){let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))>>>0;return PVG[h%PVG.length]}
+function SIT(){const o=(S.cfg&&S.cfg.sitios)||{};return {v:o.v||{},x:o.x||{}}}
+function pvSites(pm){const info=PMI[pm]||[];return info.slice(1).concat(SIT().x[pm]||[])}
+function sitGet(pm,s){return SIT().v[pm+'|'+s]}
+function sitPut(pm,s,o){const O=SIT();const v=Object.assign({},O.v);if(o)v[pm+'|'+s]=o;else delete v[pm+'|'+s];write('cfg','sitios',{v,x:O.x})}
+function pvStats(){const v=SIT().v;const vs=Object.values(v).filter(Boolean);const sit=vs.filter(o=>o.t).length,fotos=vs.reduce((a,o)=>a+(o.f||[]).length,0);
+  const tur=Object.values(S.places).filter(p=>['agua','arqueo','turismo'].includes(p.k)).length;const conF=vs.filter(o=>o.t&&(o.f||[]).length).length;
+  return {sit,fotos,tur,pts:sit*10+conF*5+tur*15}}
+function pvSitesMatch(re){const v=SIT().v;return Object.keys(v).filter(k=>v[k]&&v[k].t&&re.test(k.split('|')[1]||'')).length}
+var PVSECO=['SON','CHH','COA','NLE','DUR','ZAC','BCN','BCS'],PVALT=['AGU','GUA','QUE','HID','MEX','CMX','MOR','PUE','TLA','MIC','JAL'];
+function epoca(s,lon,k){
+  if(k=='agua')return 'Temporada de lluvias (julio a octubre): es cuando lleva más agua. En secas (marzo a mayo) puede bajar mucho. En lluvias revisa cómo está el camino antes de ir.';
+  if(PVSECO.includes(s)||(s=='SLP'&&lon<-99.6))return 'De octubre a abril. En verano el calor pasa de 40 °C en las zonas bajas y en invierno las noches de la sierra son muy frías.';
+  if(PVALT.includes(s))return 'De octubre a mayo, en temporada seca. De junio a septiembre llueve casi a diario por la tarde; en diciembre y enero las noches son frías.';
+  return 'De noviembre a marzo. De junio a octubre es temporada de lluvias y huracanes, y abril y mayo son muy calurosos.'}
+function pvTile(n){return `<span class="pvt" style="background:${pvGrad(n)}" aria-hidden="true">${esc(String(n).slice(0,2).toUpperCase())}</span>`}
+
+function pvRender(p){if((document.activeElement||{}).id=='vQ'){vListRender();return}
+  if(!['por','vis','fot','des'].includes(vTab))vTab='por';
+  const tot=PMALL().length,done=PMALL().filter(visitedPM).length,ws=Object.keys(S.wish).length,near=missingPM().filter(x=>x.near).length,st=pvStats(),C=2*Math.PI*42;
+  p.innerHTML=`<div class="eph pvh"><svg width="86" height="86" viewBox="0 0 100 100" role="img" aria-label="${done} de ${tot} Pueblos Mágicos"><circle cx="50" cy="50" r="42" fill="none" stroke="#33373a" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#e4007c" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(done/tot*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="52" text-anchor="middle" fill="#f4f1ea" style="font:700 28px 'Barlow Condensed',sans-serif">${done}</text><text x="50" y="69" text-anchor="middle" fill="#a9aea9" style="font:500 12px Barlow,sans-serif">de ${tot}</text></svg>
+    <div class="ephx"><b>Pueblos Mágicos</b><span>${ws} en tu lista · ${near} cerca de tus rutas</span><span class="y">${st.sit+st.tur} sitio${st.sit+st.tur==1?'':'s'} · ${st.fotos} foto${st.fotos==1?'':'s'} · ${fmt(st.pts)} puntos</span></div>
+    <button type="button" class="pri pvmb" id="pvMap">Mapa</button></div>
+  <div class="pvtabs" role="tablist" aria-label="Por visitar">${PVT.map(([k,t])=>`<button type="button" role="tab" data-pv="${k}" aria-selected="${vTab==k}">${t}</button>`).join('')}</div><div id="pvBody"></div>`;
+  p.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{vTab=b.dataset.pv;renderPanel()});$('#pvMap').onclick=()=>vmOpen();
+  ({por:pvPor,vis:pvVis,fot:pvFot,des:pvDes})[vTab]()}
+
+/* ----- por visitar ----- */
+function pvRowW(i,w){const n=nearRoutes(w,30);
+  return `<div class="pvr">${PV.selOn?`<input type="checkbox" class="pvck" data-ck="${esc(i)}" ${PV.sel.has(i)?'checked':''} aria-label="Elegir ${esc(w.n)}">`:''}<button type="button" class="pvn" data-w="${esc(i)}">${pvTile(w.n)}<span><b>${esc(w.n)}</b><small>${w.k=='pm'?'Pueblo Mágico':(PK[w.k]?PK[w.k].l:'Lugar')}${ST[w.s]?' · '+esc(ST[w.s]):''}</small>${n?`<i>a ${fmt(n.d)} km de tu ruta</i>`:''}</span></button><button type="button" class="pvpl" data-wp="${esc(i)}">Planear</button></div>`}
+function pvRowP(x){const inW=!!S.wish[wid(x)];const info=PMI[x.n];
+  return `<div class="pvr"><button type="button" class="pvn" data-n="${esc(x.n)}">${pvTile(x.n)}<span><b>${esc(x.n)}</b><small>${esc(ST[x.s]||'')}${info&&info[1]?' · '+esc(info[1]):''}</small>${x.near?`<i>a ${fmt(x.dist)} km de ${x.rid&&S.routes[x.rid]?'«'+esc(S.routes[x.rid].n)+'»':'tu ruta'}</i>`:''}</span></button><button type="button" class="vstar" data-s="${esc(x.n)}" aria-pressed="${inW}" aria-label="${inW?'Quitar de':'Agregar a'} mi lista">${inW?'★':'☆'}</button></div>`}
+function pvPor(){const b=$('#pvBody');const ws=Object.entries(S.wish).sort((a,c)=>(c[1].t||0)-(a[1].t||0));const mp=missingPM();
+  const near=mp.filter(x=>x.near&&!S.wish[wid(x)]).sort((a,c)=>a.dist-c.dist).slice(0,6);
+  const sts=[...new Set(mp.map(x=>x.s))].sort((a,c)=>(ST[a]||'').localeCompare(ST[c]||'','es'));
+  b.innerHTML=`<div class="pvsec"><b>En tu lista</b><span>${ws.length}</span>${ws.length>1?`<button type="button" class="pvlink" id="pvMulti">${PV.selOn?'Cancelar':'Ruta con varios'}</button>`:''}</div>
+    ${PV.selOn?'<p class="lab pvhelp">Elige de 2 a 4 lugares y te armo una sola ruta que pase por todos.</p>':''}
+    ${ws.length?ws.map(([i,w])=>pvRowW(i,w)).join(''):'<div class="vempty"><b>Tu lista está vacía</b><p>Toca ☆ en los pueblos que te faltan o «A por visitar» en Descubrir. Cuando pases por ahí, sale solo de la lista.</p></div>'}
+    ${PV.selOn?`<button type="button" class="pri pvgo" id="pvGoM"${PV.sel.size<2?' disabled':''}>Armar ruta con ${PV.sel.size} lugar${PV.sel.size==1?'':'es'}</button>`:''}
+    ${near.length?`<div class="pvsec"><b>Te quedan cerca</b><span>sin visitar</span></div>${near.map(pvRowP).join('')}`:''}
+    <div class="pvsec"><b>Todos los que te faltan</b><span>${mp.length}</span></div>
+    <div class="vctl"><input id="vQ" type="search" placeholder="Buscar pueblo…" value="${esc(vQ)}" autocomplete="off" aria-label="Buscar Pueblo Mágico"><select id="vSt" aria-label="Estado"><option value="">Todos los estados</option>${sts.map(c=>`<option value="${c}"${vSt==c?' selected':''}>${esc(ST[c]||c)}</option>`).join('')}</select></div>
+    <div class="pf"><button data-o="near" aria-pressed="${vSort=='near'}">Más cerca de mis rutas</button><button data-o="az" aria-pressed="${vSort=='az'}">A–Z</button></div>
+    <div id="vList" class="vlist"></div>`;
+  b.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{vSort=x.dataset.o;renderPanel()});
+  $('#vQ').oninput=e=>{vQ=e.target.value;vListRender()};$('#vSt').onchange=e=>{vSt=e.target.value;vListRender()};
+  const m=$('#pvMulti');if(m)m.onclick=()=>{PV.selOn=!PV.selOn;PV.sel.clear();renderPanel()};
+  const g=$('#pvGoM');if(g)g.onclick=pvMultiGo;
+  b.onclick=e=>{const t=e.target;if(t.closest('#vList'))return;
+    const ck=t.closest('[data-ck]');if(ck){const i=ck.dataset.ck;if(ck.checked){if(PV.sel.size>=4){ck.checked=false;toast('Máximo 4 lugares por ruta');return}PV.sel.add(i)}else PV.sel.delete(i);const gg=$('#pvGoM');if(gg){gg.disabled=PV.sel.size<2;gg.textContent='Armar ruta con '+PV.sel.size+' lugar'+(PV.sel.size==1?'':'es')}return}
+    const w=t.closest('[data-w]');if(w){const o=S.wish[w.dataset.w];if(!o)return;const pm=o.k=='pm'&&PRE.find(q=>q.k=='pm'&&nn(q.n)==nn(o.n));if(pm)pmSheet(Object.assign({},pm,missingPM().find(x=>x.n==pm.n)||{}));else wishSheet(Object.assign({id:w.dataset.w},o));return}
+    const wp=t.closest('[data-wp]');if(wp){const o=S.wish[wp.dataset.wp];if(o)planTo(o);return}
+    const n=t.closest('[data-n]');if(n){const x=missingPM().find(q=>q.n==n.dataset.n);if(x)pmSheet(x);return}
+    const s=t.closest('.pvr [data-s]');if(s){const x=missingPM().find(q=>q.n==s.dataset.s);if(!x)return;if(S.wish[wid(x)])write('wish',wid(x),null);else addWish(x)}};
+  vListRender()}
+// varios pueblos en una sola ruta: empieza por el más alejado del centro y sigue por el más cercano
+function pvMultiGo(){const ws=[...PV.sel].map(i=>S.wish[i]).filter(Boolean);if(ws.length<2)return;
+  const cx=ws.reduce((a,w)=>a+w.lon,0)/ws.length,cy=ws.reduce((a,w)=>a+w.lat,0)/ws.length;const rest=ws.slice().sort((a,b)=>kmXY([b.lon,b.lat],[cx,cy])-kmXY([a.lon,a.lat],[cx,cy]));
+  const ord=[rest.shift()];while(rest.length){const l=ord[ord.length-1];rest.sort((a,b)=>kmXY([a.lon,a.lat],[l.lon,l.lat])-kmXY([b.lon,b.lat],[l.lon,l.lat]));ord.push(rest.shift())}
+  PV.selOn=false;PV.sel.clear();close();PL.open=true;PL.sel=null;PL.res=null;PL.stops=[null].concat(ord.map(w=>({n:w.n,lon:w.lon,lat:w.lat})));PL.pick=0;
+  $('#hint').textContent='Elige de dónde sales: escríbelo o tócalo en el mapa.';planUI();planDraw();try{$('#plan').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}readyHint()}
+
+/* ----- visitados y fotos ----- */
+function pvVisited(){const pl=Object.values(S.places);return PMALL().filter(visitedPM).map(p=>{const pc=pl.find(x=>nn(x.n)==nn(p.n)&&kmXY([x.lon,x.lat],[p.lon,p.lat])<6);
+  const ss=pvSites(p.n);const ok=ss.filter(s=>(sitGet(p.n,s)||{}).t).length;const fs=ss.flatMap(s=>(sitGet(p.n,s)||{}).f||[]);return {p,d:pc&&pc.d||'',ss:ss.length,ok,fs}})}
+function pvCovers(box){box.querySelectorAll('[data-cov]').forEach(el=>{const f=el.dataset.cov;if(f&&typeof getFoto=='function'&&db)getFoto(f).then(u=>{if(u)el.style.backgroundImage=`linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.55)),url("${u}")`}).catch(()=>{})})}
+function pvVis(){const b=$('#pvBody');let L=pvVisited();const sin=L.filter(x=>!x.fs.length).length;
+  if(PV.vf=='sin')L=L.filter(x=>!x.fs.length);
+  L.sort(PV.vf=='est'?(a,c)=>(ST[a.p.s]||'').localeCompare(ST[c.p.s]||'','es')||a.p.n.localeCompare(c.p.n,'es'):(a,c)=>(c.d||'').localeCompare(a.d||'')||a.p.n.localeCompare(c.p.n,'es'));
+  b.innerHTML=`<div class="epf">${[['rec','Recientes'],['est','Por estado'],['sin','Sin fotos · '+sin]].map(([k,t])=>`<button type="button" data-vf="${k}" aria-pressed="${PV.vf==k}">${t}</button>`).join('')}</div>`+
+    (L.length?`<div class="pvg">${L.map(x=>`<button type="button" class="pvc" data-al="${esc(x.p.n)}"><span class="pvcv" style="background:${pvGrad(x.p.n)}" data-cov="${x.fs[0]||''}"><em>${x.fs.length} foto${x.fs.length==1?'':'s'}</em><i>VISITADO</i></span><b>${esc(x.p.n)}</b><small>${esc(ST[x.p.s]||'')}${x.d?' · '+esc(epFecha(x.d).toLowerCase()):''}</small>${x.ss?`<span class="epb"><span><i style="width:${Math.round(x.ok/x.ss*100)}%;background:#3fcf86"></i></span><em>${x.ok}/${x.ss} sitios</em></span>`:''}</button>`).join('')}</div>`
+      :`<div class="vempty"><b>${PV.vf=='sin'?'Todos tus pueblos tienen fotos':'Aún no visitas Pueblos Mágicos'}</b><p>${PV.vf=='sin'?'¡Bien hecho!':'Se marcan solos cuando tus rodadas pasan por ellos, o con + → «Marcar lugar».'}</p></div>`);
+  b.querySelectorAll('[data-vf]').forEach(x=>x.onclick=()=>{PV.vf=x.dataset.vf;pvVis()});b.querySelectorAll('[data-al]').forEach(x=>x.onclick=()=>pvAlbum(x.dataset.al));pvCovers(b)}
+function pvFot(){const b=$('#pvBody');const L=pvVisited();const con=L.filter(x=>x.fs.length).sort((a,c)=>c.fs.length-a.fs.length),sin=L.filter(x=>!x.fs.length);const st=pvStats();
+  b.innerHTML=`<p class="pvsum"><b>Tu álbum:</b> ${st.fotos} foto${st.fotos==1?'':'s'} en ${con.length} pueblo${con.length==1?'':'s'} · ${st.sit} sitio${st.sit==1?'':'s'} de «Qué ver» visitados</p>
+    ${con.map(x=>`<button type="button" class="pvfa" data-al="${esc(x.p.n)}"><span class="pvfh"><b>${esc(x.p.n)}</b><small>${x.fs.length} foto${x.fs.length==1?'':'s'} · ${x.ok}/${x.ss} sitios</small></span><span class="pvft">${x.fs.slice(0,4).map(f=>`<span data-cov="${f}" style="background:${pvGrad(f)}"></span>`).join('')}</span></button>`).join('')}
+    ${sin.length?`<div class="pvsec"><b>Agrega fotos de tu visita</b><span>${sin.length}</span></div>${sin.map(x=>`<button type="button" class="pvn pvn2" data-al="${esc(x.p.n)}">${pvTile(x.p.n)}<span><b>${esc(x.p.n)}</b><small>${esc(ST[x.p.s]||'')} · ${x.ss} sitios para fotografiar</small></span></button>`).join('')}`:''}
+    ${!L.length?'<div class="vempty"><b>Aquí vivirá tu álbum</b><p>Cuando visites un Pueblo Mágico podrás subir fotos de cada sitio turístico que conozcas.</p></div>':''}`;
+  b.querySelectorAll('[data-al]').forEach(x=>x.onclick=()=>pvAlbum(x.dataset.al));pvCovers(b)}
+
+function pvAlbum(n){const p=PRE.find(x=>x.k=='pm'&&x.n==n);if(!p)return;const vis=visitedPM(p);const info=PMI[n]||[];const ss=pvSites(n);const share=!!(SOC().fotosCom);
+  const okN=ss.filter(s=>(sitGet(n,s)||{}).t).length;const cov=ss.flatMap(s=>(sitGet(n,s)||{}).f||[])[0]||'';
+  sh.innerHTML=`<div class="pva" style="background:${pvGrad(n)}" data-cov="${cov}"><div><h3>${esc(n)}</h3><span>${esc(ST[p.s]||'')} · ${vis?'visitado':'aún no lo visitas'}</span></div>${vis?'<i>VISITADO</i>':''}</div>
+  ${info[0]?`<p class="pvd">${esc(info[0])}</p>`:''}
+  <p class="pve"><b>Mejor época para ir:</b> ${esc(epoca(p.s,p.lon,''))}</p>
+  <div class="pvsec"><b>Qué ver · ${okN} de ${ss.length}</b><button type="button" class="pvlink" id="pvaAdd">+ Agregar sitio</button></div>
+  <label class="pvchk"><input type="checkbox" id="pvaCom"${share?' checked':''}> Compartir mis fotos nuevas con la comunidad</label>
+  ${ss.map((s,i)=>{const o=sitGet(n,s)||{};return `<div class="pvs"><div class="pvs1"><button type="button" class="pvok${o.t?' on':''}" data-ok="${i}" aria-pressed="${!!o.t}" aria-label="${o.t?'Quitar':'Marcar'} ${esc(s)} como visitado">${o.t?'✓':''}</button><b>${esc(s)}</b><small>${(o.f||[]).length} foto${(o.f||[]).length==1?'':'s'}</small></div>
+    <div class="pvph">${(o.f||[]).map(f=>`<span class="ph"><img alt="Foto de ${esc(s)}" data-fid="${f}"><button type="button" data-rmf="${i}|${f}" aria-label="Quitar foto">×</button></span>`).join('')}<label class="add">+<input type="file" accept="image/*" multiple data-up="${i}" aria-label="Subir fotos de ${esc(s)}"></label></div></div>`}).join('')||'<p class="lab">Aún no hay sitios para este pueblo: agrega los que conozcas.</p>'}
+  <div class="pvsec"><b>Fotos de la comunidad</b><span id="pvcN"></span></div><div id="pvCom" class="pvph pvcom"><span class="lab">Cargando…</span></div>
+  <div class="btns">${vis?'':'<button class="pri" id="pvaPl">Planear ruta</button>'}<button id="fC">Cerrar</button></div>`;
+  sheet.classList.add('on');$('#fC').onclick=()=>{close();render()};const pl=$('#pvaPl');if(pl)pl.onclick=()=>planTo(p);
+  pvCovers(sh);sh.querySelectorAll('img[data-fid]').forEach(im=>{getFoto(im.dataset.fid).then(u=>{if(u)im.src=u});im.onclick=()=>{if(im.src){$('#lb img').src=im.src;$('#lb').hidden=false}}});
+  $('#pvaCom').onchange=e=>socSet({fotosCom:e.target.checked});
+  $('#pvaAdd').onclick=()=>{const t=(prompt('¿Qué sitio quieres agregar a '+n+'?')||'').trim().slice(0,60);if(!t)return;const O=SIT();const x=Object.assign({},O.x);x[n]=(x[n]||[]).filter(y=>y!=t).concat(t);write('cfg','sitios',{v:O.v,x});pvAlbum(n)};
+  sh.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const s=ss[+b.dataset.ok];const o=Object.assign({},sitGet(n,s)||{});if(o.t)delete o.t;else o.t=Date.now();sitPut(n,s,(o.t||(o.f||[]).length)?o:null);pvAlbum(n)});
+  sh.querySelectorAll('[data-rmf]').forEach(b=>b.onclick=()=>{const [i,f]=b.dataset.rmf.split('|');const s=ss[+i];const o=Object.assign({},sitGet(n,s)||{});o.f=(o.f||[]).filter(x=>x!=f);fotoDel(f);sitPut(n,s,(o.t||o.f.length)?o:null);pvAlbum(n)});
+  sh.querySelectorAll('[data-up]').forEach(inp=>inp.onchange=async()=>{const s=ss[+inp.dataset.up];const fs=[...inp.files];if(!fs.length)return;toast('Subiendo '+fs.length+' foto(s)…');const ids=[];
+    for(const f of fs){try{ids.push(await fotoUp(f));if($('#pvaCom')&&$('#pvaCom').checked)pvPubFoto(f,n,s)}catch(e){toast('No se pudo subir '+f.name)}}
+    const o=Object.assign({t:Date.now()},sitGet(n,s)||{});o.f=(o.f||[]).concat(ids);sitPut(n,s,o);if(ids.length)toast(ids.length+' foto(s) agregadas');pvAlbum(n)});
+  pvComLoad(n)}
+// fotos de la comunidad: copia ligera, visible para moteros aprobados; con 3 reportes se oculta
+async function pvPubFoto(f,pm,site){try{if(!ME)return;const d=await shrink(f,900,.66);if(!d||d.length>240000)return;
+  await FS.collection('fotospub').add({uid:ME.uid,name:comName(),pm,site:String(site).slice(0,60),d,t:Date.now(),rep:0})}catch(e){}}
+async function pvComLoad(n){const box=$('#pvCom');if(!box)return;let L=[];
+  try{const q=await FS.collection('fotospub').where('pm','==',n).limit(40).get();q.forEach(d=>L.push(Object.assign({id:d.id},d.data())))}catch(e){box.innerHTML='<span class="lab">Se ven al tener conexión.</span>';return}
+  L=L.filter(x=>(x.rep||0)<3||(ME&&x.uid==ME.uid)).sort((a,b)=>(b.t||0)-(a.t||0));if(!$('#pvCom'))return;
+  $('#pvcN').textContent=L.length?String(L.length):'';
+  box.innerHTML=L.length?L.map(x=>`<span class="ph"><img alt="Foto de ${esc(x.site||n)} por ${esc(x.name||'un motero')}" src="${x.d}"><small>${esc(x.name||'')} · ${esc(x.site||'')}</small>${ME&&(x.uid==ME.uid||isAdmin)?`<button type="button" data-cdel="${x.id}" aria-label="Borrar foto">×</button>`:`<button type="button" class="rep" data-crep="${x.id}" aria-label="Reportar foto">⚑</button>`}</span>`).join('')
+    :'<span class="lab">Aún nadie comparte fotos de este pueblo. ¡Sé el primero!</span>';
+  box.querySelectorAll('img').forEach(im=>im.onclick=()=>{$('#lb img').src=im.src;$('#lb').hidden=false});
+  box.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=async()=>{try{await FS.collection('fotospub').doc(b.dataset.cdel).delete();toast('Foto borrada');pvComLoad(n)}catch(e){toast('No se pudo borrar')}});
+  box.querySelectorAll('[data-crep]').forEach(b=>b.onclick=()=>pvReport('fotospub',b.dataset.crep,()=>pvComLoad(n)))}
+async function pvReport(col,id,done){if(!ME)return;if(!confirm('¿Reportar este contenido como inapropiado o falso? Con 3 reportes se oculta.'))return;
+  try{const r=FS.collection(col).doc(id);const bt=FS.batch();bt.set(r.collection('rep').doc(ME.uid),{t:Date.now()});bt.update(r,{rep:firebase.firestore.FieldValue.increment(1)});await bt.commit();toast('Gracias, lo revisaremos');done&&done()}
+  catch(e){toast('Ya lo habías reportado o no hay conexión')}}
+
+/* ----- descubrir: lugares cerca de tus rutas + sitios de la comunidad ----- */
+function pvRoutePts(){const out=[];for(const [id,r] of Object.entries(S.routes))for(const s of segsOf(r)){const st=Math.max(1,Math.floor(s.pts.length/80));for(let i=0;i<s.pts.length;i+=st)out.push([s.pts[i],id])}
+  const step=Math.max(1,Math.floor(out.length/700));return out.filter((x,i)=>i%step==0)}
+async function pvDesData(){const all=await poiLoad();const k=Object.keys(S.routes).length+':'+kmTotal().toFixed(0)+':'+all.length;if(PV.desK==k&&PV.des)return PV.des;
+  const pts=pvRoutePts();const out=[];
+  if(pts.length){let x0=180,x1=-180,y0=90,y1=-90;pts.forEach(([p])=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+    for(const q of all){if(q.c=='pm'||q.x<x0-.3||q.x>x1+.3||q.y<y0-.3||q.y>y1+.3)continue;let bd=1e9,rid=null;for(const [p,id] of pts){const d=kmXY(p,[q.x,q.y]);if(d<bd){bd=d;rid=id}}if(bd<=25)out.push(Object.assign({},q,{dist:bd,rid}))}}
+  out.sort((a,b)=>a.dist-b.dist);PV.desK=k;PV.des=out;return out}
+async function pvPropLoad(force){if(!ME||!FS)return [];if(!force&&PV.prop&&Date.now()-PV.propT<10*60e3)return PV.prop;
+  try{const q=await FS.collection('sitiosprop').limit(400).get();const L=[];q.forEach(d=>L.push(Object.assign({id:d.id},d.data())));PV.prop=L.filter(x=>(x.rep||0)<3||x.uid==ME.uid);PV.propT=Date.now()}catch(e){PV.prop=PV.prop||[]}return PV.prop}
+async function pvDes(){const b=$('#pvBody');b.innerHTML='<p class="lab">Buscando lugares cerca de tus rutas…</p>';
+  const [all,props]=await Promise.all([pvDesData(),pvPropLoad()]);if(vTab!='des'||!$('#pvBody'))return;
+  const cats=PVCAT[PV.df][1];const L=(cats?all.filter(p=>cats.includes(p.c)):all).slice(0,40);
+  const ok=props.filter(x=>(x.ok||0)>=3),pend=props.filter(x=>(x.ok||0)<3);
+  const card=p=>{const C=PCAT[p.c]||['','Lugar','#5e625f'];const inW=!!S.wish[wid({n:p.n,lat:p.y,lon:p.x})];
+    return `<div class="pvr"><button type="button" class="pvn" data-poi="${esc(p.id)}"><span class="pvt pvi" style="background:${C[2]}">${esc(C[1].slice(0,2).toUpperCase())}</span><span><b>${esc(p.n)}</b><small>${esc(C[1])}${ST[stateAt([p.x,p.y])]?' · '+esc(ST[stateAt([p.x,p.y])]):''}</small><i>a ${fmt(p.dist)} km de ${p.rid&&S.routes[p.rid]?'«'+esc(S.routes[p.rid].n)+'»':'tu ruta'}</i><em>Wikidata${p.w?' · Wikipedia':''}</em></span></button><button type="button" class="pvpl${inW?' on':''}" data-pw="${esc(p.id)}">${inW?'★ Lista':'+ Lista'}</button></div>`};
+  const pcard=x=>{const C=PCAT[x.c]||['','Lugar','#5e625f'];const mine=x.uid==ME.uid;
+    return `<div class="pvr"><button type="button" class="pvn" data-prop="${esc(x.id)}"><span class="pvt pvi" style="background:${C[2]}">${esc(C[1].slice(0,2).toUpperCase())}</span><span><b>${esc(x.n)}</b><small>${esc(C[1])}${ST[x.s]?' · '+esc(ST[x.s]):''}</small><em>${(x.ok||0)>=3?'Confirmado por '+x.ok+' moteros':mine?'Tu propuesta · '+(x.ok||0)+' de 3 confirmaciones':'Propuesto por '+esc(x.name||'un motero')+' · '+(x.ok||0)+' de 3'}</em></span></button>${!mine&&(x.ok||0)<3?`<button type="button" class="pvpl" data-conf="${esc(x.id)}">Confirmar</button>`:''}</div>`};
+  b.innerHTML=`<div class="pvpro"><div><b>¿Conoces un sitio que valga la rodada?</b><span>Propónlo: cuando 3 moteros lo confirman, aparece para todos.</span></div><button type="button" class="pri" id="pvProp">Proponer</button></div>
+    <div class="epf">${Object.entries(PVCAT).map(([k,v])=>`<button type="button" data-df="${k}" aria-pressed="${PV.df==k}">${v[0]}</button>`).join('')}</div>
+    ${ok.length?`<div class="pvsec"><b>De la comunidad</b><span>${ok.length}</span></div>${ok.map(pcard).join('')}`:''}
+    ${L.length?L.map(card).join(''):`<div class="vempty"><b>${Object.keys(S.routes).length?'Nada de este tipo cerca de tus rutas':'Sube o registra tu primera rodada'}</b><p>Aquí verás cascadas, ruinas, miradores y museos a menos de 25 km de donde ruedas.</p></div>`}
+    ${pend.length?`<div class="pvsec"><b>Por confirmar</b><span>${pend.length}</span></div><p class="lab pvhelp">Si ya estuviste ahí, confirma que existe.</p>${pend.slice(0,15).map(pcard).join('')}`:''}`;
+  b.querySelectorAll('[data-df]').forEach(x=>x.onclick=()=>{PV.df=x.dataset.df;pvDes()});
+  $('#pvProp').onclick=pvPropose;
+  b.querySelectorAll('[data-poi]').forEach(x=>x.onclick=()=>{const p=all.find(q=>q.id==x.dataset.poi);if(p)poiSheet(p)});
+  b.querySelectorAll('[data-pw]').forEach(x=>x.onclick=()=>{const p=all.find(q=>q.id==x.dataset.pw);if(!p)return;const w={n:p.n,lat:p.y,lon:p.x,k:poiKind(p.c),s:stateAt([p.x,p.y])||''};if(S.wish[wid(w)])write('wish',wid(w),null);else addWish(w);pvDes()});
+  b.querySelectorAll('[data-prop]').forEach(x=>x.onclick=()=>{const s=props.find(q=>q.id==x.dataset.prop);if(s)poiSheet({id:s.id,n:s.n,c:s.c,x:s.lon,y:s.lat,d:s.nota||'',prop:s})});
+  b.querySelectorAll('[data-conf]').forEach(x=>x.onclick=async()=>{try{const r=FS.collection('sitiosprop').doc(x.dataset.conf);const bt=FS.batch();bt.set(r.collection('ok').doc(ME.uid),{t:Date.now()});bt.update(r,{ok:firebase.firestore.FieldValue.increment(1)});await bt.commit();toast('¡Gracias por confirmarlo!');await pvPropLoad(true);pvDes()}catch(e){toast('Ya lo habías confirmado o no hay conexión')}})}
+// proponer: se elige uno de tus lugares marcados (así ya trae su ubicación)
+function pvPropose(){const mine=new Set(((PV.prop||[]).filter(x=>x.uid==(ME&&ME.uid))).map(x=>x.n+'|'+x.lat.toFixed(3)));
+  const L=Object.entries(S.places).filter(([i,p])=>p.k!='pm'&&p.k!='ciudad'&&!mine.has(p.n+'|'+(+p.lat).toFixed(3))).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
+  const opts=[['cascada','Cascada'],['lago','Lago o laguna'],['rio','Río o poza'],['mirador','Mirador'],['arqueologia','Zona arqueológica'],['cueva','Cueva'],['museo','Museo'],['templo','Templo'],['parque','Parque'],['monte','Montaña'],['playa','Playa']];
+  sh.innerHTML=`<h3>Proponer un sitio</h3><p class="lab">Elige uno de los lugares que ya marcaste. Si aún no está, márcalo primero con + → «Marcar lugar».</p>
+  ${L.length?`<label>Lugar<select id="ppL">${L.map(([i,p])=>`<option value="${esc(i)}">${esc(p.n)}${ST[p.st]?' · '+esc(ST[p.st]):''}</option>`).join('')}</select></label>
+  <label>Tipo<select id="ppC">${opts.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label>
+  <label>¿Por qué vale la pena? (opcional)<textarea id="ppN" maxlength="200" placeholder="Ej. Se llega por 2 km de terracería; mejor en lluvias"></textarea></label>
+  <p class="lab">Tu nombre y la ubicación del sitio serán visibles para la comunidad.</p>
+  <div class="btns"><button class="pri" id="ppS">Proponer</button><button id="fC">Cancelar</button></div>`:'<div class="btns"><button id="fC">Cerrar</button></div>'}`;
+  sheet.classList.add('on');$('#fC').onclick=close;
+  if(L.length){const sk=()=>{const p=S.places[$('#ppL').value];const k={agua:'cascada',arqueo:'arqueologia',turismo:'mirador'}[p&&p.k];if(k)$('#ppC').value=k};$('#ppL').onchange=sk;sk();
+    $('#ppS').onclick=async e=>{const p=S.places[$('#ppL').value];if(!p||!ME)return;e.target.disabled=true;
+      try{await FS.collection('sitiosprop').add({uid:ME.uid,name:comName(),n:String(p.n).slice(0,80),c:$('#ppC').value,lat:+(+p.lat).toFixed(5),lon:+(+p.lon).toFixed(5),s:p.st||'',nota:$('#ppN').value.trim().slice(0,200),t:Date.now(),ok:0,rep:0});
+        close();toast('¡Propuesto! Cuando 3 moteros lo confirmen, aparece para todos');await pvPropLoad(true);if(mode=='visitar')renderPanel()}catch(x){e.target.disabled=false;toast('No se pudo proponer: '+(x.message||fbErr(x)))}}}}
+
+/* ----- ficha de un sitio de interés (con resumen y foto de Wikipedia) ----- */
+function poiSheet(p){const C=PCAT[p.c]||['','Lugar','#5e625f'];const st=stateAt([p.x,p.y]);const w={n:p.n,lat:p.y,lon:p.x,k:poiKind(p.c),s:st||''};const inW=!!S.wish[wid(w)];
+  const agua=['cascada','lago','rio','termal'].includes(p.c);const pr=p.prop;
+  sh.innerHTML=`<div class="poih" id="poiImg" hidden></div><div class="poitag"><span style="background:${C[2]}">${esc(C[1])}</span>${p.km!=null?`<span>km ${fmt(p.km)} de tu ruta</span>`:''}${p.dist!=null&&p.km==null?`<span>a ${fmt(p.dist)} km de tu ruta</span>`:''}</div>
+  <h3 class="poin">${esc(p.n)}</h3><span class="lab">${esc(ST[st]||'')}</span>
+  <p id="poiTx">${esc(p.d||'')}</p><p class="lab poicr" id="poiCr">${pr?`Propuesto por ${esc(pr.name||'un motero')} · ${(pr.ok||0)>=3?'confirmado por '+pr.ok+' moteros':(pr.ok||0)+' de 3 confirmaciones'}`:p.w?'Cargando resumen de Wikipedia…':'Datos: Wikidata'}</p>
+  <p class="pve"><b>Mejor época:</b> ${esc(epoca(st,p.x,agua?'agua':''))}</p>
+  <div class="btns"><button class="pri" id="poR">${PL.open?'Agregar a la ruta':'Planear ruta'}</button><button id="poW">${inW?'★ En tu lista':'A por visitar'}</button><button id="poV">Ya lo visité</button></div>
+  <div class="btns"><a href="https://www.google.com/maps/search/?api=1&query=${p.y},${p.x}" target="_blank" rel="noopener">Google Maps</a>${pr&&ME&&pr.uid!=ME.uid?'<button id="poRep">Reportar</button>':`<a href="https://www.openstreetmap.org/note/new#map=17/${p.y}/${p.x}" target="_blank" rel="noopener">Reportar error</a>`}${pr&&ME&&(pr.uid==ME.uid||isAdmin)?'<button class="del" id="poDel">Borrar</button>':''}<button id="fC">Cerrar</button></div>`;
+  sheet.classList.add('on');$('#fC').onclick=close;
+  $('#poR').onclick=()=>{const s={n:p.n,lon:p.x,lat:p.y};if(PL.open){close();addStop(s)}else planTo(s)};
+  $('#poW').onclick=()=>{if(S.wish[wid(w)])write('wish',wid(w),null);else addWish(w);poiSheet(p)};
+  $('#poV').onclick=()=>{close();placeSheet({lon:+(+p.x).toFixed(5),lat:+(+p.y).toFixed(5),st,n:p.n,k:poiKind(p.c)})};
+  const rp=$('#poRep');if(rp)rp.onclick=()=>pvReport('sitiosprop',pr.id,()=>{close();PV.propT=0;if(mode=='visitar')renderPanel()});
+  const dl=$('#poDel');if(dl)dl.onclick=async()=>{if(!confirm('¿Borrar esta propuesta?'))return;try{await FS.collection('sitiosprop').doc(pr.id).delete();close();PV.propT=0;toast('Propuesta borrada');if(mode=='visitar')renderPanel()}catch(e){toast('No se pudo borrar')}};
+  if(p.w&&navigator.onLine)fetch('https://es.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(p.w)).then(r=>r.ok?r.json():null).then(j=>{if(!j||!$('#poiTx'))return;
+    if(j.extract){const t=j.extract;$('#poiTx').textContent=t.length>420?t.slice(0,420).replace(/\s\S*$/,'')+'…':t}
+    const url=j.content_urls&&j.content_urls.mobile&&j.content_urls.mobile.page;$('#poiCr').innerHTML=`Resumen: <a href="${esc(url||('https://es.wikipedia.org/wiki/'+encodeURIComponent(p.w)))}" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA)`;
+    const src=j.thumbnail&&j.thumbnail.source;const orig=j.originalimage&&j.originalimage.source;if(!src||!orig)return;
+    const file=decodeURIComponent(orig.split('/').pop());
+    fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&titles='+encodeURIComponent('File:'+file)).then(r=>r.json()).then(c=>{
+      const pg=Object.values((c.query||{}).pages||{})[0];const md=pg&&pg.imageinfo&&pg.imageinfo[0].extmetadata;if(!md||!$('#poiImg'))return;
+      const txt=h=>{const d=document.createElement('div');d.innerHTML=String(h||'');return d.textContent.trim().slice(0,60)};const au=txt(md.Artist&&md.Artist.value)||'autor en Wikimedia Commons',lic=txt(md.LicenseShortName&&md.LicenseShortName.value)||'ver licencia';
+      const im=$('#poiImg');im.hidden=false;im.innerHTML=`<img alt="${esc(p.n)}" src="${esc(src)}"><a href="https://commons.wikimedia.org/wiki/${encodeURIComponent('File:'+file)}" target="_blank" rel="noopener">Foto: ${esc(au)} · ${esc(lic)}</a>`}).catch(()=>{})}).catch(()=>{if($('#poiCr'))$('#poiCr').textContent='Datos: Wikidata'})}
+
+/* ----- aviso «estás cerca» al navegar ----- */
+function nearWish(p){if(!NV.on)return;const now=Date.now();if(NV.nwT&&now-NV.nwT<15000)return;NV.nwT=now;if(!NV.nw)NV.nw=new Set();
+  let best=null;for(const [i,w] of Object.entries(S.wish)){if(NV.nw.has(i)||!isFinite(w.lon))continue;const d=kmXY(p,[w.lon,w.lat]);if(d<=10&&(!best||d<best.d))best={i,w,d}}
+  if(!best)return;NV.nw.add(best.i);const m=`${best.w.n} está a ${fmt(Math.max(1,best.d))} kilómetros. Lo tienes en tu lista por visitar.`;toast('★ '+m);try{nvSay(m)}catch(e){}}
+
+/* ----- mapa flotante de Pueblos Mágicos (con relieve) ----- */
+var VM={on:false,f:'all',map:null,ready:null,sel:null,three:false,d3:false,fz:null};
+function vmData(){const mp=new Map(missingPM().map(x=>[x.n,x]));const out=[];
+  for(const p of PMALL()){const v=visitedPM(p),inW=!!S.wish[wid(p)],m=mp.get(p.n),near=!!(m&&m.near);const st=v?'v':inW?'w':near?'n':'o';
+    if(VM.f=='vis'&&st!='v'||VM.f=='lista'&&st!='w'||VM.f=='near'&&st!='n')continue;out.push({n:p.n,s:p.s,x:p.lon,y:p.lat,st,pm:1,dist:m&&m.dist})}
+  for(const [i,w] of Object.entries(S.wish)){if(w.k=='pm'||!isFinite(w.lon))continue;if(VM.f!='all'&&VM.f!='lista')continue;out.push({n:w.n,s:w.s,x:w.lon,y:w.lat,st:'w',wid:i})}
+  return out}
+var VMC={v:'#3fcf86',w:'#ffc61a',n:'#e4007c',o:'#6b7072'};
+function vmEl(){let b=$('#vm');if(b)return b;b=document.createElement('div');b.id='vm';b.hidden=true;
+  b.innerHTML=`<div class="bmbk"></div><div class="bmw" role="dialog" aria-modal="true" aria-labelledby="vmT">
+  <div class="bmg" id="vmG"><i></i></div>
+  <div class="bmhd" id="vmHd"><div><h3 id="vmT">Mis Pueblos Mágicos</h3><p id="vmS"></p></div><button type="button" id="vmX" aria-label="Cerrar mapa">${BMI.x}</button></div>
+  <div class="bmf" id="vmF"></div>
+  <div class="bmm"><div id="vmM" style="position:absolute;inset:0"></div><div class="bmlg" id="vmLg"></div>
+    <div class="bmz"><button type="button" id="vmZi" aria-label="Acercar">${BMI.plus}</button><button type="button" id="vmZo" aria-label="Alejar">${BMI.minus}</button><button type="button" id="vmZc" aria-label="Ver todo">${BMI.fit}</button><button type="button" id="vm3" aria-pressed="false" aria-label="Relieve en 3D">3D</button></div><div class="bmmsg" id="vmMsg" hidden></div></div>
+  <div class="bmsel" id="vmSel"></div></div>`;
+  document.body.appendChild(b);b.querySelector('.bmbk').onclick=vmClose;$('#vmX').onclick=vmClose;
+  $('#vmZi').onclick=()=>vmZoom(1);$('#vmZo').onclick=()=>vmZoom(-1);$('#vmZc').onclick=()=>vmFit();$('#vm3').onclick=()=>vm3d(!VM.three);
+  const w=b.querySelector('.bmw');let y0=null,dy=0;
+  const dn=e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;w.style.transition='none';try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}};
+  const mv=e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);w.style.transform=dy?`translateY(${dy}px)`:''};
+  const up=()=>{if(y0==null)return;y0=null;w.style.transition='';w.style.transform='';if(dy>90)vmClose()};
+  for(const el of [$('#vmG'),$('#vmHd')]){el.addEventListener('pointerdown',dn);el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+  document.addEventListener('keydown',e=>{if(e.key=='Escape'&&VM.on)vmClose()});return b}
+function vmOpen(){const b=vmEl();const was=VM.on;VM.on=true;VM.sel=null;b.hidden=false;document.body.classList.add('bmopen');if(!was)requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));
+  vmFill();$('#vmMsg').hidden=true;
+  if(VM.d3&&navigator.onLine){VM.d3=false;VM.fz=null;VM.map=null;VM.ready=null;$('#vmM').innerHTML=''}
+  if(VM.d3||(!navigator.onLine&&!VM.map))setTimeout(vmFallback,30);
+  else vmEnsure().then(m=>{setTimeout(()=>{try{m.resize()}catch(e){}},260);vmDraw(true)}).catch(()=>vmFallback());
+  if(!was)setTimeout(()=>{const x=$('#vmX');if(x)x.focus({preventScroll:true})},60)}
+function vmClose(){const b=$('#vm');if(!b||!VM.on)return;VM.on=false;b.classList.remove('on');document.body.classList.remove('bmopen');setTimeout(()=>{if(!VM.on)b.hidden=true},230)}
+function vmFill(){const tot=PMALL().length,v=PMALL().filter(visitedPM).length;$('#vmS').textContent=v+' visitados · '+Object.keys(S.wish).length+' en tu lista · '+(tot-v)+' por conocer';
+  $('#vmF').innerHTML=[['all','Todos'],['vis','Visitados'],['lista','Mi lista'],['near','Cerca de mis rutas']].map(([k,t])=>`<button type="button" data-vmf="${k}" aria-pressed="${VM.f==k}">${t}</button>`).join('');
+  $('#vmF').querySelectorAll('[data-vmf]').forEach(b=>b.onclick=()=>{VM.f=b.dataset.vmf;VM.sel=null;vmFill();vmDraw(false)});
+  $('#vmLg').innerHTML=[['v','Visitado'],['w','En tu lista'],['n','Cerca de tus rutas'],['o','Por conocer']].map(([k,t])=>`<div><span style="background:${VMC[k]};width:10px;height:10px;border-radius:50%"></span>${t}</div>`).join('');
+  $('#vm3').hidden=VM.d3;$('#vm3').setAttribute('aria-pressed',VM.three);vmSel()}
+function vmSel(){const box=$('#vmSel');const x=VM.sel;if(!x){box.innerHTML='<p class="bmhint">Toca un pueblo para verlo · desliza hacia abajo para cerrar</p>';return}
+  const sub=x.st=='v'?'Visitado':x.st=='w'?'En tu lista':x.st=='n'?'Cerca de tus rutas':'Por conocer';
+  box.innerHTML=`<div class="bmsc" style="border-color:${VMC[x.st]}">${pvTile(x.n)}<div><b>${esc(x.n)}</b><small>${sub}${ST[x.s]?' · '+esc(ST[x.s]):''}${x.dist!=null&&x.st!='v'?' · a '+fmt(x.dist)+' km de tu ruta':''}</small></div><button type="button" class="pri" id="vmGo">${x.st=='v'?'Álbum':'Planear'}</button></div>`;
+  $('#vmGo').onclick=()=>{vmClose();if(x.st=='v'&&x.pm)setTimeout(()=>pvAlbum(x.n),240);else planTo({n:x.n,lon:x.x,lat:x.y})}}
+function vmEnsure(){if(VM.map&&VM.map.getSource&&VM.map.getSource('vmp'))return Promise.resolve(VM.map);if(VM.ready)return VM.ready;
+  VM.ready=glLoad().then(ml=>new Promise((ok,ko)=>{let m;try{m=new ml.Map({container:'vmM',style:SRV.style,center:[-101.5,23.4],zoom:3.6,attributionControl:{compact:true},maxPitch:75})}catch(e){ko(e);return}
+    let done=false;const to=setTimeout(()=>{if(!done){done=true;try{m.remove()}catch(e){}ko(new Error('sin mapa'))}},16000);
+    m.on('load',()=>{if(done)return;done=true;clearTimeout(to);VM.map=m;try{const a=m.getContainer().querySelector('.maplibregl-ctrl-attrib');if(a)a.classList.remove('maplibregl-compact-show')}catch(e){}
+      try{bmDark(m);bmRelief(m,true);
+        m.addSource('vmp',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+        m.addLayer({id:'vmp-c',type:'circle',source:'vmp',paint:{'circle-radius':['interpolate',['linear'],['zoom'],3,4,9,8],'circle-color':['get','c'],'circle-stroke-color':['case',['get','sel'],'#ffffff','#15171a'],'circle-stroke-width':['case',['get','sel'],3,1.5]}});
+        m.addLayer({id:'vmp-n',type:'symbol',source:'vmp',minzoom:6,layout:{'text-field':['get','n'],'text-font':['Noto Sans Regular'],'text-size':12,'text-offset':[0,1.1],'text-anchor':'top','text-optional':true},paint:{'text-color':'#f4f1ea','text-halo-color':'#15171a','text-halo-width':1.5}});
+        m.on('click',e=>{let f=null;try{f=m.queryRenderedFeatures([[e.point.x-14,e.point.y-14],[e.point.x+14,e.point.y+14]],{layers:['vmp-c']})[0]}catch(x){}VM.sel=f?VM.list.find(q=>q.n==f.properties.n&&Math.abs(q.x-f.geometry.coordinates[0])<1e-4)||null:null;vmDraw(false);vmSel()})}catch(e){}ok(m)})}));
+  VM.ready.catch(()=>{VM.ready=null});return VM.ready}
+function vmDraw(fit){if(VM.d3){vmFallback();return}const m=VM.map;if(!m||!m.getSource('vmp'))return;VM.list=vmData();
+  const ord={o:0,n:1,w:2,v:3};const L=VM.list.slice().sort((a,b)=>ord[a.st]-ord[b.st]);
+  m.getSource('vmp').setData({type:'FeatureCollection',features:L.map(x=>({type:'Feature',properties:{n:x.n,c:VMC[x.st],sel:!!(VM.sel&&VM.sel.n==x.n)},geometry:{type:'Point',coordinates:[x.x,x.y]}}))});
+  if(fit)vmFit()}
+function vmFit(){if(VM.d3&&VM.fz){VM.fz.svg.transition().duration(300).call(VM.fz.z.transform,d3.zoomIdentity);return}const m=VM.map;if(!m)return;const L=VM.list||vmData();
+  if(L.length&&VM.f!='all'){let a=[180,90,-180,-90];L.forEach(x=>{a=[Math.min(a[0],x.x),Math.min(a[1],x.y),Math.max(a[2],x.x),Math.max(a[3],x.y)]});m.fitBounds([[a[0],a[1]],[a[2],a[3]]],{padding:{top:50,bottom:40,left:30,right:70},maxZoom:10,duration:500})}
+  else m.fitBounds([[-117.2,14.5],[-86.7,32.7]],{padding:{top:40,bottom:30,left:20,right:60},duration:400})}
+function vmZoom(d){if(VM.d3&&VM.fz){VM.fz.svg.transition().duration(250).call(VM.fz.z.scaleBy,d>0?1.6:1/1.6);return}const m=VM.map;if(m)d>0?m.zoomIn():m.zoomOut()}
+function vm3d(on){const m=VM.map;if(!m||VM.d3)return;try{if(on){bmRelief(m,true);m.setTerrain({source:'bmdem',exaggeration:1.5});m.easeTo({pitch:60,zoom:Math.max(m.getZoom(),5),duration:800})}else{m.setTerrain(null);m.easeTo({pitch:0,bearing:0,duration:600})}VM.three=on}catch(e){VM.three=false;toast('El relieve 3D no está disponible en este teléfono')}$('#vm3').setAttribute('aria-pressed',VM.three)}
+function vmFallback(){VM.d3=true;const box=$('#vmM');if(!box)return;box.innerHTML='';const W=box.clientWidth||340,H=box.clientHeight||420;VM.list=vmData();
+  const sv=d3.select(box).append('svg').attr('width',W).attr('height',H).attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label','Mapa de tus Pueblos Mágicos').style('display','block').style('touch-action','none');
+  const g=sv.append('g');const pj=d3.geoMercator().fitExtent([[14,24],[W-60,H-30]],{type:'FeatureCollection',features:feats});const gp=d3.geoPath(pj);
+  g.append('g').selectAll('path').data(feats).join('path').attr('d',gp).attr('fill','#24282a').attr('stroke','#3d4245').attr('stroke-width',.8).attr('vector-effect','non-scaling-stroke');
+  const ord={o:0,n:1,w:2,v:3};g.append('g').selectAll('circle').data(VM.list.slice().sort((a,b)=>ord[a.st]-ord[b.st])).join('circle').attr('cx',d=>pj([d.x,d.y])[0]).attr('cy',d=>pj([d.x,d.y])[1]).attr('r',4).attr('fill',d=>VMC[d.st]).attr('stroke','#15171a').attr('vector-effect','non-scaling-stroke').style('cursor','pointer')
+    .on('click',(e,d)=>{e.stopPropagation();VM.sel=d;vmSel()});
+  const z=d3.zoom().scaleExtent([1,30]).on('zoom',e=>{g.attr('transform',e.transform);g.selectAll('circle').attr('r',4/Math.sqrt(e.transform.k))});sv.call(z);VM.fz={z,svg:sv};
+  const msg=$('#vmMsg');msg.hidden=false;msg.textContent='Sin conexión: mapa simplificado';$('#vm3').hidden=true}
+
+/* ---------- relieve para los mapas con MapLibre ---------- */
+function bmRelief(m,show){try{if(!m.getSource('bmdem')){const src={type:'raster-dem',tiles:[BMDEM],tileSize:256,encoding:'terrarium',maxzoom:12,attribution:'Relieve: Terrain Tiles (Mapzen · AWS Open Data)'};
+    m.addSource('bmdem',src);m.addSource('bmdem2',Object.assign({},src));const sym=(m.getStyle().layers||[]).find(l=>l.type=='symbol');
+    m.addLayer({id:'bmhs',type:'hillshade',source:'bmdem2',paint:{'hillshade-shadow-color':'#000000','hillshade-highlight-color':'#6b6f72','hillshade-accent-color':'#111111','hillshade-exaggeration':.5}},sym?sym.id:undefined)}
+  m.setLayoutProperty('bmhs','visibility',show?'visible':'none')}catch(e){}}
+
+/* ---------- mapa de Ruta: relieve, 3D, capas de sitios y «En tu camino» ---------- */
+var GL3=false,CURON=['nat','arq','cul'];try{const c=JSON.parse(localStorage.getItem('mmm.cur')||'null');if(Array.isArray(c))CURON=c}catch(e){}
+var CUR={nat:{l:'Naturaleza',c:'#1a8fd6',cs:['cascada','lago','rio','termal','playa','monte','volcan','canon','cueva','parque','mirador']},arq:{l:'Ruinas',c:'#a0522d',cs:['arqueologia']},cul:{l:'Museos y templos',c:'#7b5ea7',cs:['museo','templo']}};
+function curFilter(){const cs=CURON.flatMap(k=>CUR[k].cs);return ['in',['get','c'],['literal',cs.length?cs:['__nada__']]]}
+function glRelief(){const m=glMap;if(!m)return;try{if(!m.getSource('gldem')){const src={type:'raster-dem',tiles:[BMDEM],tileSize:256,encoding:'terrarium',maxzoom:12,attribution:'Relieve: Terrain Tiles (Mapzen · AWS Open Data)'};
+    m.addSource('gldem',src);m.addSource('gldem2',Object.assign({},src));const sym=(m.getStyle().layers||[]).find(l=>l.type=='symbol');
+    m.addLayer({id:'glhs',type:'hillshade',source:'gldem2',paint:{'hillshade-shadow-color':'#3d4a3f','hillshade-highlight-color':'#ffffff','hillshade-exaggeration':.35}},sym?sym.id:undefined)}
+    for(const id of ['pois-all','pois-all-nom'])if(m.getLayer(id))m.setFilter(id,curFilter())}catch(e){}
+  let b=$('#gl3d');if(!b){$('#mapbox').insertAdjacentHTML('beforeend','<button type="button" id="gl3d" aria-pressed="false" aria-label="Relieve en 3D">3D</button>');b=$('#gl3d');b.onclick=()=>gl3d(!GL3)}}
+function gl3d(on){const m=glMap;if(!m)return;try{if(on){m.setTerrain({source:'gldem',exaggeration:1.4});m.easeTo({pitch:60,duration:800})}else{m.setTerrain(null);m.easeTo({pitch:0,bearing:0,duration:600})}GL3=on}catch(e){GL3=false;toast('El relieve 3D no está disponible en este teléfono')}
+  const b=$('#gl3d');if(b)b.setAttribute('aria-pressed',GL3)}
+function curChips(){const c=$('#mxpChips');if(!c||c.querySelector('[data-cu]'))return;
+  c.insertAdjacentHTML('beforeend',Object.entries(CUR).map(([k,v])=>`<button type="button" data-cu="${k}" aria-pressed="${CURON.includes(k)}"><i style="background:${v.c}"></i>${v.l}</button>`).join(''));
+  c.querySelectorAll('[data-cu]').forEach(b=>b.onclick=()=>{const k=b.dataset.cu;CURON=CURON.includes(k)?CURON.filter(x=>x!=k):CURON.concat(k);try{localStorage.setItem('mmm.cur',JSON.stringify(CURON))}catch(e){}
+    b.setAttribute('aria-pressed',CURON.includes(k));try{for(const id of ['pois-all','pois-all-nom'])glMap.setFilter(id,curFilter())}catch(e){}})}
+function camRender(){const pl=$('#plan');if(!pl)return;let box=$('#camino');const R=PL.open?(PL.sel?S.plans[PL.sel]:PL.res):null;
+  if(!R||!R.segs){if(box)box.remove();return}
+  const pts=R.segs.flatMap((s,i)=>i?s.pts.slice(1):s.pts);if(pts.length<2){if(box)box.remove();return}
+  const key=pts.length+':'+pts[0].join()+':'+pts[pts.length-1].join()+':'+(POIALL||[]).length+':'+Object.keys(S.wish).length;
+  if(PV.camK!=key){const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+kmXY(pts[i-1],pts[i]));
+    let x0=180,x1=-180,y0=90,y1=-90;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+    const step=Math.max(1,Math.floor(pts.length/1500));const C=[];
+    (POIALL||[]).forEach(q=>{if(q.c!='pm')C.push(Object.assign({},q,{lim:['museo','templo'].includes(q.c)?1:3}))});
+    PMALL().forEach(p=>C.push({id:'pm:'+p.n,n:p.n,c:'pm',x:p.lon,y:p.lat,s:p.s,lim:5,pm:p}));
+    Object.entries(S.wish).forEach(([i,w])=>{if(w.k!='pm'&&isFinite(w.lon))C.push({id:'w:'+i,n:w.n,c:'wish',x:w.lon,y:w.lat,lim:5})});
+    const out=[];for(const q of C){if(q.x<x0-.06||q.x>x1+.06||q.y<y0-.06||q.y>y1+.06)continue;let bd=1e9,bi=0;for(let i=0;i<pts.length;i+=step){const d=kmXY(pts[i],[q.x,q.y]);if(d<bd){bd=d;bi=i}}
+      if(bd<=q.lim)out.push(Object.assign(q,{dist:bd,km:cum[bi]}))}
+    const seen=new Set();PV.cam=out.sort((a,b)=>a.km-b.km).filter(q=>{const k=nn(q.n);if(seen.has(k))return false;seen.add(k);return true}).slice(0,30);PV.camK=key}
+  const L=PV.cam;if(!box){pl.insertAdjacentHTML('beforeend','<div id="camino"></div>');box=$('#camino')}
+  const col=q=>q.c=='pm'?'#e4007c':q.c=='wish'?'#ffc61a':(PCAT[q.c]||[0,0,'#5e625f'])[2];
+  box.innerHTML=L.length?`<div class="camh"><b>En tu camino</b><small>${L.length} sitio${L.length==1?'':'s'} a menos de 5 km de la ruta</small></div><div class="camr">${L.map((q,i)=>`<button type="button" data-cm="${i}"><small style="color:${col(q)}">KM ${fmt(q.km)}</small><b>${esc(q.n)}</b><i>${q.c=='pm'?'Pueblo Mágico':q.c=='wish'?'En tu lista':esc((PCAT[q.c]||[0,'Lugar'])[1])}</i></button>`).join('')}</div>`
+    :'<div class="camh"><b>En tu camino</b><small>No hay sitios registrados a menos de 5 km de esta ruta.</small></div>';
+  box.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{const q=L[+b.dataset.cm];if(glMap&&$('#mapbox').classList.contains('glon'))try{glMap.flyTo({center:[q.x,q.y],zoom:Math.max(glMap.getZoom(),12)})}catch(e){}
+    if(q.pm)pmSheet(Object.assign({},q.pm,missingPM().find(x=>x.n==q.pm.n)||{}));else if(q.c=='wish'){const w=S.wish[q.id.slice(2)];if(w)wishSheet(Object.assign({id:q.id.slice(2)},w))}else poiSheet(q)})}
+try{const _pu=planUI;planUI=function(){const r=_pu.apply(this,arguments);try{camRender()}catch(e){}return r}}catch(e){}
+try{const _pr=planResult;planResult=function(){const r=_pr.apply(this,arguments);try{camRender()}catch(e){}return r}}catch(e){}
 
 /* ---------- arranque ---------- */
 setMode('rutas');
