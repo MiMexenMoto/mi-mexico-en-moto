@@ -1,6 +1,6 @@
 // Mi México en moto: funciona sin señal guardando en el teléfono los archivos de la app.
 // Al publicar una versión nueva, sube el número de VERSION para que todos la reciban.
-const VERSION = 'mmm-v31';
+const VERSION = 'mmm-v32';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'd3.min.js', 'mexico.json',
   'casetas.json', 'gasolina.json', 'places.txt', 'pm-info.json',
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
   // Firebase (sesión y base de datos) siempre va directo a internet; su caché la maneja Firebase
   if (url.hostname.includes('googleapis.com') || url.hostname.includes('firebaseapp.com')) return;
   // mapa detallado, búsquedas y rutas en línea: siempre directo a internet (no se guardan aquí)
-  if (/openfreemap\.org|komoot\.io|openstreetmap\.de|wikipedia\.org/.test(url.hostname)) return;
+  if (/openfreemap\.org|komoot\.io|openstreetmap\.de|wikipedia\.org|wikimedia\.org|amazonaws\.com/.test(url.hostname)) return;
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/');
   // precios de gasolina y casetas: se actualizan solos, así que también van primero a internet
   const isPrice = /\/(gasolina|casetas)\.json$/.test(url.pathname);
