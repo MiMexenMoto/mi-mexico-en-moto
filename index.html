@@ -4837,11 +4837,14 @@ html.navmode #bnav,html.navmode #glBtn,html.navmode #hint,html.navmode .maplibre
 
 /* ---------- computadora: la misma interfaz del teléfono, centrada ---------- */
 @media(min-width:560px){
-:root{--cw:480px;--cx:max(0px,calc((100vw - var(--cw)) / 2))}
+:root{--cw:540px;--cx:max(0px,calc((100vw - var(--cw)) / 2));--mx:max(24px,calc((100vw - 1400px) / 2))}
 html{background:#08090a;scrollbar-gutter:stable both-edges}
 body{max-width:var(--cw);margin-inline:auto!important;min-height:100vh;box-shadow:0 0 0 1px #2a2d2f,0 0 80px rgba(0,0,0,.6)}
-#bm,#em,#vm,#pmBk,#sheet,#lb,#bnav,#pBar,#auth,#mapbox.navon{left:var(--cx)!important;right:var(--cx)!important}
-body.pmap #mapbox,#sosBar{left:calc(var(--cx) + 8px)!important;right:calc(var(--cx) + 8px)!important}
+#pmBk,#sheet,#lb,#bnav,#pBar,#auth,#mapbox.navon{left:var(--cx)!important;right:var(--cx)!important}
+#bm .bmw,#em .bmw,#vm .bmw{left:24px;right:24px;max-width:1400px}
+body.pmap #pmBk{left:0!important;right:0!important}
+#sosBar{left:calc(var(--cx) + 8px)!important;right:calc(var(--cx) + 8px)!important}
+body.pmap #mapbox{left:calc(var(--mx) + 8px)!important;right:calc(var(--mx) + 8px)!important}
 #toast{max-width:calc(var(--cw) - 32px)}
 }
 </style>
