@@ -285,6 +285,7 @@ header p{display:none}
 .pop b{display:block;font-size:15px;color:#1c1f1e}.pop small{color:#5e625f}.pop p{margin:6px 0 0;font-size:13px;color:#1c1f1e}.popb{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.popb button{min-height:34px;font-size:13px;padding:0 10px;background:#0e5468;color:#fff;border:0}.popb a{font-size:13px;color:#0e5468;font-weight:600}
 .maplibregl-popup-content{border-radius:12px!important;padding:10px 12px!important}
 .alts{margin:0 0 8px}.alts button{min-height:38px;font-size:13.5px}
+.ropts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.ropts button{display:grid;align-content:start;gap:1px;justify-items:start;text-align:left;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line,#3d4144);background:#1e2120;color:inherit;font:inherit;min-height:0}.ropts button[aria-pressed=true]{border-color:#ffc61a;background:#2a2210;box-shadow:0 0 0 1px #ffc61a}.ropts .ri{font-size:22px}.ropts b{font-size:15px;line-height:1.2}.ropts span{font-size:13.5px}.ropts small{font-size:12px;color:#a9aaa4}.ropts .rsame{color:#ff9d5c}.roff{margin:0 0 8px!important;color:#ffcf6b!important}
 details.man{margin-top:10px}details.man summary,details.pois summary{font-weight:600;cursor:pointer;min-height:36px;display:flex;align-items:center}
 .manl{list-style:none;margin:4px 0 0;padding:0;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px}.manl li{border-bottom:1px solid var(--line)}.manl li:last-child{border:0}
 .manl button{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;border-radius:0;min-height:44px;padding:6px 10px;font-size:14px;align-items:center}.manl small{margin-left:auto;color:var(--mut);white-space:nowrap}
@@ -2179,7 +2180,7 @@ function planUI(){
   <div class="pfav"><button type="button" id="pHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>${FAVS().casa?'Casa':'Guardar casa'}</button><button type="button" id="pFav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg>Favoritos${(FAVS().list||[]).length?' ('+(FAVS().list||[]).length+')':''}</button></div>
   <p class="lab pco">También puedes escribir coordenadas, por ejemplo <b>19.43260, -99.13320</b>.</p>
   <div class="btns" style="margin-top:4px"><button id="pAdd">+ Agregar parada</button>${st.length>2||st.some(Boolean)?'<button id="pRev">Invertir</button><button id="pClr" class="del">🧹 Limpiar ruta</button>':''}</div>
-  <div class="pprefs"><div><span>Cuota</span><div class="pf">${[['p','Preferir'],['n','Normal'],['e','Evitar']].map(([k,l])=>`<button data-pc="${k}" aria-pressed="${PL.pc==k}">${l}</button>`).join('')}</div></div>
+  <div class="pprefs"${online()?' hidden style="display:none"':''}><p class="lab" style="margin:0">Sin conexión: elige tus preferencias. Con internet te doy 4 opciones de ruta.</p><div><span>Cuota</span><div class="pf">${[['p','Preferir'],['n','Normal'],['e','Evitar']].map(([k,l])=>`<button data-pc="${k}" aria-pressed="${PL.pc==k}">${l}</button>`).join('')}</div></div>
   <div><span>Terracería</span><div class="pf">${[['e','Evitar'],['n','Normal'],['p','Preferir']].map(([k,l])=>`<button data-pt="${k}" aria-pressed="${PL.pt==k}">${l}</button>`).join('')}</div></div></div>
   <div class="btns"><button class="pri" id="pGo">Trazar ruta</button></div>
   <div id="pRes"></div>
@@ -2236,8 +2237,9 @@ function planPick(ll){
   return true}
 async function planGo(){
   const st=PL.stops;if(!st.every(Boolean)){toast('Elige origen y destino (escribe el nombre o usa «Mapa»)');return}
-  if(online()){$('#pRes').innerHTML='<p class="lab">Calculando la ruta calle por calle…</p>';
-    try{const alts=await planGoOnline(st);PL.alts=alts;PL.res=alts[0];PL.sel=null;planResult();planDraw();if(glMap&&glOn&&$('#mapbox').classList.contains('glon'))glFit(PL.res.segs);else zoomSegs(PL.res.segs);return}
+  if(online()){$('#pRes').innerHTML='<p class="lab">Calculando 4 opciones de ruta calle por calle…</p>';
+    const prog=(n,P)=>{const e=$('#pRes');if(e)e.innerHTML=`<p class="lab">Calculando las opciones de ruta… ${Math.min(n,4)}/4 · ${esc(P.n)}</p><div class="t"><i style="width:${Math.min(n,4)/4*100}%;background:var(--acc)"></i></div>`};
+    try{const alts=await planGoOnline(st,prog);PL.alts=alts;let k0='cuota';try{k0=localStorage.getItem('mmm.ropt')||'cuota'}catch(e){}PL.res=alts.find(a=>a.opt==k0)||alts[0];PL.sel=null;planResult();planDraw();if(glMap&&glOn&&$('#mapbox').classList.contains('glon'))glFit(PL.res.segs);else zoomSegs(PL.res.segs);return}
     catch(e){toast('Servicio de rutas no disponible ('+(e.message||e)+'); uso la red de carreteras de la app')}}
   PL.alts=null;$('#pRes').innerHTML='<p class="lab">Calculando…</p>';
   let x0=180,x1=-180,y0=90,y1=-90;for(const s of st){x0=Math.min(x0,s.lon);x1=Math.max(x1,s.lon);y0=Math.min(y0,s.lat);y1=Math.max(y1,s.lat)}
@@ -2279,25 +2281,35 @@ function planResult(){
   const pm=detect(R.segs).pass.filter(l=>l.k=='pm'&&l.at>=0&&l.at<1e8);
   const aut=c.tanque?c.tanque*c.rend*.85:null;const fs=aut?fuelStops(R.segs,aut):[];
   const dias=h>9?Math.ceil(h/8):1;
-  const altsH=!PL.sel&&PL.alts&&PL.alts.length>1?`<div class="pf alts">${PL.alts.map((a,i)=>`<button data-alt="${i}" aria-pressed="${a===PL.res}">Ruta ${i+1} · ${fmt(a.tot)} km · ${hm(a.h0*3600)}</button>`).join('')}</div>`:'';
-  e.innerHTML=altsH+`<div class="card"><div class="pbig"><div><b>${fmt(tot)} km</b><span>distancia</span></div><div><b>${hm(h*3600)}</b><span>de manejo</span></div><div><b>${money(gas+tl.total)}</b><span>gasolina + casetas</span></div></div>
+  const optCost=a=>{const k=kmBy({segs:a.segs}),t=k.cuota+k.libre+k.terra;return t/c.rend*c.lit+calcTolls({segs:a.segs}).total};
+  const optName=k=>(ROPT.find(p=>p.k==k)||{}).n||'';
+  const altsH=!PL.sel&&PL.alts&&PL.alts.length>1?(PL.alts[0].opt?`<div class="ropts">${PL.alts.map((a,i)=>{const P=ROPT.find(p=>p.k==a.opt)||{};const k=kmBy({segs:a.segs});return `<button type="button" data-alt="${i}" aria-pressed="${a===PL.res}"><span class="ri">${P.ic||''}</span><b>${esc(P.n||'Ruta '+(i+1))}</b>
+      <span>${fmt(a.tot)} km · ${hm(a.h0*3600)}</span><span>${money(optCost(a))} gas + casetas</span><small>🌀 ${fmt(a.cv?a.cv.n:0)} curvas${a.opt=='off'?` · ${fmt1(k.terra)} km terracería`:''}${a.via?` · por ${esc(a.via)}`:''}</small>${a.same?`<small class="rsame">Mismo camino que «${esc(optName(a.same))}»</small>`:''}</button>`}).join('')}</div>`
+    :`<div class="pf alts">${PL.alts.map((a,i)=>`<button data-alt="${i}" aria-pressed="${a===PL.res}">Ruta ${i+1} · ${fmt(a.tot)} km · ${hm(a.h0*3600)}</button>`).join('')}</div>`):'';
+  const P0=R.opt&&ROPT.find(p=>p.k==R.opt);const cv0=R.cv||curvOf('plsel',{segs:R.segs});
+  const optNote=P0?`<p style="margin:0 0 8px"><b>${P0.ic} ${esc(P0.n)}</b>${R.via?` <span class="lab">· pasa por la carretera legendaria ${esc(R.via)}</span>`:''}</p>`
+    +(R.opt=='off'?`<p class="lab roff">${km.terra<Math.max(3,tot*.05)?'Entre estos puntos casi no hay terracería: esta es la ruta con más camino de tierra que encontré.':`Lleva ${fmt1(km.terra)} km de terracería.`} Las brechas cambian con la lluvia: revisa el estado del camino, lleva herramienta y no ruedes solo.</p>`:'')
+    +(R.opt=='libre'&&tl.total>0?'<p class="lab roff">No hay una ruta razonable sin ninguna caseta; esta es la que menos usa autopista.</p>':''):'';
+  e.innerHTML=altsH+`<div class="card">${optNote}<div class="pbig"><div><b>${fmt(tot)} km</b><span>distancia</span></div><div><b>${hm(h*3600)}</b><span>de manejo</span></div><div><b>${money(gas+tl.total)}</b><span>gasolina + casetas</span></div></div>
   <div class="mini pmini">${Object.entries(RT).map(([k,v])=>`<span>${v.l} · ${fmt1(km[k])} km</span><div class="t"><i style="width:${km[k]/(tot||1)*100}%;background:${v.c}"></i></div>`).join('')}</div>
   <p class="lab" style="margin:8px 0 0">${R.h0?'Tiempo estimado en moto por el servidor de rutas, sin paradas':`Tiempo a ${RSPD.c} km/h en cuota, ${RSPD.l} en libre y ${RSPD.t} en terracería, sin paradas`}${dias>1?`; son unos ${dias} días a 8 h de manejo por día`:''}.</p>
   <p style="margin:8px 0 0"><b>Gasolina:</b> ${fmt1(lit)} L de ${c.comb=='premium'?'Premium':'Magna'} ≈ ${money(gas)} <span class="lab">(${fmt1(c.rend)} km/l a ${money2(c.lit)}/L)</span></p>
   ${aut?`<p style="margin:6px 0 0"><b>Recargas:</b> ${fs.length?fs.map(f=>f.n?`${esc(f.n)} <span class="lab">(km ${fmt(f.km)})</span>`:`<span class="lab">km ${fmt(f.km)}: sin poblado grande cerca, carga antes</span>`).join(' · '):'no necesitas recargar con el tanque lleno'} <span class="lab">· autonomía ~${fmt(aut)} km con reserva</span></p>`:`<p class="lab" style="margin:6px 0 0">Pon el tamaño del tanque en Ajustes para sugerir dónde cargar gasolina.</p>`}
+  <p style="margin:6px 0 0"><b>Curvas:</b> ${fmt(cv0.n)} · ${esc(CTAG[cv0.sc]||'')} <span class="lab">(${fmt1(cv0.cpk)} por cada 10 km${cv0.peak?'; lo más sabroso entre el km '+cv0.peak:''})</span></p>
   ${tollsHTML(r)}
+  ${(()=>{const rs=ROADS.filter(x=>x.cp&&x.cp.length&&x.cp.every(p=>R.segs.some(sg=>sg.pts.some(q=>kmXY(q,[p.lon,p.lat])<=3))));return rs.length?`<p class="lab" style="margin:4px 0 0">🛣️ Carreteras legendarias en el camino: ${rs.map(x=>esc(x.n)).join(', ')}${(()=>{try{const m=new Date(),rid=RETO_ROADS[m.getMonth()];return rs.some(x=>x.id==rid)?' · <b>🏆 cuenta para el reto del mes</b>':''}catch(er){return ''}})()}</p>`:''})()}
   ${st.length?`<p class="lab" style="margin:8px 0 0">Estados: ${st.map(x=>esc(ST[x])).join(', ')}</p>`:''}
   ${pm.length?`<p class="lab" style="margin:4px 0 0">Pueblos Mágicos en el camino: ${pm.map(l=>esc(l.n)).join(', ')}</p>`:''}
   ${R.man&&R.man.length?`<details class="man"><summary>🧭 Indicaciones paso a paso (${R.man.length})</summary><ol class="manl">${R.man.map((m,i)=>`<li><button data-man="${i}"><span>${esc(m.i)}</span>${m.toll?'<span class="tl">CUOTA</span>':''}<small>${m.k>=1?fmt1(m.k)+' km':Math.round(m.k*1000)+' m'}</small></button></li>`).join('')}</ol></details>`:''}
   <details class="pois" id="pPoi"><summary>📍 Lugares de interés en el camino</summary><p class="lab">Buscando…</p></details>
   <p class="lab" style="margin:8px 0 0">${R.src=='valhalla'?'Ruta calle por calle con datos de OpenStreetMap (servidor Valhalla de FOSSGIS). Casetas y gasolina, calculadas por la app.':'Calculado con la red principal de carreteras incluida en la app (sin conexión): no incluye calles dentro de las ciudades. Revisa el trazo antes de salir.'}</p>
   <div class="btns">${PL.sel?`<button id="pSv2">Ya la recorrí</button><button id="pDel" class="del">Borrar plan</button>`:'<button class="pri" id="pSv">Guardar plan</button><button id="pDone">✅ Ya la recorrí</button>'}<button id="pNav" class="pri">🧭 Navegar</button><button id="pGrp">👥 Rodada en grupo</button><button id="pGpx">Exportar GPX</button></div></div>`;
-  const name=R.n||(R.stops[0].n+' → '+R.stops[R.stops.length-1].n);
-  $('#pNav').onclick=()=>navSheet(R,name);
+  const name=R.n||(R.stops[0].n+' → '+R.stops[R.stops.length-1].n+(P0?' ('+P0.s+')':''));
+  $('#pNav').onclick=()=>navSheet(R.navStops?Object.assign({},R,{stops:R.navStops}):R,name);
   if($('#pDone'))$('#pDone').onclick=()=>rideSave({name,plan:R.segs,arrived:true});
   if($('#pGrp'))$('#pGrp').onclick=()=>rodForm(R,name);
   $('#pGpx').onclick=()=>{const x=gpxOf({n:name,segs:R.segs});saveFile(safeName(name)+'.gpx',new Blob([x],{type:'application/gpx+xml'}),x)};
-  e.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{PL.res=PL.alts[+b.dataset.alt];planResult();planDraw();if(glMap)glFit(PL.res.segs)});
+  e.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{PL.res=PL.alts[+b.dataset.alt];try{if(PL.res.opt)localStorage.setItem('mmm.ropt',PL.res.opt)}catch(er){}planResult();planDraw();if(glMap)glFit(PL.res.segs)});
   e.querySelectorAll('[data-man]').forEach(b=>b.onclick=()=>{const m=R.man[+b.dataset.man];if(glMap&&$('#mapbox').classList.contains('glon')&&m.p){glMap.flyTo({center:m.p,zoom:15.5,duration:700});$('#mapbox').scrollIntoView({behavior:'smooth',block:'start'})}});
   poisAlong(R.segs).then(list=>{const box=$('#pPoi');if(!box)return;glPois(list);const cats=[...new Set(list.map(p=>p.c))];let f='';
     const draw=()=>{const L=list.filter(p=>!f||p.c==f);box.innerHTML=`<summary>📍 Lugares de interés en el camino (${list.length})</summary>${list.length?`<div class="poif"><button data-f="" aria-pressed="${!f}">Todos</button>${cats.map(c=>`<button data-f="${c}" aria-pressed="${f==c}">${PCAT[c][0]} ${PCAT[c][1]}</button>`).join('')}</div>
@@ -2441,25 +2453,64 @@ function myLocation(){return new Promise((ok,ko)=>{if(!navigator.geolocation){ko
   tm=setTimeout(fin,9000)})}
 /* ---------- ruta calle por calle ---------- */
 function decodePoly6(str){const out=[];let i=0,lat=0,lon=0;while(i<str.length){let b,s=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);lat+=r&1?~(r>>1):r>>1;s=0;r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);lon+=r&1?~(r>>1):r>>1;out.push([lon/1e6,lat/1e6])}return out}
-async function valhallaRoute(stops,pref){
-  const body={locations:stops.map(s=>({lat:s.lat,lon:s.lon})),costing:'motorcycle',
-    costing_options:{motorcycle:{use_tolls:{p:1,n:.5,e:0}[pref.c],use_trails:{e:0,n:.3,p:1}[pref.t],use_highways:pref.c=='e'?.4:.8}},
-    directions_options:{language:'es-ES',units:'kilometers'},alternates:stops.length==2?2:0};
-  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
-  const r=await fetch(SRV.valhalla,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal}).finally(()=>clearTimeout(tm));
-  const j=await r.json().catch(()=>({}));if(!r.ok||!j.trip)throw new Error(j.error||('servidor de rutas '+r.status));
+let VH_T=0;
+async function valhallaRoute(stops,pref,alt){
+  const mo=pref.o?Object.assign({},pref.o):{use_tolls:{p:1,n:.5,e:0}[pref.c],use_trails:{e:0,n:.3,p:1}[pref.t],use_highways:pref.c=='e'?.4:.8};
+  const go=async o=>{const body={locations:stops.map(s=>({lat:s.lat,lon:s.lon})),costing:'motorcycle',costing_options:{motorcycle:o},
+      directions_options:{language:'es-ES',units:'kilometers'},alternates:alt!=null?(stops.length==2?alt:0):(pref.o?0:(stops.length==2?2:0))};
+    // el servidor público de FOSSGIS pide máximo una petición por segundo
+    const w=VH_T+1100-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));VH_T=Date.now();
+    const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
+    const r=await fetch(SRV.valhalla,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal}).finally(()=>clearTimeout(tm));
+    return {r,j:await r.json().catch(()=>({}))}};
+  let {r,j}=await go(mo);
+  if(!r.ok&&mo.exclude_tolls){delete mo.exclude_tolls;({r,j}=await go(mo))}
+  if(!r.ok||!j.trip)throw new Error(j.error||('servidor de rutas '+r.status));
   return [j.trip].concat((j.alternates||[]).map(a=>a.trip)).map(t=>{const pts=[],man=[];
     t.legs.forEach((L,li)=>{const sh=decodePoly6(L.shape);const off=pts.length?pts.length-1:0;sh.forEach((p,k)=>{if(li&&!k)return;pts.push(p)});
       (L.maneuvers||[]).forEach(m=>{if(m.type==4&&li<t.legs.length-1)return;man.push({i:m.instruction,k:Math.round(m.length*100)/100,s:Math.round(m.time),p:pts[off+(m.begin_shape_index||0)]||sh[0],toll:!!m.toll,leg:li,ty:m.type,v:m.verbal_pre_transition_instruction||m.instruction})})});
     return {pts,man,km:t.summary.length,time:t.summary.time,toll:!!t.summary.has_toll}})}
-async function planGoOnline(st){
-  const trips=await valhallaRoute(st,{c:PL.pc,t:PL.pt});const out=[];
-  for(const t of trips){
-    // tipo de camino de cada tramo con la red de carreteras de la app (cuota/libre/terracería)
-    const at=await autoType(t.pts);let raw=at.segs.length?at.segs:[{t:'libre',pts:t.pts}];
-    const segs=prepSegs(raw);const sum=segs.reduce((a,s)=>a+(s.km||0),0)||1;segs.forEach(s=>s.km=Math.round(s.km*t.km/sum*10)/10);
-    const km=kmBy({segs});out.push({segs,km,tot:km.cuota+km.libre+km.terra,h:t.time/3600,h0:t.time/3600,man:t.man,src:'valhalla',stops:st.map(s=>Object.assign({},s)),pref:{c:PL.pc,t:PL.pt}})}
-  return out}
+// las 4 opciones de ruta entre A y B
+const ROPT=[
+  {k:'cuota',ic:'🛣️',n:'Más rápida por cuota',s:'por cuota',o:{use_tolls:1,use_highways:1,use_trails:0}},
+  {k:'libre',ic:'🌄',n:'Más rápida por libre',s:'por libre',o:{use_tolls:0,use_highways:.25,use_trails:0,exclude_tolls:true}},
+  {k:'curvas',ic:'🌀',n:'La de más curvas',s:'con más curvas',o:{use_tolls:0,use_highways:0,use_trails:0,exclude_tolls:true}},
+  {k:'off',ic:'🏔️',n:'Off road',s:'off road',o:{use_tolls:0,use_highways:0,use_trails:1,exclude_tolls:true}}];
+async function tripToRes(t,st,P){
+  // tipo de camino de cada tramo con la red de carreteras de la app (cuota/libre/terracería)
+  const at=await autoType(t.pts);let raw=at.segs.length?at.segs:[{t:'libre',pts:t.pts}];
+  const segs=prepSegs(raw);const sum=segs.reduce((a,s)=>a+(s.km||0),0)||1;segs.forEach(s=>s.km=Math.round(s.km*t.km/sum*10)/10);
+  const km=kmBy({segs});const R={segs,km,tot:km.cuota+km.libre+km.terra,h:t.time/3600,h0:t.time/3600,man:t.man,toll:t.toll,src:'valhalla',stops:st.map(s=>Object.assign({},s)),pref:{c:P.k=='cuota'?'p':'e',t:P.k=='off'?'p':'e',o:P.o,k:P.k}};
+  R.cv=curvOf('pl'+Math.random().toString(36).slice(2),{segs});return R}
+// carretera legendaria que queda de paso (o con un rodeo corto) para la opción de curvas
+function viaLeyenda(st){if(st.length!=2)return null;const A=[st[0].lon,st[0].lat],B=[st[1].lon,st[1].lat],d0=kmXY(A,B);if(d0<15)return null;let best=null;
+  for(const r of ROADS){const c=r.cp;if(!c||!c.length)continue;const p0=[c[0].lon,c[0].lat],p1=[c[c.length-1].lon,c[c.length-1].lat];
+    const fw=kmXY(A,p0)+kmXY(p0,p1)+kmXY(p1,B),bw=kmXY(A,p1)+kmXY(p1,p0)+kmXY(p0,B),d=Math.min(fw,bw),rodeo=d/d0;
+    if(rodeo>1.35||kmXY(p0,p1)<8&&c.length>1)continue;if(kmXY(A,p0)<3&&kmXY(B,p1)<3)continue;
+    if(!best||rodeo<best.rodeo)best={r,rodeo,via:fw<=bw?[c[0],c[c.length-1]]:[c[c.length-1],c[0]]}}
+  return best}
+async function planGoOnline(st,prog){
+  const out=[];let i=0;
+  for(const P of ROPT){prog&&prog(++i,P);
+    try{const ts=await valhallaRoute(st,{o:P.o},P.k=='curvas'?2:0);const cands=[];for(const t of ts)cands.push(await tripToRes(t,st,P));out.push({P,cands})}
+    catch(e){if(!out.length&&P.k=='cuota')throw e;out.push({P,cands:[],err:e.message||String(e)})}}
+  // curvas: también probar pasando por una carretera legendaria cercana
+  const lv=viaLeyenda(st);
+  if(lv){prog&&prog(5,{n:'Probando por '+lv.r.n});try{const P=ROPT[2];const st2=[st[0]].concat(lv.via.map(p=>({n:p.n,lon:p.lon,lat:p.lat})),[st[1]]);
+    const ts=await valhallaRoute(st2,{o:P.o},0);const R=await tripToRes(ts[0],st,P);R.via=lv.r.n;R.stopsV=st2;out[2].cands.push(R)}catch(e){}}
+  const all=out.flatMap(o=>o.cands);if(!all.length)throw new Error((out.find(o=>o.err)||{}).err||'sin ruta');
+  const fast=Math.min(...all.map(r=>r.h0));
+  const res=out.map(o=>{const P=o.P;let R=null;
+    if(P.k=='curvas'){const ok=all.filter(r=>r.h0<=Math.max(fast*1.7,fast+2));const sc=r=>r.cv.n+(r.pref.k=='curvas'?.5:0)+(r.via?.7:0);R=ok.sort((a,b)=>sc(b)-sc(a))[0]||null}
+    else if(P.k=='off'){R=o.cands[0]||null;const t=all.filter(r=>r.km.terra>0).sort((a,b)=>b.km.terra-a.km.terra)[0];if(t&&(!R||t.km.terra>R.km.terra*1.3+2))R=t}
+    else R=o.cands[0]||null;
+    if(P.k=='libre'&&R&&R.toll){const nt=all.filter(r=>!r.toll).sort((a,b)=>a.h0-b.h0)[0];if(nt)R=nt}
+    if(!R)return null;R=Object.assign({},R,{opt:P.k,pref:Object.assign({},R.pref,{k:P.k,o:P.o})});
+    if(R.stopsV){R.navStops=R.stopsV}
+    return R}).filter(Boolean);
+  // si dos opciones dan el mismo camino, avisamos
+  res.forEach((R,j)=>{for(let k=0;k<j;k++){const Q=res[k];if(Math.abs(Q.tot-R.tot)<=Math.max(.5,Q.tot*.01)&&Math.abs(Q.h0-R.h0)<=Q.h0*.02){R.same=Q.opt;break}}});
+  return res}
 /* ---------- mapa detallado ---------- */
 let glMap=null,glReady=null,glOn=true,glMarkers=[],glPopup=null;
 function glLoad(){if(glReady)return glReady;glReady=new Promise((ok,ko)=>{const l=document.createElement('link');l.rel='stylesheet';l.href=SRV.glCss;document.head.appendChild(l);
