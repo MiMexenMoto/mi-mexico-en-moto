@@ -174,6 +174,7 @@ html.hola #hola{display:block;position:fixed;inset:0;z-index:95;overflow:auto;-w
  <div class="feats">
   <a class="feat hlink" href="carreteras/"><svg viewBox="0 0 24 24"><path d="M4 21c2-6 6-6 7-10s3-7 9-8"/><path d="M8 21c1.5-4 4-5 5.5-8s3-5.5 6.5-6"/></svg><h3>Carreteras legendarias</h3><p>24 fichas con mapa, curvas, altitud, casetas en moto, mejor época y GPX para descargar.</p></a>
   <a class="feat hlink" href="calculadora/"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h6"/></svg><h3>Calculadora de viaje</h3><p>Kilómetros, tiempo, casetas con tarifa de moto y gasolina para tu moto.</p></a>
+  <a class="feat hlink" href="comunidad/"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M12 20c0-3.5 2-6 4-6 3.3 0 6 2.5 6 6"/></svg><h3>Comunidad</h3><p>Rodadas abiertas para unirte, bitácoras de la banda y el reto del mes.</p></a>
   <a class="feat hlink" href="emergencia/"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h0"/></svg><h3>Emergencia en carretera</h3><p>Números de auxilio, manda tu ubicación y qué hacer en un accidente. Funciona sin internet.</p></a>
  </div>
 </div></section>
@@ -192,7 +193,7 @@ html.hola #hola{display:block;position:fixed;inset:0;z-index:95;overflow:auto;-w
  </div>
 </div></section>
 <div class="hw"><footer>
- <div class="flinks"><a href="carreteras/">Carreteras legendarias</a><a href="calculadora/">Calculadora de viaje</a><a href="emergencia/">Emergencia en carretera</a><a href="privacidad/">Aviso de privacidad</a><a href="mailto:contacto@mimexenmoto.com">contacto@mimexenmoto.com</a><a href="#app" data-hopen>Abrir la app</a></div>
+ <div class="flinks"><a href="carreteras/">Carreteras legendarias</a><a href="comunidad/">Comunidad</a><a href="calculadora/">Calculadora de viaje</a><a href="emergencia/">Emergencia en carretera</a><a href="privacidad/">Aviso de privacidad</a><a href="mailto:contacto@mimexenmoto.com">contacto@mimexenmoto.com</a><a href="#app" data-hopen>Abrir la app</a></div>
  <div>© 2026 Mi México en moto · Hecho en México para motociclistas.</div>
 </footer></div>
 <div class="hsheet" id="hSheet" hidden role="dialog" aria-label="Instalar en iPhone"><h3>Instalar en tu iPhone</h3><ol><li>Toca <b>Compartir</b> (el cuadro con la flecha hacia arriba).</li><li>Elige <b>«Agregar a pantalla de inicio»</b>.</li><li>Toca <b>Agregar</b>.</li></ol><button class="hbtn pri" data-hclose>Entendido</button></div>
@@ -513,6 +514,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px}
 <button role="tab" data-s="lug" data-for="estados" aria-selected="false">Lugares</button>
 <button role="tab" data-s="est" data-for="estados" aria-selected="false">Estados</button>
 <button role="tab" data-s="rod" data-for="rutas" aria-selected="false">Rodadas</button>
+<button role="tab" data-s="com" data-for="rutas" aria-selected="false">Comunidad</button>
 <button role="tab" data-s="ley" data-for="rutas" aria-selected="false">Carreteras</button>
 <button role="tab" data-s="log" data-for="rutas" aria-selected="false">Logros</button>
 <button role="tab" data-s="ano" data-for="rutas" aria-selected="false">Mi año</button>
@@ -529,6 +531,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 40px}
 </div>
 <div class="spane" id="s-est" hidden><div class="grid32" id="g32"></div></div>
 <div class="spane" id="s-rod" hidden><div id="rodList"></div></div>
+<div class="spane" id="s-com" hidden><div id="comList"></div></div>
 <div class="spane" id="s-ley" hidden><div id="leyList"></div></div>
 <div class="spane" id="s-log" hidden><div id="vest"></div><div class="pf lf" id="logF"></div><div id="logX"></div><div class="badges" id="logros"></div><input type="file" accept="image/*" id="selfIn" hidden></div>
 <div class="spane" id="s-ano" hidden>
@@ -730,7 +733,7 @@ function startData(){
   rodStart();
   planFromURL();
   leyFromURL();
-  setTimeout(ridePending,2500);
+  setTimeout(ridePending,2500);setTimeout(()=>{retoCheck();perfilSync(false)},6000);
   unsubs.push(FS.doc('config/gasolina').onSnapshot(d=>{const j=d.exists?d.data():null;gasSet(j)},()=>{}));
 }
 function authShow(view,msg){
@@ -742,7 +745,7 @@ function authShow(view,msg){
      <form id="aF" method="post" action="#"><label>Correo<input id="aE" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required></label><label>Contraseña<input id="aP" name="password" type="password" autocomplete="current-password" required minlength="6"></label>
      <button class="pri" type="submit">Entrar</button></form>
      <div class="alinks"><button id="aGoReg">Crear cuenta</button><button id="aGoRst">Olvidé mi contraseña</button></div>`,
-   reg:`${head}<p class="asub">Crea tu cuenta. El administrador la revisa y te da acceso.</p>${err}
+   reg:`${head}<p class="asub">Crea tu cuenta gratis. Confirma tu correo y entras de inmediato.</p>${err}
      <form id="aF" method="post" action="#"><label>Nombre<input id="aN" autocomplete="name" required maxlength="60"></label><label>Correo<input id="aE" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required></label><label>Contraseña (mínimo 6 caracteres)<input id="aP" name="password" type="password" autocomplete="new-password" required minlength="6"></label>
      <button class="pri" type="submit">Crear cuenta</button></form><div class="alinks"><button id="aGoLog">Ya tengo cuenta</button></div>`,
    rst:`${head}<p class="asub">Te mandamos un correo para cambiar tu contraseña.</p>${err}
@@ -779,6 +782,9 @@ async function afterLogin(u,fresh){
   const pref=FS.doc('profiles/'+u.uid);
   try{let snap=await pref.get();
     if(!snap.exists){await pref.set({email:u.email,name:regName||(u.email||'').split('@')[0],status:'pending',t:Date.now()});snap=await pref.get()}
+    const sp=snap.data()||{};
+    if(!isAdmin&&(sp.status||'pending')=='pending'){if(!u.emailVerified){authShow('verify');return}try{await pref.update({status:'approved',auto:true,by:Date.now()})}catch(e){}}
+    if(isAdmin||sp.status=='approved'||u.emailVerified){const ym=ymNow();if(!(sp.act||{})[ym])pref.update({['act.'+ym]:true,vis:Date.now()}).catch(()=>{})}
   }catch(e){if(e&&e.code=='unavailable'){authShow('off');return}if(!isAdmin){authShow('login',fbErr(e));return}}
   if(profUnsub)profUnsub();
   profUnsub=pref.onSnapshot(d=>{PROFILE=d.exists?d.data():null;const st=PROFILE&&PROFILE.status;
@@ -839,10 +845,14 @@ async function adminSheet(){
   <div class="vtabs adm" role="tablist">${Object.entries(L).map(([k,l])=>`<button role="tab" data-af="${k}" aria-selected="${admFilter==k}">${l} <span>${n(k)}</span></button>`).join('')}</div>
   <div class="vlist" style="max-height:46vh">${vis.length?vis.map(p=>`<div class="vrow"><div class="vn"><b>${esc(p.name||'(sin nombre)')}</b><small>${esc(p.email||'')} · ${p.t?new Date(p.t).toLocaleDateString('es-MX'):''}</small></div>
     ${p.status!='approved'?`<button class="pri" data-ok="${p.uid}">Aprobar</button>`:''}${p.status!='blocked'?`<button data-bl="${p.uid}">Bloquear</button>`:''}</div>`).join(''):`<p class="lab" style="padding:12px">Nadie en «${L[admFilter]}».</p>`}</div>
+  <h4 class="see">Motociclistas activos por mes</h4><div class="actm">${(()=>{const d=new Date(),out=[];for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);const ym=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');out.push([ym,list.filter(p=>(p.act||{})[ym]).length])}const mx=Math.max(1,...out.map(o=>o[1]));return out.map(([ym,n])=>`<div><b style="height:${Math.max(4,n/mx*60)}px"></b><span>${n}</span><small>${MESES[+ym.slice(5,7)-1].slice(0,3)}</small></div>`).join('')})()}</div>
+  <p class="lab" style="margin:4px 0 0">Cuentan quienes abrieron la app al menos una vez en el mes. Meta para abrir los fundadores: 300 activos.</p>
+  <div class="btns" style="justify-content:flex-start"><button id="aRc">Recontar firmas de los muros</button></div>
   <h4 class="see">Precio de la gasolina (promedio nacional)</h4>
   <div class="gst"><label>Magna ($/L)<input id="gMg" type="number" step="0.01" min="0" value="${g.magna??''}"></label><label>Premium ($/L)<input id="gPr" type="number" step="0.01" min="0" value="${g.premium??''}"></label></div>
   <p class="lab" style="margin:4px 0 0">${g.fecha?'Última actualización: '+esc(fechaTxt(g.fecha)):'Aún no lo has puesto; se usa el precio de referencia.'} Cada motociclista puede usar su propio precio en Ajustes.</p>
   <div class="btns"><button class="pri" id="gSv">Guardar precio</button><button id="fC">Cerrar</button></div>`;
+  $('#aRc').onclick=async()=>{const b=$('#aRc');b.disabled=true;b.textContent='Contando…';try{for(const r of ROADS){const q=await FS.collection('leyendas').doc(r.id).collection('muro').get();await FS.collection('leyendas').doc(r.id).set({n:q.size})}toast('Contadores de los muros actualizados')}catch(e){toast(fbErr(e))}b.disabled=false;b.textContent='Recontar firmas de los muros'};
   $('#fC').onclick=close;
   sh.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{admFilter=b.dataset.af;adminSheet()});
   const setSt=(uid,st)=>FS.doc('profiles/'+uid).update({status:st,by:Date.now()}).then(()=>{toast(st=='approved'?'Cuenta aprobada':'Cuenta bloqueada');adminSheet()},e=>toast(fbErr(e)));
@@ -1232,7 +1242,7 @@ async function importFiles1(files){
   const all=added.flatMap(a=>a.segs);zoomSegs(all);
   const nSt=new Set(added.flatMap(a=>a.newSt)).size;
   const undo=()=>added.forEach(a=>{a.lk.created.forEach(i=>write('places',i,null));a.lk.touched.forEach(([i,p])=>write('places',i,p));write('routes',a.id,null);a.newSt.forEach(c=>write('states',c,null))});
-  const ach=achDiff(A0);
+  const ach=achDiff(A0);setTimeout(retoCheck,800);
   if(added.length==1){const a=added[0];setTimeout(()=>importSheet(a.id,a.g.wpts,nSt,undo,ach),550)}
   else{const np=added.reduce((a,x)=>a+x.lk.created.length,0);toast(added.length+' rutas importadas · '+np+' lugar(es) nuevos'+(nSt?' · +'+nSt+' estado(s)':'')+(ach&&ach.pm.length?' · '+ach.pm.length+' Pueblo(s) Mágico(s)':'')+(ach&&ach.roads.length?' · '+ach.roads.length+' carretera(s) legendaria(s)':''),undo)}
 }
@@ -1547,12 +1557,13 @@ function routeSheet(id){
   <label>Notas<textarea id="fO" placeholder="Estado del camino, curvas, retenes…">${esc(r.o||'')}</textarea></label></div>
   <div class="btns"><button class="pri" id="fS">Guardar</button></div>
   <div class="btns"><button id="fE">Editar tramos</button><button id="fT">Detectar tipo de camino</button><button id="fR">Volver a detectar lugares</button><button class="del" id="fX">Eliminar ruta</button></div></div>
-  <div class="btns rbot"><button class="pri" id="fP">Revivir la rodada</button><button id="fG">Exportar GPX</button><button id="fC">Cerrar</button></div>`;
+  <div class="btns rbot"><button class="pri" id="fP">Revivir la rodada</button><button id="fPub">${r.pub?'🌎 Publicada':'🌎 Publicar'}</button><button id="fG">Exportar GPX</button><button id="fC">Cerrar</button></div>`;
   const showTab=i=>{RTAB=i;sh.querySelectorAll('[data-rt]').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.rt==i)));sh.querySelectorAll('.rtp').forEach(d=>d.hidden=+d.dataset.tp!=i)};
   sh.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>showTab(+b.dataset.rt));showTab(RTAB);
   sheet.classList.add('on');
   bindFotos('routes',id,()=>routeSheet(id));
   $('#fP').onclick=()=>{close();window.scrollTo({top:0,behavior:'smooth'});playRoute(id)};
+  $('#fPub').onclick=()=>pubSheet(id);
   $('#fG').onclick=()=>{const x=gpxOf(S.routes[id]);saveFile(safeName(r.n)+'.gpx',new Blob([x],{type:'application/gpx+xml'}),x)};
   $('#gEst').onclick=()=>{const c=CFG();$('#gGas').value=Math.round(kmR(r)/c.rend*c.lit);$('#gCas').value=Math.round(calcTolls(r).total)};
   $('#fC').onclick=close;
@@ -1743,7 +1754,7 @@ let secTab='bit';
 $('#stabs').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;secTab=b.dataset.s;
   document.querySelectorAll('#stabs button').forEach(x=>x.setAttribute('aria-selected',x==b));
   document.querySelectorAll('.spane').forEach(p=>p.hidden=p.id!='s-'+secTab);
-  if(secTab=='log')renderLog();if(secTab=='rod')rodList();if(secTab=='ley')leyList();if(secTab=='ano')renderYear();if(secTab=='aju')fillCfg()};
+  if(secTab=='log')renderLog();if(secTab=='rod')rodList();if(secTab=='ley')leyList();if(secTab=='com')comList();if(secTab=='ano')renderYear();if(secTab=='aju')fillCfg()};
 $('#stabs').onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const bs=[...document.querySelectorAll('#stabs button')];const i=bs.findIndex(x=>x.getAttribute('aria-selected')=='true');const n=bs[(i+(e.key=='ArrowRight'?1:bs.length-1))%bs.length];n.click();n.focus()};
 
 /* ---------- logros ---------- */
@@ -1852,6 +1863,7 @@ function logros(){
   add('km','Techo de México','Pasar por encima de 3,000 m de altitud',eMax,3000,'AL');
   add('km','Entre las nubes','Pasar por encima de 3,500 m de altitud',eMax,3500,'☁️');
   [[10,'Viajero frecuente'],[50,'50 rutas'],[100,'100 rutas']].forEach(([g,t])=>add('km',t,'Rutas en la bitácora',rt.length,g,'RT'));
+  try{Object.keys(RETOS()).sort().forEach(ym=>{const rd=ROADS.find(r=>r.id==retoOf(ym));add('car','Reto de '+retoName(ym),'Rodaste '+(rd?rd.n:'la carretera del mes')+' en el mes de su reto',1,1,'🏆')})}catch(e){}
   return L;
 }
 const medal_old=(ic,ok)=>{const emo=/[^\x00-\x7f]/.test(ic);return `<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M18 2h8l4 14h-8zM30 2h8l-4 14h-8z" fill="${ok?'#0e5468':'#999'}"/><circle cx="28" cy="34" r="19" fill="${ok?'#f5c518':'#ccc'}" stroke="${ok?'#b8860b':'#999'}" stroke-width="3"/><text x="28" y="${emo?36:35}" text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="${emo?19:15}" fill="${ok?'#5a3d00':'#666'}">${ic}</text></svg>`};
@@ -2459,6 +2471,7 @@ async function glEnsure(){
   glMap.addControl(new ml.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true}),'top-right');
   glMap.addControl(new ml.ScaleControl({unit:'metric'}),'bottom-left');
   await new Promise(r=>glMap.on('load',r));
+  setTimeout(()=>{try{repDraw()}catch(e){}},300);
   glMap.addSource('ruta',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   glMap.addSource('alts',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   glMap.addSource('pois',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
@@ -2517,6 +2530,7 @@ function glShow(on){const box=$('#mapbox');const want=on&&glOn;box.classList.tog
     window.scrollTo({top:0,behavior:'smooth'});navSync()});
   document.getElementById('plusBtn').onclick=()=>{
     sh.innerHTML=`<h3>¿Qué quieres agregar?</h3><div class="plusm">
+      <button type="button" data-pa="rep"><span>⚠️</span><b>Reportar en la carretera</b><small>Derrumbe, bache, neblina, retén… dura 48 horas</small></button>
       <button type="button" data-pa="sos" class="pasos"><span>SOS</span><b>Emergencia</b><small>Números, tu ubicación, tu ficha y tu QR para el casco</small></button>
       <button type="button" data-pa="gpx"><span>GPX</span><b>Subir GPX</b><small>Agrega una rodada a tu bitácora</small></button>
       <button type="button" data-pa="lugar"><span>PIN</span><b>Marcar lugar</b><small>Un pueblo o lugar que visitaste</small></button>
@@ -2530,7 +2544,8 @@ function glShow(on){const box=$('#mapbox');const want=on&&glOn;box.classList.tog
       else if(a=='lugar'||a=='camp'){if(!document.getElementById('plan').hidden)document.getElementById('planBtn').click();placing=true;pendingKind=a=='camp'?'camp':'';document.getElementById('hint').textContent=a=='camp'?'Toca en el mapa dónde acampaste (acerca primero para más precisión).':'Toca en el mapa el lugar que visitaste (acerca primero para más precisión).';window.scrollTo({top:0,behavior:'smooth'});toast(a=='camp'?'Toca en el mapa el lugar de tu acampada':'Toca en el mapa el lugar que visitaste')}
       else if(a=='selfie'){openLog('sel')}
       else if(a=='grupo'){rodHowTo()}
-      else if(a=='sos'){sosSheet()}})};
+      else if(a=='sos'){sosSheet()}
+      else if(a=='rep'){repSheet()}})};
   function openLog(f){if(!document.getElementById('plan').hidden)document.getElementById('planBtn').click();if(mode!='rutas')document.querySelector('.modes [data-m="rutas"]').click();
     const t=document.querySelector('[data-s="log"]');if(t)t.click();LF=f||'all';renderLog();navSync();
     setTimeout(()=>{const el=document.getElementById(f=='all'||!f?'vest':'logF');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60)}
@@ -2566,13 +2581,14 @@ function rodForm(R,name){const st=R.stops||[];
   <label>Nombre de la rodada<input id="rgT" value="${esc('Rodada a '+((st[st.length-1]||{}).n||'la sierra'))}"></label>
   <label>Salida<input id="rgS" type="datetime-local" value="${def}"></label>
   <label>Punto de reunión<input id="rgP" value="${esc((st[0]||{}).n||'')}" placeholder="Ej. Gasolinera de la salida a Querétaro"></label>
+  <label class="vchk" style="font-size:15px"><input type="checkbox" id="rgA"> Abierta a la comunidad: sale en el calendario de rodadas de mimexenmoto.com y cualquiera con cuenta se puede unir</label>
   <p class="lab">Después te doy el enlace para mandarlo por WhatsApp a la banda.</p>
   <div class="btns"><button class="pri" id="rgC">Crear rodada</button><button id="rgX">Cancelar</button></div>`;
   sheet.classList.add('on');$('#rgX').onclick=close;
   $('#rgC').onclick=async()=>{const b=$('#rgC');b.disabled=true;
     const rid='r'+uid()+Math.random().toString(36).slice(2,6);const c=curvOf('rod'+rid,{segs:R.segs});
     const doc={owner:ME.uid,ownerName:myName(),titulo:$('#rgT').value.trim()||'Rodada',salida:$('#rgS').value,punto:$('#rgP').value.trim(),
-      stops:st.filter(Boolean).map(s=>({n:String(s.n||''),lon:+s.lon,lat:+s.lat})),km:Math.round(kmR({segs:R.segs})),cascos:c.sc,miembros:[ME.uid],creada:Date.now()};
+      stops:st.filter(Boolean).map(s=>({n:String(s.n||''),lon:+s.lon,lat:+s.lat})),km:Math.round(kmR({segs:R.segs})),cascos:c.sc,miembros:[ME.uid],creada:Date.now(),publica:!!($('#rgA')&&$('#rgA').checked),estado:ST[(statesOfSegs(R.segs)||[])[0]]||''};
     try{await FS.collection('rodadas').doc(rid).set(doc);await FS.collection('rodadas').doc(rid).collection('banda').doc(ME.uid).set({name:myName(),moto:motoTxt(),st:'si',t:Date.now()});
       RODS[rid]=doc;rodOpen(rid,false,true)}
     catch(e){b.disabled=false;toast('No se pudo crear: '+fbErr(e))}}}
@@ -2715,10 +2731,11 @@ function nvUI(){let u=$('#navui');if(u)return u;
   <div class="nvmsg" hidden></div>
   <div class="nvbot"><div class="nvspd" role="img" aria-label="Velocidad"><b>0</b><small>km/h</small></div>
     <div class="nvst"><div><b class="nvkm">0</b><small>km faltan</small></div><div><b class="nveta">--:--</b><small>llegada</small></div><div><b class="nvtm">—</b><small>restante</small></div></div>
-    <div class="nvb"><button type="button" id="nvV" aria-pressed="true" aria-label="Voz">Voz</button><button type="button" id="nvC" aria-label="Centrar en mí">Centrar</button><button type="button" id="nvS" class="nvsos" aria-label="Emergencia">SOS</button><button type="button" id="nvX" class="nvx">Terminar</button></div></div></div>`);
+    <div class="nvb"><button type="button" id="nvV" aria-pressed="true" aria-label="Voz">Voz</button><button type="button" id="nvC" aria-label="Centrar en mí">Centrar</button><button type="button" id="nvR" aria-label="Reportar en la carretera">⚠️</button><button type="button" id="nvS" class="nvsos" aria-label="Emergencia">SOS</button><button type="button" id="nvX" class="nvx">Terminar</button></div></div></div>`);
   u=$('#navui');
   $('#nvX').onclick=()=>navStop(true);
   $('#nvS').onclick=()=>sosSheet();
+  $('#nvR').onclick=()=>repSheet();
   $('#nvV').onclick=()=>{NV.voice=!NV.voice;$('#nvV').setAttribute('aria-pressed',String(NV.voice));if(!NV.voice&&window.speechSynthesis)speechSynthesis.cancel();toast(NV.voice?'Voz activada':'Voz apagada')};
   $('#nvC').onclick=()=>{NV.follow=true;if(NV.last)nvCam(NV.last.show,NV.hd||0,NV.spd||0,true)};
   return u}
@@ -2728,6 +2745,7 @@ function nvSay(t){if(!NV.voice||!window.speechSynthesis||!t)return;try{speechSyn
 function nvCam(p,hd,sp,now){if(!glMap||!NV.follow)return;try{glMap.easeTo({center:p,bearing:hd,pitch:52,zoom:sp>90?14.4:sp>50?15.3:sp>20?16.1:16.8,duration:now?400:950,padding:{top:150,bottom:250,left:0,right:0},essential:true})}catch(e){}}
 async function navStart(R){if(!navigator.geolocation){toast('Este dispositivo no da su ubicación');return}
   try{nvLoad(R)}catch(e){toast('No hay ruta para navegar');return}
+  repLoad(true).then(repDraw).catch(()=>{});
   Object.assign(NV,{on:true,R,voice:NV.voice!==false,follow:true,track:[],last:null,lastRe:0,rerouting:false,t0:Date.now()});
   close();nvUI().hidden=false;document.documentElement.classList.add('navmode');$('#mapbox').classList.add('navon');window.scrollTo(0,0);
   glOn=true;try{glShow(true);await glEnsure()}catch(e){nvMsg('Sin conexión para el mapa detallado: sigue las indicaciones de arriba')}
@@ -2742,7 +2760,7 @@ async function navStart(R){if(!navigator.geolocation){toast('Este dispositivo no
 }
 function navFix(pos){if(!NV.on)return;const c=pos.coords,p=[c.longitude,c.latitude],acc=c.accuracy||50,now=pos.timestamp||Date.now();
   let sp=c.speed!=null&&c.speed>=0?c.speed*3.6:(NV.last?Math.min(250,kmXY(NV.last.p,p)/Math.max(.0003,(now-NV.last.t)/3600000)):0);sp=NV.spd==null?sp:NV.spd*.5+sp*.5;NV.spd=sp;
-  if(!NV.track.length||kmXY(NV.track[NV.track.length-1],p)>0.012)NV.track.push([+p[0].toFixed(6),+p[1].toFixed(6),now,c.altitude!=null?Math.round(c.altitude):null]);navPersist();
+  if(!NV.track.length||kmXY(NV.track[NV.track.length-1],p)>0.012)NV.track.push([+p[0].toFixed(6),+p[1].toFixed(6),now,c.altitude!=null?Math.round(c.altitude):null]);navPersist();try{repNear(p)}catch(e){}
   let s=nvSnap(p,false);if(!s||s.d>250)s=nvSnap(p,true)||s;
   const off=s.d>Math.max(50,Math.min(120,acc*1.3));NV.off=off?NV.off+1:0;if(NV.off>=3)nvReroute(p);
   if(!off&&s.km>=NV.km-0.05){NV.idx=s.i;NV.km=s.km;NV.pt=s.pt}
@@ -2952,8 +2970,8 @@ async function leyMuro(id,ok){const box=$('#lyW');if(!box)return;const ref=FS.co
     box.innerHTML=`<h4>Muro de la carretera</h4><p class="lab">${L.length?`${L.length} ${L.length==1?'motociclista de la comunidad la firmó':'motociclistas de la comunidad la firmaron'}`:'Nadie la ha firmado todavía: ¡sé el primero!'}</p>
       ${L.length?`<ul class="muroL">${L.slice(-30).reverse().map(x=>`<li><b>${esc(x.name||'Motociclista')}</b><small>${x.t?new Date(x.t).toLocaleDateString('es-MX',{month:'short',year:'numeric'}):''}</small></li>`).join('')}</ul>`:''}
       ${yo?'<button type="button" id="lyU">Quitar mi firma</button>':ok?'<button type="button" class="pri" id="lyS">✍️ Firmar el muro</button><p class="lab">Al firmar, los motociclistas con cuenta aprobada ven tu nombre y el mes en que la firmaste.</p>':'<p class="lab">Cuando la rodes podrás firmar el muro.</p>'}`;
-    if($('#lyS'))$('#lyS').onclick=async()=>{try{await ref.doc(ME.uid).set({name:String(myName()).split(/\s+/).slice(0,2).join(' ').slice(0,40),t:Date.now()});toast('¡Firmaste el muro!');leyMuro(id,ok)}catch(e){toast('No se pudo firmar: '+fbErr(e))}};
-    if($('#lyU'))$('#lyU').onclick=async()=>{try{await ref.doc(ME.uid).delete();leyMuro(id,ok)}catch(e){toast('No se pudo quitar: '+fbErr(e))}}}
+    if($('#lyS'))$('#lyS').onclick=async()=>{try{const b=muroCount(id,1);b.set(ref.doc(ME.uid),{name:comName(),t:Date.now()});await b.commit();toast('¡Firmaste el muro!');leyMuro(id,ok)}catch(e){toast('No se pudo firmar: '+fbErr(e))}};
+    if($('#lyU'))$('#lyU').onclick=async()=>{try{const b=muroCount(id,-1);b.delete(ref.doc(ME.uid));await b.commit();leyMuro(id,ok)}catch(e){toast('No se pudo quitar: '+fbErr(e))}}}
   catch(e){if($('#lyW'))box.innerHTML='<h4>Muro de la carretera</h4><p class="lab">El muro todavía no está disponible.</p>'}}
 function leyFromURL(){const q=new URLSearchParams(location.search);const id=q.get('carretera');if(!id||leyFromURL.done)return;leyFromURL.done=true;
   try{history.replaceState(null,'',location.pathname)}catch(e){}
@@ -3008,6 +3026,121 @@ function ridePending(){if(NV.on)return;const p=lsGet(NVK),e=lsGet(EXK),now=Date.
     $('#reS').onclick=async()=>{lsSet(EXK,null);close();await rideSave({name:e.name+' ('+e.app+')',plan:e.plan,arrived:true})};
     $('#reL').onclick=()=>{lsSet(EXK,Object.assign({},e,{t:Date.now()}));close()};
     $('#reX').onclick=()=>{lsSet(EXK,null);close()}}}
+/* ---------- comunidad: bitácoras públicas, perfil, reto del mes, rodadas abiertas y reportes ---------- */
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+// reto del mes: una carretera legendaria por mes, elegida por su mejor época
+const RETO_ROADS=['huasteca','sanjose','divisadero','catorce','milcumbres','baluarte','tresmarias','mazamitla','escenica','espinazo','sierragorda','pasocortes'];
+const ymNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const retoOf=ym=>RETO_ROADS[(+ym.slice(5,7)-1)%12];
+const retoName=ym=>MESES[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
+const RETOS=()=>((S.cfg&&S.cfg.retos)||{}).m||{};
+// el reto cuenta con rutas fechadas en ese mes que pasan por todos los puntos de control
+function retoDone(ym){const rd=ROADS.find(r=>r.id==retoOf(ym));if(!rd)return false;
+  const rts=Object.values(S.routes).filter(r=>String(r.d||'').startsWith(ym));if(!rts.length)return false;
+  return rd.cp.every(p=>rts.some(r=>segsOf(r).some(s=>s.pts.some(q=>kmXY(q,[p.lon,p.lat])<=(p.n=='Paso del Águila'?2.5:3)))))}
+function retoCheck(){try{const ym=ymNow();if(RETOS()[ym]||!retoDone(ym))return;const c=Object.assign({},(S.cfg&&S.cfg.retos)||{});c.m=Object.assign({},c.m||{},{[ym]:Date.now()});write('cfg','retos',c);
+  const rd=ROADS.find(r=>r.id==retoOf(ym));toast('🏆 ¡Cumpliste el reto de '+MESES[+ym.slice(5,7)-1]+': '+(rd?rd.n:'')+'!')}catch(e){}}
+// zona privada: quita el primer y último kilómetro y lo que pase cerca de tu casa
+function privPts(pts,opt){opt=opt||{};let P=pts.slice();const cut=km=>{let a=0,i=1;for(;i<P.length;i++){a+=kmXY(P[i-1],P[i]);if(a>=km)break}return i};
+  if(opt.ends!==false&&P.length>4){const i=cut(1);P=P.slice(i);P.reverse();const j=cut(1);P=P.slice(j);P.reverse()}
+  const casa=(FAVS()||{}).casa;if(casa&&isFinite(casa.lon))P=P.filter(p=>kmXY(p,[casa.lon,casa.lat])>1.5);
+  return P}
+function simpPts(P,step){if(P.length<3)return P.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);const o=[P[0]];let a=0;for(let i=1;i<P.length;i++){a+=kmXY(P[i-1],P[i]);if(a>=step||i==P.length-1){o.push(P[i]);a=0}}return o.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)])}
+const comName=()=>String(myName()).split(/\s+/).slice(0,2).join(' ').slice(0,40);
+async function smallFoto(u){try{const im=new Image();im.src=u;await im.decode();const sc=Math.min(1,720/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.62)}catch(e){return null}}
+// publicar una rodada en la comunidad
+async function pubSheet(rid){const r=S.routes[rid];if(!r)return;const yaId=r.pub;
+  const fotos=(r.fotos||[]).slice(0,6);
+  sh.innerHTML=`<h3>🌎 Publicar en la comunidad</h3><p class="lab">Tu rodada se verá en mimexenmoto.com/comunidad y en la app. Cualquiera con el enlace podrá verla.</p>
+  <label>Título<input id="pbT" maxlength="80" value="${esc(r.n||'Mi rodada')}"></label>
+  <label>Cuéntale a la banda cómo estuvo<textarea id="pbX" maxlength="2000" placeholder="Estado del camino, dónde comer, qué no te puedes perder…">${esc(r.o||'')}</textarea></label>
+  ${fotos.length?`<p class="lab" style="margin:8px 0 4px">Fotos (máximo 3):</p><div class="pbf">${fotos.map(f=>`<label><input type="checkbox" value="${esc(f)}"><img alt="" data-fid="${esc(f)}"></label>`).join('')}</div>`:''}
+  <label class="vchk" style="font-size:15px"><input type="checkbox" id="pbE" checked> Ocultar el primer y el último kilómetro${(FAVS()||{}).casa?' y la zona de tu casa':''}</label>
+  <p class="lab">Se publica con tu nombre (${esc(comName())}), los estados y los kilómetros. Puedes borrarla cuando quieras.</p>
+  <div class="btns"><button class="pri" id="pbS">${yaId?'Actualizar publicación':'Publicar'}</button>${yaId?'<button class="del" id="pbD">Quitar de la comunidad</button>':''}<button id="pbC">Cancelar</button></div>`;
+  sheet.classList.add('on');$('#pbC').onclick=()=>routeSheet(rid);
+  sh.querySelectorAll('.pbf img').forEach(im=>getFoto(im.dataset.fid).then(u=>{if(u)im.src=u}));
+  sh.querySelectorAll('.pbf input').forEach(c=>c.onchange=()=>{if(sh.querySelectorAll('.pbf input:checked').length>3){c.checked=false;toast('Máximo 3 fotos')}});
+  $('#pbS').onclick=async()=>{const b=$('#pbS');b.disabled=true;b.textContent='Publicando…';
+    try{let P=segsOf(r).flatMap(s=>s.pts);P=privPts(P,{ends:$('#pbE').checked});if(P.length<2)throw new Error('La ruta es muy corta para publicarla');
+      const pts=simpPts(P,P.length>3000?.25:.12);const ph=[];
+      for(const c of sh.querySelectorAll('.pbf input:checked')){const u=await getFoto(c.value);const s=u&&await smallFoto(u);if(s)ph.push(s)}
+      const id=yaId||('b'+uid());const ref=FS.collection('pub').doc(id);
+      const doc={uid:ME.uid,name:comName(),titulo:$('#pbT').value.trim().slice(0,80)||'Mi rodada',texto:$('#pbX').value.trim().slice(0,2000),fecha:r.d||'',km:Math.round(kmR(r)),
+        st:(r.st||[]).map(c=>ST[c]||c).slice(0,32),pm:(r.pl||[]).map(i=>S.places[i]).filter(p=>p&&p.k=='pm').map(p=>p.n).slice(0,20),pts:JSON.stringify(pts),fotos:ph,t:Date.now()};
+      if(yaId){const o=await ref.get();doc.rx=o.exists?(o.data().rx||0):0;await ref.set(doc)}else{doc.rx=0;await ref.set(doc)}
+      write('routes',rid,Object.assign({},S.routes[rid],{pub:id}));perfilSync(true);
+      sh.innerHTML=`<h3>¡Publicada!</h3><p>Tu rodada ya está en la comunidad.</p><div class="btns"><a class="wa" href="https://wa.me/?text=${encodeURIComponent(doc.titulo+' 🏍️ '+location.origin+'/bitacora/?id='+id)}" target="_blank" rel="noopener">Compartir por WhatsApp</a><a href="bitacora/?id=${id}" target="_blank" rel="noopener">Verla</a><button id="pbC">Cerrar</button></div>`;$('#pbC').onclick=close}
+    catch(e){toast('No se pudo publicar: '+(e.message||fbErr(e)));b.disabled=false;b.textContent='Publicar'}};
+  if($('#pbD'))$('#pbD').onclick=async()=>{if(!confirm('¿Quitar esta rodada de la comunidad?'))return;try{await FS.collection('pub').doc(yaId).delete();const o=Object.assign({},S.routes[rid]);delete o.pub;write('routes',rid,o);toast('Quitada de la comunidad');routeSheet(rid)}catch(e){toast(fbErr(e))}}}
+// perfil público (opcional)
+const SOC=()=>(S.cfg&&S.cfg.social)||{};
+function perfilData(){const km=kmTotal(),R=rankOf(km),st=Object.keys(S.states).filter(c=>ST[c]).map(c=>ST[c]);
+  return {name:comName(),rank:R.n,km:Math.round(km),est:st,pm:PMALL().filter(visitedPM).length,car:ROADS.filter(r=>roadDone(r).ok).map(r=>r.id),retos:Object.keys(RETOS()),t:Date.now()}}
+async function perfilSync(force){if(!ME||!SOC().perfil)return;const last=+(localStorage.getItem('mmm.perfilT')||0);if(!force&&Date.now()-last<6*3600e3)return;
+  try{await FS.collection('perfiles').doc(ME.uid).set(perfilData());localStorage.setItem('mmm.perfilT',String(Date.now()))}catch(e){}}
+function socSet(o){write('cfg','social',Object.assign({},SOC(),o))}
+// reacciones 🤘: un contador en la publicación y una marca por persona
+async function rxToggle(id,on){const ref=FS.collection('pub').doc(id),mine=ref.collection('rx').doc(ME.uid),b=FS.batch();
+  if(on){b.set(mine,{t:Date.now()});b.update(ref,{rx:firebase.firestore.FieldValue.increment(1)})}else{b.delete(mine);b.update(ref,{rx:firebase.firestore.FieldValue.increment(-1)})}await b.commit()}
+let COMF='todos',COMC=null;
+async function comList(){const box=$('#comList');if(!box)return;
+  const ym=ymNow(),rid=retoOf(ym),rd=ROADS.find(r=>r.id==rid),ok=!!RETOS()[ym]||retoDone(ym);
+  box.innerHTML=`<div class="reto${ok?' ok':''}"><small>RETO DE ${MESES[+ym.slice(5,7)-1].toUpperCase()}</small><b>${esc(rd?rd.n:'')}</b><span>${ok?'🏆 ¡Lo cumpliste! Tienes el parche del mes.':'Rueda esta carretera legendaria este mes y gana su parche exclusivo.'}</span>
+    <div class="btns" style="justify-content:flex-start;margin:6px 0 0"><button type="button" class="pri" id="rtV">Ver la carretera</button></div></div>
+  <div class="perfilc">${SOC().perfil?`<b>Tu perfil público está activo</b><span class="lab">Muestra tu rango, kilómetros, estados y carreteras; no muestra tus rutas.</span><div class="btns" style="justify-content:flex-start;margin:6px 0 0"><a class="wa" href="https://wa.me/?text=${encodeURIComponent('Mi chaleco en Mi México en moto 🏍️ '+location.origin+'/r/?u='+ME.uid)}" target="_blank" rel="noopener">Compartir</a><a href="r/?u=${ME.uid}" target="_blank" rel="noopener">Verlo</a><button type="button" id="pfOff">Ocultarlo</button></div>`
+    :`<b>Presume tu chaleco</b><span class="lab">Activa tu perfil público: tu rango, kilómetros, estados y carreteras legendarias en una página para compartir. No muestra tus rutas.</span><div class="btns" style="justify-content:flex-start;margin:6px 0 0"><button type="button" class="pri" id="pfOn">Activar mi perfil</button></div>`}</div>
+  <h4>Rodadas abiertas</h4><div id="comRod"><p class="lab">Cargando…</p></div>
+  <h4>Bitácoras de la banda</h4><div class="pf leyf">${[['todos','Todas'],['sigo','Las que sigo'],['mias','Mías']].map(([k,t])=>`<button type="button" data-cf="${k}" aria-pressed="${COMF==k}">${t}</button>`).join('')}</div><div id="comFeed"><p class="lab">Cargando…</p></div>
+  <p class="lab">Publica una rodada desde su ficha con el botón «🌎 Publicar». También en la web: <a href="comunidad/" target="_blank" rel="noopener" style="color:inherit">mimexenmoto.com/comunidad</a></p>`;
+  $('#rtV').onclick=()=>leySheet(rid);
+  if($('#pfOn'))$('#pfOn').onclick=async()=>{socSet({perfil:true});setTimeout(async()=>{await perfilSync(true);comList();toast('Perfil público activado')},50)};
+  if($('#pfOff'))$('#pfOff').onclick=async()=>{socSet({perfil:false});try{await FS.collection('perfiles').doc(ME.uid).delete()}catch(e){}comList();toast('Perfil público oculto')};
+  box.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{COMF=b.dataset.cf;comList()});
+  comRodadas();comFeed()}
+async function comRodadas(){const box=$('#comRod');if(!box)return;
+  try{const q=await FS.collection('rodadas').where('publica','==',true).get();const now=Date.now();
+    const L=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>Date.parse(r.salida||'')>now-6*3600e3).sort((a,b)=>String(a.salida).localeCompare(String(b.salida))).slice(0,12);
+    box.innerHTML=L.length?`<ul class="rodl">${L.map(r=>`<li><button data-rod="${esc(r.id)}"><b>${esc(r.titulo||'Rodada')}</b><span>${esc(salidaTxt(r.salida))} · ${fmt(r.km||0)} km${r.estado?' · '+esc(ST[r.estado]||r.estado):''} · organiza ${esc(r.ownerName||'')}</span><span>${(r.miembros||[]).length} ${((r.miembros||[]).length==1)?'motociclista':'motociclistas'}</span></button></li>`).join('')}</ul>`
+      :'<p class="lab">No hay rodadas abiertas próximas. Arma una en «Planear», toca «Rodada en grupo» y marca «Abierta a la comunidad».</p>';
+    box.querySelectorAll('[data-rod]').forEach(b=>b.onclick=()=>rodOpen(b.dataset.rod,!(RODS[b.dataset.rod])))}catch(e){box.innerHTML='<p class="lab">Las rodadas abiertas todavía no están disponibles.</p>'}}
+async function comFeed(){const box=$('#comFeed');if(!box)return;
+  try{let q=FS.collection('pub');q=COMF=='mias'?q.where('uid','==',ME.uid):q.orderBy('t','desc').limit(40);const s=await q.get();
+    let L=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(COMF=='sigo'){const sg=SOC().sigo||{};L=L.filter(x=>sg[x.uid])}L.sort((a,b)=>(b.t||0)-(a.t||0));
+    if(!L.length){box.innerHTML=`<p class="lab">${COMF=='sigo'?'Todavía no sigues a nadie: toca el nombre de alguien en una bitácora y elige «Seguir».':COMF=='mias'?'Todavía no publicas rodadas.':'Todavía no hay bitácoras. ¡Sé el primero en publicar una!'}</p>`;return}
+    const mine=new Set();await Promise.all(L.map(async x=>{try{const d=await FS.collection('pub').doc(x.id).collection('rx').doc(ME.uid).get();if(d.exists)mine.add(x.id)}catch(e){}}));
+    box.innerHTML=`<div class="leyg">${L.map(x=>{let pts=[];try{pts=JSON.parse(x.pts||'[]')}catch(e){}return `<div class="bitc"><button type="button" class="bsh" data-bv="${x.id}" aria-label="Ver ${esc(x.titulo)}">${x.fotos&&x.fotos[0]?`<img alt="" src="${x.fotos[0]}">`:leyShape(pts,140,90)}</button>
+      <div class="bt"><b>${esc(x.titulo)}</b><button type="button" class="bn" data-bu="${esc(x.uid)}" data-bn="${esc(x.name||'')}">${esc(x.name||'Motociclista')}${(SOC().sigo||{})[x.uid]?' · siguiendo':''}</button><small>${x.fecha?esc(fechaTxt(x.fecha)||x.fecha)+' · ':''}${fmt(x.km||0)} km${(x.st||[]).length?' · '+x.st.map(c=>esc(c)).join(', '):''}</small>
+      <div class="bact"><button type="button" class="rxb${mine.has(x.id)?' on':''}" data-rx="${x.id}" aria-pressed="${mine.has(x.id)}">🤘 <span>${x.rx||0}</span></button><a href="bitacora/?id=${x.id}" target="_blank" rel="noopener">Ver</a>${isAdmin&&x.uid!=ME.uid?`<button type="button" class="del" data-bdel="${x.id}">Borrar</button>`:''}</div></div></div>`}).join('')}</div>`;
+    box.querySelectorAll('[data-rx]').forEach(b=>b.onclick=async()=>{const on=!b.classList.contains('on');b.disabled=true;try{await rxToggle(b.dataset.rx,on);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const n=b.querySelector('span');n.textContent=Math.max(0,+n.textContent+(on?1:-1))}catch(e){toast('No se pudo: '+fbErr(e))}b.disabled=false});
+    box.querySelectorAll('[data-bv]').forEach(b=>b.onclick=()=>window.open('bitacora/?id='+b.dataset.bv,'_blank','noopener'));
+    box.querySelectorAll('[data-bu]').forEach(b=>b.onclick=()=>{const u=b.dataset.bu;if(u==ME.uid){window.open('r/?u='+u,'_blank','noopener');return}const sg=Object.assign({},SOC().sigo||{});
+      sh.innerHTML=`<h3>${esc(b.dataset.bn||'Motociclista')}</h3><div class="btns"><button class="pri" id="sgT">${sg[u]?'Dejar de seguir':'Seguir'}</button><a href="r/?u=${esc(u)}" target="_blank" rel="noopener">Ver su perfil</a><button id="sgC">Cerrar</button></div>`;sheet.classList.add('on');
+      $('#sgC').onclick=close;$('#sgT').onclick=()=>{if(sg[u])delete sg[u];else sg[u]=Date.now();socSet({sigo:sg});close();toast(sg[u]?'Ahora sigues a '+b.dataset.bn:'Dejaste de seguir a '+b.dataset.bn);comFeed()}});
+    box.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=async()=>{if(!confirm('¿Borrar esta bitácora de la comunidad? (administrador)'))return;try{await FS.collection('pub').doc(b.dataset.bdel).delete();comFeed()}catch(e){toast(fbErr(e))}})}
+  catch(e){box.innerHTML='<p class="lab">Las bitácoras de la comunidad todavía no están disponibles.</p>'}}
+// contador público del muro (se actualiza junto con la firma)
+function muroCount(id,delta){const b=FS.batch();b.set(FS.collection('leyendas').doc(id),{n:firebase.firestore.FieldValue.increment(delta)},{merge:true});return b}
+// reportes en la carretera: duran 48 horas
+const REP_T={derrumbe:'🪨 Derrumbe',bache:'🕳️ Bache peligroso',neblina:'🌫️ Neblina cerrada',reten:'🚧 Retén',accidente:'🚑 Accidente',gas:'⛽ Gasolinera sin servicio',ganado:'🐄 Ganado en el camino',obra:'👷 Obra o un solo carril',otro:'⚠️ Otro peligro'};
+let REPS=[],REPT=0;
+async function repLoad(force){if(!force&&Date.now()-REPT<5*60e3)return REPS;try{const q=await FS.collection('reportes').where('t','>',Date.now()-48*3600e3).get();REPS=q.docs.map(d=>Object.assign({id:d.id},d.data()));REPT=Date.now()}catch(e){}return REPS}
+function repSheet(){sh.innerHTML=`<h3>⚠️ Reportar en la carretera</h3><p class="lab">Avisa a la banda lo que hay en el camino. Se marca donde estás ahora y dura 48 horas.</p>
+  <div class="repg">${Object.entries(REP_T).map(([k,t])=>`<button type="button" data-rp="${k}">${t}</button>`).join('')}</div>
+  <label>Nota (opcional)<input id="rpN" maxlength="140" placeholder="Ej. carril derecho, km 45"></label>
+  <div class="btns"><button id="rpC">Cancelar</button></div>`;sheet.classList.add('on');$('#rpC').onclick=close;
+  sh.querySelectorAll('[data-rp]').forEach(b=>b.onclick=async()=>{sh.querySelectorAll('[data-rp]').forEach(x=>x.disabled=true);b.textContent='Buscando tu ubicación…';
+    try{const p=NV.on&&NV.last?{lon:NV.last.show[0],lat:NV.last.show[1],acc:20}:await myLocation();
+      await FS.collection('reportes').add({tipo:b.dataset.rp,nota:$('#rpN').value.trim().slice(0,140),lon:+(+p.lon).toFixed(5),lat:+(+p.lat).toFixed(5),uid:ME.uid,name:comName(),t:Date.now()});
+      close();toast('Gracias: la banda ya ve tu reporte');repLoad(true).then(repDraw)}catch(e){toast('No se pudo reportar: '+(e.message||fbErr(e)));repSheet()}})}
+let REPMK=[];
+async function repDraw(){if(!window.maplibregl||!glMap)return;await repLoad();REPMK.forEach(m=>{try{m.remove()}catch(e){}});REPMK=[];
+  for(const r of REPS){const el=document.createElement('div');el.className='repmk';el.textContent=(REP_T[r.tipo]||'⚠️').split(' ')[0];
+    const h=Math.max(1,Math.round((Date.now()-r.t)/3600e3));const pop=new maplibregl.Popup({offset:14,closeButton:false}).setText((REP_T[r.tipo]||'Reporte')+(r.nota?': '+r.nota:'')+' · hace '+h+' h · '+(r.name||''));
+    REPMK.push(new maplibregl.Marker({element:el}).setLngLat([r.lon,r.lat]).setPopup(pop).addTo(glMap))}}
+// aviso con voz al acercarte a un reporte mientras navegas
+const REPSAID=new Set();
+function repNear(p){if(!REPS.length)return;for(const r of REPS){if(REPSAID.has(r.id))continue;const d=kmXY(p,[r.lon,r.lat]);if(d<1.2){REPSAID.add(r.id);const t=(REP_T[r.tipo]||'Peligro').replace(/^\S+\s/,'');nvSay('Atención: la banda reporta '+t.toLowerCase()+' adelante.');nvMsg('⚠️ '+t+' reportado a '+(d<.2?'unos metros':Math.round(d*1000)+' m')+(r.nota?': '+r.nota:''))}}}
 /* ---------- arranque ---------- */
 setMode('rutas');
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem('motoMX.guia')}catch(e){}if(!seen&&!Object.keys(S.routes).length&&!sheet.classList.contains('on'))guideSheet(0)},1500);
@@ -3139,6 +3272,19 @@ html.locked #bnav{display:none}
 a.wa,.btns a.wa{background:#25d366!important;border-color:#25d366!important;color:#08310f!important;font-weight:800}
 @media(max-width:430px){.leyn b{font-size:17px}.leyc{grid-template-columns:90px 1fr}}
 .achn{background:linear-gradient(135deg,#3a2c10,#1e2120);border:1.5px solid #ffc61a;border-radius:14px;padding:10px 12px;margin:8px 0}.achn>b{color:#ffc61a;font-size:17px}.achn p{margin:6px 0}.achn button{min-height:34px;padding:0 10px;font-size:13px;margin-left:4px}
+/* comunidad */
+.reto{background:linear-gradient(135deg,#3a2c10,#1e2120);border:1.5px solid #ffc61a;border-radius:16px;padding:12px 14px;margin:6px 0 10px;display:grid;gap:2px}.reto small{color:#ffc61a;font-weight:800;letter-spacing:1px}.reto b{font-size:22px}.reto.ok{border-color:#2fbf71}
+.perfilc{background:#1e2120;border:1px solid #3a3d3b;border-radius:14px;padding:12px;display:grid;gap:2px;margin-bottom:6px}
+.bitc{display:grid;grid-template-columns:110px 1fr;gap:10px;background:#1e2120;border:1px solid #3a3d3b;border-radius:14px;padding:10px}
+.bitc .bsh{padding:0!important;min-height:0!important;height:90px;border-radius:10px!important;overflow:hidden;color:#ffc61a;background:#141615!important}.bitc .bsh img{width:100%;height:100%;object-fit:cover}.bitc .bsh svg{width:100%;height:100%}
+.bitc .bt{display:grid;gap:2px;align-content:start}.bitc .bt b{font-size:16px}.bitc .bt small{color:#a9aaa4;font-size:12.5px}
+.bitc .bn{all:unset;cursor:pointer;color:#ffc61a;font-size:13.5px;font-weight:700}
+.bact{display:flex;gap:6px;align-items:center;margin-top:4px}.bact a,.bact button{min-height:34px!important;padding:0 10px!important;font-size:13px!important;border-radius:10px;display:inline-flex;align-items:center;text-decoration:none;color:inherit;border:1.5px solid #3d4144;background:#26292b}
+.rxb.on{background:#3a2c10!important;border-color:#ffc61a!important}
+.pbf{display:flex;gap:6px;flex-wrap:wrap}.pbf label{position:relative;display:block}.pbf img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:block}.pbf input{position:absolute;top:4px;left:4px;width:22px!important;height:22px!important;min-height:0!important;accent-color:#ffc61a}
+.repg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.repg button{min-height:48px;text-align:left}
+.repmk{font-size:22px;line-height:1;filter:drop-shadow(0 1px 2px #000a);cursor:pointer}
+.actm{display:flex;gap:10px;align-items:flex-end;margin:6px 0}.actm div{display:grid;justify-items:center;gap:2px;min-width:34px}.actm b{width:22px;background:#ffc61a;border-radius:4px 4px 0 0;display:block}.actm span{font-weight:700}.actm small{color:#a9aaa4;font-size:11.5px}
 /* emergencia */
 .plusm .pasos{border-color:#e53935!important;background:#2a1514!important}.plusm .pasos span{background:#e53935!important;color:#fff!important}
 .sosh h3{color:#ff5a4f}.sosh h4{margin:18px 0 6px;font-size:17px}
@@ -3206,7 +3352,7 @@ html.navmode #bnav,html.navmode #glBtn,html.navmode #hint,html.navmode .maplibre
 #navui .nvspd b{font:800 30px/1 "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif}#navui .nvspd small{font-size:11px;color:#b6bab5}
 #navui .nvst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #navui .nvst div{display:grid}#navui .nvst b{font:800 24px/1.05 "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;color:#ffc61a}#navui .nvst small{font-size:11.5px;color:#b6bab5}
-#navui .nvb{display:grid;grid-template-columns:1fr 1fr .9fr 1.2fr;gap:6px}
+#navui .nvb{display:grid;grid-template-columns:1fr 1fr .7fr .9fr 1.2fr;gap:6px}
 #navui .nvb button{min-height:44px;padding:0 4px;font:700 14px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;letter-spacing:0;text-transform:uppercase;background:#26292b;border-color:#3d4144;white-space:nowrap;overflow:hidden}
 #navui .nveta{font-size:20px!important;white-space:nowrap}
 #navui .nvb button[aria-pressed=false]{opacity:.55;text-decoration:line-through}

@@ -5,6 +5,10 @@ rules_version = '2';
 // - Muro de carreteras: los aprobados ven quién firmó cada carretera; cada quien firma solo a su nombre.
 // - Rodadas en grupo: quien organiza crea el plan; la banda aprobada que tiene el enlace lo ve,
 //   se une o se sale, y cada quien marca solo su propia respuesta (va / en duda / no va).
+//   Las rodadas marcadas como abiertas se ven en el calendario público.
+// - Aprobación automática: quien confirma su correo se aprueba solo; el administrador puede bloquear.
+// - Comunidad: bitácoras públicas y perfiles públicos (los ve cualquiera; cada quien edita solo lo suyo),
+//   reacciones 🤘, contador de firmas por carretera y reportes en la carretera.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -28,11 +32,15 @@ service cloud.firestore {
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.status == 'pending'
         && request.resource.data.email == request.auth.token.email;
-      // el administrador cambia el estado; el usuario solo puede cambiar su nombre
+      // el administrador cambia el estado; el usuario puede cambiar su nombre y su actividad,
+      // y se aprueba solo cuando confirmó su correo (nunca puede quitarse un bloqueo)
       allow update: if isAdmin()
         || (signedIn() && request.auth.uid == uid
-            && request.resource.data.status == resource.data.status
-            && request.resource.data.email == resource.data.email);
+            && request.resource.data.email == resource.data.email
+            && (request.resource.data.status == resource.data.status
+                || (resource.data.status == 'pending'
+                    && request.resource.data.status == 'approved'
+                    && request.auth.token.email_verified == true)));
       allow delete: if isAdmin();
     }
 
@@ -45,6 +53,77 @@ service cloud.firestore {
     match /config/{doc} {
       allow read: if approved();
       allow write: if isAdmin();
+    }
+
+    // Contador público de firmas de cada carretera: sube o baja de uno en uno, junto con la firma
+    match /leyendas/{road} {
+      allow read: if true;
+      allow write: if isAdmin();
+      allow create, update: if approved()
+        && request.resource.data.keys().hasOnly(['n'])
+        && request.resource.data.n is number
+        && (
+          (request.resource.data.n == (resource == null ? 0 : resource.data.get('n', 0)) + 1
+            && !exists(/databases/$(database)/documents/leyendas/$(road)/muro/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/leyendas/$(road)/muro/$(request.auth.uid)))
+          || (request.resource.data.n == (resource == null ? 0 : resource.data.get('n', 0)) - 1
+            && exists(/databases/$(database)/documents/leyendas/$(road)/muro/$(request.auth.uid))
+            && !existsAfter(/databases/$(database)/documents/leyendas/$(road)/muro/$(request.auth.uid)))
+        );
+    }
+
+    // Bitácoras públicas: las ve cualquiera; cada quien publica, edita o borra solo las suyas
+    match /pub/{id} {
+      function campos() {
+        return request.resource.data.keys().hasOnly(['uid','name','titulo','texto','fecha','km','st','pm','pts','fotos','t','rx'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.titulo is string && request.resource.data.titulo.size() <= 80
+          && request.resource.data.texto is string && request.resource.data.texto.size() <= 2000
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.fotos is list && request.resource.data.fotos.size() <= 3
+          && request.resource.data.pts is string && request.resource.data.pts.size() <= 200000;
+      }
+      allow read: if true;
+      allow create: if approved() && campos() && request.resource.data.rx == 0;
+      allow update: if approved() && (
+        (resource.data.uid == request.auth.uid && campos() && request.resource.data.rx == resource.data.rx)
+        // 🤘: sube o baja de uno en uno junto con la marca de quien reacciona
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx'])
+            && ((request.resource.data.rx == resource.data.rx + 1
+                 && !exists(/databases/$(database)/documents/pub/$(id)/rx/$(request.auth.uid))
+                 && existsAfter(/databases/$(database)/documents/pub/$(id)/rx/$(request.auth.uid)))
+             || (request.resource.data.rx == resource.data.rx - 1
+                 && exists(/databases/$(database)/documents/pub/$(id)/rx/$(request.auth.uid))
+                 && !existsAfter(/databases/$(database)/documents/pub/$(id)/rx/$(request.auth.uid)))))
+      );
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+
+      match /rx/{uid} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if approved() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['t']);
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // Perfil público (opcional): rango, km, estados y carreteras; sin rutas
+    match /perfiles/{uid} {
+      allow read: if true;
+      allow create, update: if approved() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','rank','km','est','pm','car','retos','t'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+    }
+
+    // Reportes en la carretera (derrumbe, bache, neblina…): los ve la banda aprobada
+    match /reportes/{id} {
+      allow read: if approved();
+      allow create: if approved()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['tipo','nota','lat','lon','uid','name','t'])
+        && request.resource.data.tipo in ['derrumbe','bache','neblina','reten','accidente','gas','ganado','obra','otro']
+        && request.resource.data.nota is string && request.resource.data.nota.size() <= 140
+        && request.resource.data.lat is number && request.resource.data.lon is number;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
     }
 
     // Muro de cada carretera legendaria: cada quien firma (o quita) solo su propia firma
@@ -78,6 +157,8 @@ service cloud.firestore {
       allow get: if approved();
       // en "Mis rodadas" cada quien ve solo las rodadas donde está
       allow list: if approved() && request.auth.uid in resource.data.miembros;
+      // las rodadas abiertas a la comunidad salen en el calendario público
+      allow get, list: if resource.data.get('publica', false) == true;
       // quien organiza la crea a su nombre y es el primer miembro
       allow create: if approved()
         && request.resource.data.owner == request.auth.uid

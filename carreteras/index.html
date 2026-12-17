@@ -30,7 +30,7 @@
 <body>
 <div class="road" aria-hidden="true"></div>
 <div class="w"><nav class="nav"><a class="brand cond" href="/?hola"><img src="/icon.svg" alt=""><span>Mi México <b>en moto</b></span></a><a class="btn sm pri" href="/#app">Abrir la app</a></nav>
-<ul class="menu"><li><a href="/carreteras/" aria-current="page">Carreteras legendarias</a></li><li><a href="/calculadora/">Calculadora de viaje</a></li><li><a href="/emergencia/">Emergencia</a></li></ul></div>
+<ul class="menu"><li><a href="/carreteras/" aria-current="page">Carreteras legendarias</a></li><li><a href="/comunidad/">Comunidad</a></li><li><a href="/calculadora/">Calculadora de viaje</a></li><li><a href="/emergencia/">Emergencia</a></li></ul></div>
 <main class="w">
 <h1 class="cond">Carreteras <span>legendarias</span></h1>
 <p class="lead">Las rutas que todo motociclista mexicano quiere tachar de su lista. Cada ficha trae el mapa, cuántas curvas tiene, hasta dónde sube, cuánto cuestan las casetas en moto, la mejor época y el GPX para tu navegador.</p>
@@ -64,7 +64,7 @@
 </div>
 <p class="mut" style="margin-top:18px;font-size:15px">Las distancias, curvas y altitudes se calcularon con OpenStreetMap y Valhalla. Pueden variar un poco según por dónde entres a cada carretera.</p>
 </main>
-<div class="w"><footer><div class="fl"><a href="/carreteras/">Carreteras legendarias</a><a href="/calculadora/">Calculadora de viaje</a><a href="/emergencia/">Emergencia en carretera</a><a href="/privacidad/">Aviso de privacidad</a><a href="mailto:contacto@mimexenmoto.com">contacto@mimexenmoto.com</a></div>
+<div class="w"><footer><div class="fl"><a href="/carreteras/">Carreteras legendarias</a><a href="/comunidad/">Comunidad</a><a href="/calculadora/">Calculadora de viaje</a><a href="/emergencia/">Emergencia en carretera</a><a href="/privacidad/">Aviso de privacidad</a><a href="mailto:contacto@mimexenmoto.com">contacto@mimexenmoto.com</a></div>
 <div>© 2026 Mi México en moto · Hecho en México para motociclistas.</div></footer></div>
 <script>
 const L=document.getElementById('list'),B=[...document.querySelectorAll('[data-r]')],O=document.getElementById('ord'),C=[...L.children];
@@ -73,4 +73,6 @@ function upd(){const r=(B.find(b=>b.getAttribute('aria-pressed')=='true')||{}).d
  const s=k?v.slice().sort((a,b)=>k=='km'?a.dataset.km-b.dataset.km:b.dataset[k]-a.dataset[k]):C.filter(c=>v.includes(c));s.forEach(c=>L.appendChild(c))}
 B.forEach(b=>b.onclick=()=>{B.forEach(x=>x.setAttribute('aria-pressed',x==b));upd()});O.onchange=upd;
 </script>
+<script src="/mmm-com.js"></script>
+<script>MMMC.firmas()</script>
 </body></html>
