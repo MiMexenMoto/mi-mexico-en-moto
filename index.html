@@ -4796,17 +4796,22 @@ function p2Head(){const e=$('#pRes');const R=plR();if(!e||!R)return;let h=$('#p2
 function p2New(){P2.armed=false;PL.stops=[PL.stops[0]||null,null];PL.res=null;PL.sel=null;PL.alts=null;P2.key='';P2.showOrig=false;planUI();planDraw();setTimeout(()=>{const i=$('#plan input[data-i="1"]');if(i)i.focus()},60)}
 /* decorar la caja de búsqueda */
 function p2Deco(){const box=$('#plan');const ps=$('#pStops');if(!box||!ps||!p2On())return;const st=PL.stops,last=st.length-1;
-  const compact=!PL.res&&!PL.sel&&st.length==2&&!st[1]&&!P2.showOrig;document.body.classList.toggle('p2c',compact);
-  const di=ps.querySelector('.pst[data-i="'+last+'"] input');if(di&&!st[last])di.placeholder='¿A dónde rodamos?';const oi=ps.querySelector('.pst[data-i="0"] input');if(oi&&!st[0])oi.placeholder='Mi ubicación · toca para cambiar';
+  const compact=!PL.res&&!PL.sel&&st.length==2&&!st[1];document.body.classList.remove('p2c');
+  const di=ps.querySelector('.pst[data-i="'+last+'"] input');if(di&&!st[last])di.placeholder='Destino: ¿a dónde rodamos?';const oi=ps.querySelector('.pst[data-i="0"] input');if(oi&&!st[0])oi.placeholder='Origen: mi ubicación';
   ps.querySelectorAll('.pin input').forEach(i=>i.setAttribute('enterkeyhint','search'));
-  if(compact&&!ps.querySelector('.p2from'))ps.insertAdjacentHTML('beforeend',`<button type="button" class="p2from">Desde: ${st[0]?esc(stopName(st[0])):'Mi ubicación'} ▾</button>`);
-  const fr=ps.querySelector('.p2from');if(fr)fr.onclick=()=>{P2.showOrig=true;planUI();setTimeout(()=>{const i=$('#plan input[data-i="0"]');if(i)i.focus()},50)};
-  if(!ps.querySelector('.p2side')){ps.insertAdjacentHTML('beforeend',`<div class="p2side"><button type="button" data-p2s="rev" aria-label="Invertir la ruta" title="Invertir">⇅</button><button type="button" data-p2s="menu" aria-label="Más opciones" title="Más opciones">⋯</button><button type="button" data-p2s="clr" class="p2clr" aria-label="Limpiar ruta" title="Limpiar ruta">🧹</button></div>`)}
-  ps.querySelector('[data-p2s=rev]').onclick=()=>{if(!st.some(Boolean))return;st.reverse();PL.res=null;P2.key='';planUI();planDraw()};ps.querySelector('[data-p2s=menu]').onclick=p2Menu;const cb=ps.querySelector('[data-p2s=clr]');cb.hidden=!st.some(Boolean);cb.onclick=()=>{P2.key='';P2.showOrig=false;P2.armed=false;try{p2View('search')}catch(e){}const c=$('#pClr');if(c)c.click();else{PL.stops=[null,null];PL.res=null;PL.alts=null;PL.sel=null;planUI();planDraw()}toast('Ruta borrada')};
-  if(compact&&!ps.querySelector('.p2chips')){ps.insertAdjacentHTML('beforeend',`<div class="p2chips"><button type="button" data-p2c="casa">🏠 ${FAVS().casa?'Casa':'Guardar casa'}</button><button type="button" data-p2c="fav">★ Favoritos</button><button type="button" data-p2c="rec">🕘 Recientes</button><button type="button" data-p2c="pm">✨ Pueblos Mágicos cerca</button></div>`);
-    ps.querySelectorAll('[data-p2c]').forEach(b=>b.onclick=()=>{const k=b.dataset.p2c;if(k=='casa'){const h=$('#pHome');if(h)h.click()}else if(k=='fav')favSheet();else if(k=='rec')p2RecSheet();else p2PmSheet()})}
+  // solo origen, destino, agregar parada e intercambiar
+  if(!ps.querySelector('.p2side')){ps.insertAdjacentHTML('beforeend',`<div class="p2side"><button type="button" data-p2s="rev" aria-label="Intercambiar origen y destino" title="Intercambiar">⇅</button></div>`)}
+  ps.querySelector('[data-p2s=rev]').onclick=()=>{if(!st.some(Boolean))return;st.reverse();PL.res=null;P2.key='';planUI();planDraw()};
+  if(!ps.querySelector('.p2add'))ps.insertAdjacentHTML('beforeend','<button type="button" class="p2add">＋ Agregar parada</button>');
+  ps.querySelector('.p2add').onclick=()=>{const a=$('#pAdd');if(a)a.click();else{st.splice(st.length-1,0,null);planUI()}setTimeout(()=>{const ins=[...document.querySelectorAll('#pStops input')].find(i=>!i.value);if(ins)ins.focus()},80)};
+  // atajos fuera de la caja
+  let ac=$('#p2acts');if(!ac){ps.insertAdjacentHTML('afterend','<div id="p2acts"></div>');ac=$('#p2acts')}
+  ac.innerHTML=`${st[0]&&st[0].n!='Mi ubicación'?'<button type="button" data-p2c="me">📍 Salir desde mi ubicación</button>':''}<button type="button" data-p2c="casa">🏠 ${FAVS().casa?'Casa':'Guardar casa'}</button><button type="button" data-p2c="fav">★ Favoritos</button><button type="button" data-p2c="rec">🕘 Recientes</button><button type="button" data-p2c="pm">✨ Pueblos Mágicos cerca</button><button type="button" data-p2c="menu">⋯ Más</button>${st.some(Boolean)?'<button type="button" data-p2c="clr">🧹 Limpiar</button>':''}`;
+  ac.querySelectorAll('[data-p2c]').forEach(b=>b.onclick=()=>{const k=b.dataset.p2c;if(k=='casa'){const h=$('#pHome');if(h)h.click()}else if(k=='fav')favSheet();else if(k=='rec')p2RecSheet();else if(k=='pm')p2PmSheet();else if(k=='menu')p2Menu();
+    else if(k=='me'){st[0]=null;PL.res=null;P2.key='';planUI();planDraw();if(P2.armed)p2Auto()}
+    else if(k=='clr'){P2.key='';P2.armed=false;try{p2View('search')}catch(e){}const c=$('#pClr');if(c)c.click();else{PL.stops=[null,null];PL.res=null;PL.alts=null;PL.sel=null;planUI();planDraw()}toast('Ruta borrada')}});
   // arrastrar para ordenar las paradas
-  ps.querySelectorAll('.pst').forEach(r=>{if(r.querySelector('.p2drag'))return;r.insertAdjacentHTML('beforeend','<span class="p2drag" aria-label="Arrastra para cambiar el orden" title="Arrastra para cambiar el orden">⠿</span>')});
+  ps.querySelectorAll('.pst').forEach(r=>{if(r.querySelector('.p2drag')||st.length<3)return;r.insertAdjacentHTML('beforeend','<span class="p2drag" aria-label="Arrastra para cambiar el orden" title="Arrastra para cambiar el orden">⠿</span>')});
   ps.querySelectorAll('.p2drag').forEach(hd=>hd.onpointerdown=p2DragRow);
   // recientes en el panel cuando todavía no hay destino
   let rc=$('#p2recs');const L=p2Rec().slice(0,4);if(compact&&L.length){if(!rc){const ref=$('#plIdeas')||box.querySelector('.sec2')||$('#pRes');if(ref){ref.insertAdjacentHTML('beforebegin','<div id="p2recs"></div>');rc=$('#p2recs')}}
@@ -5386,6 +5391,18 @@ body.p2 #glBtn{top:calc(var(--p2c,120px) + 242px)!important}body.p2 #gl3d{top:ca
 .p2bub::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--c);border-bottom:0}
 .p2bub b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:16px}.p2bub span{font-size:10.5px;color:#c9ccc8}
 .p2bub.on{background:var(--c);color:#1c1e1f;z-index:3}.p2bub.on span{color:#1c1e1f}
+
+/* caja de búsqueda: solo origen, destino, agregar parada e intercambiar */
+body.p2 #pStops{padding-right:56px!important;min-height:0!important}
+body.p2 .p2side{top:50%!important;transform:translateY(-50%);right:8px}
+body.p2.p2s .p2side{top:calc(50% + env(safe-area-inset-top) / 2)!important}
+body.p2 .p2side button{width:40px!important;height:40px!important;border-radius:50%!important;font-size:20px!important}
+body.p2 .p2add{display:block;margin:6px 0 0 34px;min-height:32px;padding:0 6px;border:0;background:none;color:#ffb37a;font-size:14px;font-weight:600;text-align:left}
+body.p2 #plan .pme{display:none!important}
+#p2acts{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 12px;padding:0 14px 2px;scrollbar-width:none}
+#p2acts::-webkit-scrollbar{display:none}
+#p2acts button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:13.5px;color:inherit;white-space:nowrap}
+@media(max-width:999px){body.p2:not(.p2s) #p2acts{display:none}}
 </style>
 </body>
 </html>
