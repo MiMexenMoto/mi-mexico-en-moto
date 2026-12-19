@@ -2735,8 +2735,8 @@ function decodePoly6(str){const out=[];let i=0,lat=0,lon=0;while(i<str.length){l
 let VH_T=0;
 async function valhallaRoute(stops,pref,alt){
   const mo=pref.o?Object.assign({},pref.o):{use_tolls:{p:1,n:.5,e:0}[pref.c],use_trails:{e:0,n:.3,p:1}[pref.t],use_highways:pref.c=='e'?.4:.8};
-  const go=async o=>{const body={locations:stops.map(s=>({lat:s.lat,lon:s.lon})),costing:'motorcycle',costing_options:{motorcycle:o},
-      directions_options:{language:'es-ES',units:'kilometers'},alternates:alt!=null?(stops.length==2?alt:0):(pref.o?0:(stops.length==2?2:0))};
+  const go=async o=>{const body={locations:stops.map(s=>s.via?{lat:s.lat,lon:s.lon,type:'through'}:{lat:s.lat,lon:s.lon}),costing:'motorcycle',costing_options:{motorcycle:o},
+      directions_options:{language:'es-ES',units:'kilometers'},alternates:alt!=null?(stops.length==2?alt:0):(pref.o?0:(stops.length==2?2:0))};if(pref.avoid&&pref.avoid.length)body.exclude_locations=pref.avoid.map(p=>({lat:p[1],lon:p[0]}));
     // el servidor público de FOSSGIS pide máximo una petición por segundo
     const w=VH_T+1100-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));VH_T=Date.now();
     const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
@@ -2846,7 +2846,7 @@ function glDraw(R){if(!glMap||!glMap.getSource('ruta'))return;
   if(R)PL.stops.forEach((s,i)=>{if(!s)return;const el=document.createElement('div');el.className='glpin'+(i==PL.stops.length-1?' b':'');el.textContent=i==0?'A':i==PL.stops.length-1?'B':String(i);
     glMk.push(new maplibregl.Marker({element:el}).setLngLat([s.lon,s.lat]).addTo(glMap))})}
 function glFit(segs){if(!glMap||!segs||!segs.length)return;let x0=180,x1=-180,y0=90,y1=-90;segs.forEach(s=>s.pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}));
-  glMap.fitBounds([[x0,y0],[x1,y1]],{padding:40,duration:600,maxZoom:14})}
+  glMap.fitBounds([[x0,y0],[x1,y1]],{padding:(typeof PLX!='undefined'&&PLX.pmap)?{top:84,bottom:reR&&reR()?210:150,left:40,right:70}:40,duration:600,maxZoom:14})}
 function glShow(on){const box=$('#mapbox');const want=on&&glOn;box.classList.toggle('glon',want);$('#glBtn').hidden=!on;$('#glBtn').textContent=glOn?'Mapa general':'Mapa detallado';
   if(!want)return;glEnsure().then(m=>{m.resize();planDraw();const R=PL.sel?S.plans[PL.sel]:PL.res;if(R)glFit(R.segs);else if(PL.stops[0])m.flyTo({center:[PL.stops[0].lon,PL.stops[0].lat],zoom:11})})
     .catch(e=>{box.classList.remove('glon');glOn=false;$('#glBtn').hidden=true;toast('El mapa detallado necesita internet; uso el mapa de la app')})}
@@ -4591,6 +4591,164 @@ function avBind(){const i=$('#avIn');if(i)i.onchange=async()=>{const f=i.files&&
     write('cfg','avatar',{d,t:Date.now()});toast('Foto de perfil guardada');avRender();acctSheet()};
   const x=$('#avDel');if(x)x.onclick=()=>{write('cfg','avatar',null);avRender();acctSheet()}}
 
+/* ---------- editar la ruta: arrastrar un tramo, menú del tramo, atajos con las otras opciones, deshacer ---------- */
+var RE={gl:()=>glMap,hist:[],fut:[],orig:{},base:null,cand:null,busy:false,drag:null,lp:null,ix:null,ixR:null,mk:[],pop:null,noClick:0};
+function reR(){try{if(NV&&NV.on)return null}catch(e){}return PL.open&&!PL.sel&&PL.res&&PL.res.src=='valhalla'?PL.res:null}
+function reTouch(){return matchMedia('(pointer:coarse)').matches}
+function reSync(){if(PL.alts!==RE.base){RE.base=PL.alts;RE.hist=[];RE.fut=[];RE.cand=null;RE.orig={};(PL.alts||[]).forEach(a=>{if(a.opt)RE.orig[a.opt]=a})}}
+function reRst(R){return (R.rst||R.navStops||R.stops).map(s=>Object.assign({},s))}
+/* índice espacial de la ruta para encontrar el punto más cercano rápido */
+function reIndex(R){if(RE.ixR===R&&RE.ix)return RE.ix;const raw=plPts(R),pts=[];raw.forEach((p,i)=>{if(i){const q=raw[i-1],d=kmXY(q,p),n=Math.min(400,Math.floor(d/.25));for(let k=1;k<=n;k++){const f=k/(n+1);pts.push([q[0]+(p[0]-q[0])*f,q[1]+(p[1]-q[1])*f])}}pts.push(p)});const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+kmXY(pts[i-1],pts[i]));
+  const G=new Map(),C=.05;pts.forEach((p,i)=>{const k=Math.floor(p[0]/C)+'_'+Math.floor(p[1]/C);let a=G.get(k);if(!a)G.set(k,a=[]);a.push(i)});
+  RE.ixR=R;RE.ix={pts,cum,G,C,tot:cum[cum.length-1]};return RE.ix}
+function reNear(ix,p,maxR){const cx=Math.floor(p[0]/ix.C),cy=Math.floor(p[1]/ix.C);let best=null;
+  for(let r=0;r<=(maxR||6);r++){for(let x=cx-r;x<=cx+r;x++)for(let y=cy-r;y<=cy+r;y++){if(r&&Math.abs(x-cx)<r&&Math.abs(y-cy)<r)continue;const a=ix.G.get(x+'_'+y);if(!a)continue;
+      for(const i of a){const d=kmXY(p,ix.pts[i]);if(!best||d<best.d)best={i,d}}}if(best&&r>=1)break}
+  return best?{i:best.i,d:best.d,p:ix.pts[best.i],at:ix.cum[best.i]}:null}
+function reAtIdx(ix,km){km=Math.max(0,Math.min(ix.tot,km));let lo=0,hi=ix.cum.length-1;while(lo<hi){const m=(lo+hi)>>1;if(ix.cum[m]<km)lo=m+1;else hi=m}return lo}
+/* posición de cada punto de ruteo a lo largo del camino, para insertar el nuevo en orden */
+function reInsAt(R,at){const ix=reIndex(R),rst=reRst(R);let k=1,prev=0;for(;k<rst.length;k++){const n=reNear(ix,[rst[k].lon,rst[k].lat],20);const a=Math.max(prev,n?n.at:ix.tot);if(k==rst.length-1||a>at)break;prev=a}return {rst,k}}
+function reReplace(R,atA,atB,vias){const ix=reIndex(R),rst=reRst(R);const at=rst.map((s,k)=>k==0?0:k==rst.length-1?ix.tot:((reNear(ix,[s.lon,s.lat],20)||{}).at||0));
+  const keep=rst.map((s,k)=>({s,a:at[k]})).filter(x=>!(x.s.via&&x.a>=atA-.3&&x.a<=atB+.3));let k=1;while(k<keep.length-1&&keep[k].a<atA)k++;keep.splice(k,0,...vias.map(v=>({s:v,a:atA})));return keep.map(x=>x.s)}
+function reBounds(R,at){const ix=reIndex(R),rst=reRst(R);let a0=0,a1=ix.tot;for(let k=1;k<rst.length-1;k++){if(rst[k].via)continue;const n=reNear(ix,[rst[k].lon,rst[k].lat],20);if(!n)continue;if(n.at<=at)a0=Math.max(a0,n.at);else a1=Math.min(a1,n.at)}return [a0,a1]}
+const reVia=(p,n)=>({n:n||'Punto de paso',lon:+(+p[0]).toFixed(6),lat:+(+p[1]).toFixed(6),via:true});
+/* recalcular toda la ruta con la misma opción (cuota, libre, curvas u off road) */
+async function reRoute(R,rst,avoid){const P0=ROPT.find(p=>p.k==R.opt)||{};const P={k:(R.pref&&R.pref.k)||R.opt,o:(R.pref&&R.pref.o)||P0.o};
+  const t=(await valhallaRoute(rst,{o:P.o,avoid},0))[0];const N=await tripToRes(t,R.stops,P);
+  N.opt=R.opt;N.rst=rst;N.navStops=rst;N.pref=Object.assign({},R.pref,{k:P.k,o:P.o,avoid:avoid&&avoid.length?avoid:undefined});return N}
+function reSwap(N){const i=PL.alts?PL.alts.indexOf(PL.res):-1;if(i>=0)PL.alts[i]=N;PL.res=N;RE.base=PL.alts;planResult();planDraw();try{pmFill()}catch(e){}}
+async function rePropose(rst,avoid,label){const R=reR();if(!R||RE.busy)return;if(RE.cand)reCancel();const B=reR();
+  RE.busy=true;reUI();try{const N=await reRoute(B,rst,avoid===undefined?(B.pref&&B.pref.avoid)||null:avoid);RE.cand={old:B,N,label};reSwap(N)}
+  catch(e){toast('No pude recalcular la ruta ('+(e.message||e)+'). Intenta soltarla en otra carretera.')}finally{RE.busy=false;reUI()}}
+function reApply(){if(!RE.cand)return;RE.hist.push(RE.cand.old);RE.fut=[];RE.cand=null;reUI();planDraw();toast('Ruta cambiada',()=>reUndo())}
+function reCancel(){if(!RE.cand)return;const o=RE.cand.old;RE.cand=null;reSwap(o);reUI()}
+function reUndo(){if(RE.cand){reCancel();return}if(!RE.hist.length)return;RE.fut.push(PL.res);reSwap(RE.hist.pop());reUI();toast('Cambio deshecho')}
+function reRedo(){if(RE.cand||!RE.fut.length)return;RE.hist.push(PL.res);reSwap(RE.fut.pop());reUI()}
+function reOrig(){const R=reR();if(!R)return;if(RE.cand)reCancel();const O=RE.orig[R.opt];if(!O||O===PL.res)return;RE.hist.push(PL.res);RE.fut=[];reSwap(O);reUI();toast('Volviste a la ruta original',()=>reUndo())}
+/* diferencia entre la ruta anterior y la nueva */
+function reDiff(A,B){const a=plSum(A),b=plSum(B);const pmN=R=>new Set(detect(R.segs).pass.filter(l=>l.k=='pm'&&l.at>=0&&l.at<1e8).map(l=>l.n));
+  const pa=pmN(A),pb=pmN(B),add=[...pb].filter(n=>!pa.has(n)),del=[...pa].filter(n=>!pb.has(n));
+  const ka=kmBy({segs:A.segs}),kb=kmBy({segs:B.segs});const sg=(v,f)=>(v>0?'+':v<0?'−':'±')+f(Math.abs(v));
+  const out=[];const dk=b.km-a.km,dm=(b.h-a.h)*60,dc=b.cost-a.cost,dt=b.tolls-a.tolls,dter=kb.terra-ka.terra;
+  out.push({t:sg(dk,v=>fmt(v))+' km',g:dk<=0});out.push({t:sg(dm,v=>v>=60?hm(v*60):Math.round(v)+' min'),g:dm<=0});
+  if(Math.abs(dt)>=1)out.push({t:sg(dt,money)+' casetas',g:dt<=0});out.push({t:sg(dc,money)+' total',g:dc<=0});
+  if(dter>=1)out.push({t:'+'+fmt1(dter)+' km terracería',g:false});if(dter<=-1)out.push({t:'−'+fmt1(-dter)+' km terracería',g:true});
+  if(add.length)out.push({t:'+ Pueblo Mágico '+add.slice(0,2).join(', '),g:true});if(del.length)out.push({t:'ya no pasa por '+del.slice(0,2).join(', '),g:false});
+  const ca=A.cv?A.cv.n:0,cb=B.cv?B.cv.n:0;if(Math.abs(cb-ca)>=5)out.push({t:(cb>ca?'+':'−')+fmt(Math.abs(cb-ca))+' curvas',g:cb>ca});
+  return out}
+/* barra del editor: en el mapa y en el resultado */
+function reBarH(where){const R=reR();if(!R)return '';const tch=reTouch();
+  if(RE.busy)return `<div class="rebar busy"><span class="respin"></span><b>Calculando el cambio…</b><small>Recalculo kilómetros, tiempo, casetas, gasolina, clima e indicaciones</small></div>`;
+  if(RE.cand){const d=reDiff(RE.cand.old,RE.cand.N);return `<div class="rebar cand"><div class="rebt"><b>${esc(RE.cand.label||'Cambio en la ruta')}</b><div class="rechips">${d.map(x=>`<span class="${x.g?'g':'b'}">${esc(x.t)}</span>`).join('')}</div></div>
+    <div class="rebb"><button type="button" data-re="cancel">Cancelar</button><button type="button" class="pri" data-re="apply">Aplicar</button></div></div>`}
+  const can=RE.hist.length,fut=RE.fut.length,orig=RE.orig[R.opt]&&RE.orig[R.opt]!==R;
+  const sm=where=='map'&&tch;const any=can||fut||orig;
+  return `<div class="rebar idle${sm?' sm':''}"><span class="rehint">${where=='map'?(tch?'✋ Mantén presionada la ruta y arrástrala · toca un tramo para opciones':'✋ Arrastra la ruta a otra carretera · clic en un tramo para más opciones'):'✋ Puedes cambiar cualquier tramo de esta ruta en el mapa'}</span>
+    ${where=='map'&&!any?'':`<span class="rebb">${where=='map'?'':'<button type="button" data-re="map">Editar en el mapa</button>'}<button type="button" data-re="undo" ${can?'':'disabled'} title="Deshacer (⌘Z / Ctrl+Z)" aria-label="Deshacer">${sm?'↶':'↶ Deshacer'}</button><button type="button" data-re="redo" ${fut?'':'disabled'} title="Rehacer" aria-label="Rehacer">${sm?'↷':'↷ Rehacer'}</button>${orig?`<button type="button" data-re="orig" title="Volver a la ruta original">${sm?'⟲ Original':'⟲ Ruta original'}</button>`:''}</span>`}</div>`}
+function reBind(el){el.querySelectorAll('[data-re]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.re;
+  if(k=='apply')reApply();else if(k=='cancel')reCancel();else if(k=='undo')reUndo();else if(k=='redo')reRedo();else if(k=='orig')reOrig();
+  else if(k=='map'){if(bmNarrow.matches&&document.body.classList.contains('pmode'))pmOpen();else{const m=$('#mapbox');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})}}})}
+function reUI(){const R=reR();if(R){const hn=$('#hint');if(hn&&/Trazar ruta/.test(hn.textContent))hn.textContent=''}const mb=$('#mapbox');let mbar=$('#reMap');const host=PLX.pmap&&$('#pmAc')?$('#pmAc'):mb;
+  if(mb&&host){if(!mbar||mbar.parentNode!==host){if(mbar)mbar.remove();host.insertAdjacentHTML('afterbegin','<div id="reMap"></div>');mbar=$('#reMap')}const on=R&&mb.classList.contains('glon');mbar.hidden=!on;mbar.innerHTML=on?reBarH('map'):'';reBind(mbar)}
+  const pr=$('#pRes');let rb=$('#reRes');if(pr&&R){if(!rb||!pr.contains(rb)){const anchor=pr.querySelector('.ptabs')||pr.querySelector('.card');if(anchor){anchor.insertAdjacentHTML('beforebegin','<div id="reRes"></div>');rb=$('#reRes')}}
+    if(rb){rb.innerHTML=reBarH('res');reBind(rb)}}else if(rb)rb.remove()}
+/* capas del mapa */
+function reLayers(m){if(m.getSource('re-old'))return;const E={type:'FeatureCollection',features:[]};
+  m.addSource('re-old',{type:'geojson',data:E});m.addSource('re-drag',{type:'geojson',data:E});m.addSource('re-pt',{type:'geojson',data:E});
+  const before=m.getLayer('ruta-borde')?'ruta-borde':undefined;
+  m.addLayer({id:'re-old',type:'line',source:'re-old',paint:{'line-color':'#9aa5aa','line-width':4,'line-opacity':.85,'line-dasharray':[1.2,1.4]},layout:{'line-cap':'round'}},before);
+  m.addLayer({id:'re-alt-hit',type:'line',source:'alts',paint:{'line-color':'#000','line-width':22,'line-opacity':.01}});
+  m.addLayer({id:'re-hit',type:'line',source:'ruta',paint:{'line-color':'#000','line-width':reTouch()?30:20,'line-opacity':.01}});
+  m.addLayer({id:'re-drag-l',type:'line',source:'re-drag',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':'#ff6a13','line-width':4,'line-dasharray':[1.5,1]}});
+  m.addLayer({id:'re-drag-p',type:'circle',source:'re-drag',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':9,'circle-color':'#ff6a13','circle-stroke-color':'#fff','circle-stroke-width':3}});
+  m.addLayer({id:'re-pt',type:'circle',source:'re-pt',paint:{'circle-radius':7,'circle-color':'#fff','circle-stroke-color':'#ff6a13','circle-stroke-width':3}})}
+function reSet(id,f){try{const s=glMap&&glMap.getSource(id);if(s)s.setData({type:'FeatureCollection',features:f||[]})}catch(e){}}
+function reDraw(){const m=glMap;if(!m||!m.getSource('ruta'))return;try{reLayers(m)}catch(e){return}const R=reR();
+  reSet('re-old',RE.cand?RE.cand.old.segs.map(s=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:s.pts}})):[]);
+  reSet('alts',R&&!RE.cand?(PL.alts||[]).map((a,i)=>a===PL.res?null:{type:'Feature',properties:{i},geometry:{type:'MultiLineString',coordinates:a.segs.map(s=>s.pts)}}).filter(Boolean):[]);
+  RE.mk.forEach(x=>x.remove());RE.mk=[];
+  if(R)reRst(R).forEach((s,k)=>{if(!s.via)return;const el=document.createElement('div');el.className='revia';el.title='Punto de paso: arrástralo o tócalo para quitarlo';
+    const mk=new maplibregl.Marker({element:el,draggable:true}).setLngLat([s.lon,s.lat]).addTo(m);
+    mk.on('dragend',()=>{const ll=mk.getLngLat();const rst=reRst(PL.res);rst[k]=reVia([ll.lng,ll.lat],s.n);RE.noClick=Date.now();rePropose(rst,undefined,'Moviste un punto de paso')});
+    el.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-RE.noClick<400)return;reViaPop(k,[s.lon,s.lat])});RE.mk.push(mk)});
+  reUI()}
+function reViaPop(k,ll){reClosePop();const R=reR();if(!R)return;
+  RE.pop=new maplibregl.Popup(Object.assign({closeButton:true,className:'repop',offset:12},rePopAt(ll))).setLngLat(ll).setHTML(`<b>Punto de paso</b><button type="button" data-rv="del">Quitar este punto</button><small>Arrástralo para moverlo a otro camino</small>`).addTo(glMap);
+  RE.pop.getElement().querySelector('[data-rv]').onclick=()=>{reClosePop();const rst=reRst(PL.res);rst.splice(k,1);rePropose(rst,undefined,'Quitaste un punto de paso')}}
+function rePopAt(ll){const m=glMap;try{const h=m.getContainer().clientHeight,y=m.project(ll).y,want=Math.max(80,Math.min(h*.3,h-560));if(y>want+30)m.panBy([0,y-want],{duration:250})}catch(e){}document.body.classList.add('repopen');setTimeout(()=>{if(RE.pop)RE.pop.on('close',()=>document.body.classList.remove('repopen'))},0);return {anchor:'top'}}
+function reClosePop(){document.body.classList.remove('repopen');if(RE.pop){try{RE.pop.remove()}catch(e){}RE.pop=null}}
+function reHitAt(pt,layer){const r=reTouch()?16:9;try{return glMap.queryRenderedFeatures([[pt.x-r,pt.y-r],[pt.x+r,pt.y+r]],{layers:[layer]})}catch(e){return []}}
+function reHitRoute(e){const R=reR();if(!R||RE.busy||PL.pick>=0)return null;if(!reHitAt(e.point,'re-hit').length)return null;return reNear(reIndex(R),[e.lngLat.lng,e.lngLat.lat])}
+/* arrastrar */
+function reDragStart(h){const R=reR(),ix=reIndex(R);const W=Math.max(1.5,Math.min(30,ix.tot*.12));const [b0,b1]=reBounds(R,h.at);
+  RE.drag={h,a:ix.pts[reAtIdx(ix,Math.max(b0,h.at-W))],b:ix.pts[reAtIdx(ix,Math.min(b1,h.at+W))],moved:false};glMap.getCanvas().style.cursor='grabbing';reSet('re-pt',[]);reClosePop()}
+function reDragMove(ll){const D=RE.drag;if(!D)return;D.moved=true;D.ll=ll;
+  reSet('re-drag',[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[D.a,ll,D.b]}},{type:'Feature',properties:{},geometry:{type:'Point',coordinates:ll}}])}
+function reDragEnd(){const D=RE.drag;RE.drag=null;reSet('re-drag',[]);try{glMap.dragPan.enable()}catch(e){}if(glMap)glMap.getCanvas().style.cursor='';
+  if(!D||!D.moved||!D.ll)return false;const px=glMap.project(D.ll),p0=glMap.project(D.h.p);if(Math.hypot(px.x-p0.x,px.y-p0.y)<12)return false;
+  RE.noClick=Date.now();const R=reR();const {rst,k}=reInsAt(R,D.h.at);rst.splice(k,0,reVia(D.ll));rePropose(rst,undefined,'Moviste un tramo de la ruta');return true}
+/* menú al tocar un tramo */
+function reSegType(R,i){let n=0;for(const s of R.segs){n+=s.pts.length-1;if(i<=n)return s.t}return 'libre'}
+function reMenu(h,ll){reClosePop();const R=reR();if(!R)return;const t=reSegType(R,h.i);const dt=detect(R.segs).pass.filter(l=>l.k=='pm').map(l=>l.n);
+  const pms=LOC.filter(l=>l.k=='pm'&&!dt.includes(l.n)).map(l=>({l,d:kmXY(h.p,[l.lon,l.lat])})).filter(x=>x.d<=40).sort((a,b)=>a.d-b.d).slice(0,3);
+  const tch=reTouch();
+  RE.pop=new maplibregl.Popup(Object.assign({closeButton:true,className:'repop',offset:10,maxWidth:'290px'},rePopAt(h.p))).setLngLat(h.p).setHTML(`<b>Este tramo · km ${fmt(h.at)}</b><small>${t=='cuota'?'Vas por autopista de cuota':t=='terra'?'Vas por terracería':'Vas por carretera libre'}</small>
+    ${t=='cuota'?'<button type="button" data-rm="libre">🌄 Ir por libre aquí</button>':'<button type="button" data-rm="cuota">🛣️ Ir por cuota aquí</button>'}
+    <button type="button" data-rm="avoid">⛔ Evitar este tramo</button>
+    ${pms.map((x,j)=>`<button type="button" data-rm="pm" data-j="${j}">✨ Pasar por ${esc(x.l.n)} <i>a ${fmt(x.d)} km</i></button>`).join('')||'<small>No hay Pueblos Mágicos a menos de 40 km de aquí</small>'}
+    <small class="rehelp">${tch?'También puedes mantener presionada la ruta y arrastrarla':'También puedes arrastrar la ruta con el mouse'}</small>`).addTo(glMap);
+  const el=RE.pop.getElement();el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm;reClosePop();
+    if(k=='avoid'){const ix=reIndex(R);const av=((R.pref&&R.pref.avoid)||[]).concat([h.p,ix.pts[reAtIdx(ix,h.at-1)],ix.pts[reAtIdx(ix,h.at+1)]].map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)]));rePropose(reRst(R),av,'Evitaste un tramo')}
+    else if(k=='pm'){const x=pms[+b.dataset.j];const {rst,k:ins}=reInsAt(R,h.at);rst.splice(ins,0,reVia([x.l.lon,x.l.lat],x.l.n));rePropose(rst,undefined,'Pasas por '+x.l.n)}
+    else reLocal(h,k)})}
+/* ir por libre o por cuota solo en este tramo */
+async function reLocal(h,mode){const R=reR();if(!R||RE.busy)return;const ix=reIndex(R);const W=Math.max(6,Math.min(40,ix.tot*.12));const [b0,b1]=reBounds(R,h.at);
+  const iA=reAtIdx(ix,Math.max(b0+.3,h.at-W)),iB=reAtIdx(ix,Math.min(b1-.3,h.at+W));if(iB-iA<3){toast('Este tramo es muy corto para cambiarlo');return}
+  const A=ix.pts[iA],B=ix.pts[iB];const P=ROPT.find(p=>p.k==mode);RE.busy=true;reUI();let L=null;
+  try{L=(await valhallaRoute([reVia(A),reVia(B)].map(s=>Object.assign({},s,{via:false})),{o:P.o},0))[0]}catch(e){}
+  RE.busy=false;reUI();if(!L){toast('No encontré otro camino aquí');return}
+  const off=L.pts.filter(p=>{const n=reNear(ix,p,3);return !n||n.d>.4});if(off.length<L.pts.length*.15){toast(mode=='libre'?'Aquí no encontré una carretera libre distinta cerca':'Aquí no hay una autopista de cuota cerca');return}
+  const cum=[0];for(let i=1;i<L.pts.length;i++)cum.push(cum[i-1]+kmXY(L.pts[i-1],L.pts[i]));const T=cum[cum.length-1];
+  const at=f=>{let j=0;while(j<cum.length-1&&cum[j]<T*f)j++;return L.pts[j]};
+  const vias=[A,at(.25),at(.5),at(.75),B].map(p=>reVia(p));const rst=reReplace(R,ix.cum[iA],ix.cum[iB],vias);
+  rePropose(rst,undefined,mode=='libre'?'Por libre en este tramo':'Por cuota en este tramo')}
+/* usar el camino de otra opción solo donde se separa de la tuya */
+function reAltMenu(e,fs){const R=reR();if(!R)return;const a=PL.alts&&PL.alts[+fs[0].properties.i];if(!a)return;const ix=reIndex(R);
+  const ap=plPts(a);let j=0,bd=1e9;const q=[e.lngLat.lng,e.lngLat.lat];ap.forEach((p,i)=>{const d=kmXY(p,q);if(d<bd){bd=d;j=i}});
+  const far=i=>{const n=reNear(ix,ap[i],3);return !n||n.d>.3};if(!far(j)){toast('Aquí las dos rutas van por el mismo camino');return}
+  let j0=j,j1=j;while(j0>0&&far(j0-1))j0--;while(j1<ap.length-1&&far(j1+1))j1++;
+  const cum=[0];for(let i=j0+1;i<=j1;i++)cum.push(cum[cum.length-1]+kmXY(ap[i-1],ap[i]));const T=cum[cum.length-1];if(T<.8){toast('Ese pedazo es muy corto');return}
+  const pick=f=>{let k=0;while(k<cum.length-1&&cum[k]<T*f)k++;return ap[j0+k]};const P=ROPT.find(p=>p.k==a.opt)||{};
+  const na=reNear(ix,ap[Math.max(0,j0-1)],10),nb=reNear(ix,ap[Math.min(ap.length-1,j1+1)],10);
+  reClosePop();RE.pop=new maplibregl.Popup(Object.assign({closeButton:true,className:'repop',offset:10,maxWidth:'290px'},rePopAt(q))).setLngLat(q).setHTML(`<b>${esc(P.ic||'')} Camino de «${esc(P.n||'otra opción')}»</b><small>${fmt1(T)} km donde se separa de tu ruta</small>
+    <button type="button" data-ra="1">Usar este camino solo en este tramo</button>`).addTo(glMap);
+  RE.pop.getElement().querySelector('[data-ra]').onclick=()=>{reClosePop();const at0=na?na.at:0,at1=nb?nb.at:ix.tot;
+    {const [,b1]=reBounds(R,at0);if(at1>b1+.5){toast('Ese tramo cruza una de tus paradas; muévelo por partes');return}}
+    const rst=reReplace(R,at0,at1,[.08,.35,.65,.92].map(f=>reVia(pick(f))));rePropose(rst,undefined,'Por el camino de «'+(P.s||P.n||'otra opción')+'»')}}
+/* eventos del mapa */
+function reInit(m){if(m._re||!m.getSource('ruta'))return;m._re=1;try{reLayers(m)}catch(e){m._re=0;return}
+  m.on('mousemove',e=>{if(RE.drag){reDragMove([e.lngLat.lng,e.lngLat.lat]);return}if(reTouch())return;const h=reHitRoute(e);
+    const alt=!h&&reR()&&!RE.cand&&reHitAt(e.point,'re-alt-hit').length;m.getCanvas().style.cursor=h?'grab':alt?'pointer':'';reSet('re-pt',h?[{type:'Feature',properties:{},geometry:{type:'Point',coordinates:h.p}}]:[])});
+  m.on('mousedown',e=>{if(e.originalEvent.button!==0||reTouch())return;const h=reHitRoute(e);if(!h)return;e.preventDefault();reDragStart(h)});
+  m.on('mouseup',()=>{if(RE.drag)reDragEnd()});
+  document.addEventListener('mouseup',()=>{if(RE.drag&&!reTouch())reDragEnd()});
+  m.on('touchstart',e=>{if(RE.lp){clearTimeout(RE.lp.t);RE.lp=null}if(!e.points||e.points.length!==1)return;const h=reHitRoute(e);if(!h)return;
+    RE.lp={x:e.point.x,y:e.point.y,t:setTimeout(()=>{if(!RE.lp)return;RE.lp=null;try{m.dragPan.disable()}catch(x){}try{navigator.vibrate&&navigator.vibrate(25)}catch(x){}reDragStart(h);reDragMove(h.p);RE.drag.moved=false},420)}});
+  m.on('touchmove',e=>{if(RE.lp&&Math.hypot(e.point.x-RE.lp.x,e.point.y-RE.lp.y)>10){clearTimeout(RE.lp.t);RE.lp=null}if(RE.drag){e.preventDefault();reDragMove([e.lngLat.lng,e.lngLat.lat])}});
+  m.on('touchend',()=>{if(RE.lp){clearTimeout(RE.lp.t);RE.lp=null}if(RE.drag)reDragEnd()});m.on('touchcancel',()=>{if(RE.lp){clearTimeout(RE.lp.t);RE.lp=null}if(RE.drag){RE.drag=null;reSet('re-drag',[]);try{m.dragPan.enable()}catch(x){}}});
+  const tap=e=>{try{if(e.originalEvent&&e.originalEvent.target&&e.originalEvent.target.closest&&e.originalEvent.target.closest('.maplibregl-marker'))return false}catch(x){}if(Date.now()-RE.noClick<500||RE.busy||PL.pick>=0||!reR())return false;try{const ly=['pois','pois-all','mxp','mxp-food'].filter(id=>m.getLayer(id));if(ly.length&&m.queryRenderedFeatures(e.point,{layers:ly}).length)return false}catch(x){}
+    const h=reHitRoute(e);if(h){reMenu(h,e.lngLat);return true}if(RE.cand)return false;const fs=reHitAt(e.point,'re-alt-hit');if(fs.length){reAltMenu(e,fs);return true}return false};
+  m.on('click',tap);m.on('contextmenu',e=>{if(tap(e))e.preventDefault()});
+  reDraw()}
+document.addEventListener('keydown',e=>{if(!reR())return;const tg=e.target&&e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg)||(e.target&&e.target.isContentEditable))return;
+  if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key=='z'||e.key=='Z')){e.preventDefault();if(e.shiftKey)reRedo();else reUndo()}
+  else if((e.metaKey||e.ctrlKey)&&(e.key=='y'||e.key=='Y')){e.preventDefault();reRedo()}
+  else if(e.key=='Escape'&&RE.cand){reCancel()}else if(e.key=='Enter'&&RE.cand&&!/BUTTON/.test(tg)){reApply()}});
+{const _gd=glDraw;glDraw=function(R){_gd(R);try{if(glMap&&!glMap._re)reInit(glMap);reDraw()}catch(e){}}}
+{const _pr=planResult;planResult=function(){reSync();const r=_pr.apply(this,arguments);try{reUI()}catch(e){}return r}}
+{const _pf=pmFill;pmFill=function(){const r=_pf.apply(this,arguments);try{reUI()}catch(e){}return r}}
+{const _po=pmOpen;pmOpen=function(){const r=_po.apply(this,arguments);setTimeout(()=>{try{reUI()}catch(e){}},80);return r}}
+
 /* ---------- arranque ---------- */
 setMode('rutas');
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem('motoMX.guia')}catch(e){}if(!seen&&!Object.keys(S.routes).length&&!sheet.classList.contains('on'))guideSheet(0)},1500);
@@ -4883,6 +5041,34 @@ header .wrap,.tools .wrap{max-width:var(--cmax);padding-inline:28px}
 #sosBar{left:calc(var(--rail) + 8px)}
 }
 @media(min-width:1700px){:root{--cmax:1440px}html{font-size:17px}}
+
+/* editor de ruta */
+#reMap{pointer-events:auto}
+body.repopen #glBtn,body.repopen #gl3d{visibility:hidden}
+#mapbox>#reMap{position:absolute;left:8px;right:8px;bottom:8px;z-index:7}
+.rebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:9px 10px 9px 13px;border-radius:16px;background:rgba(30,33,35,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);color:#f4f1ea;font-size:13px}
+#reRes .rebar{background:var(--card);border-color:var(--line);margin:0 0 10px;backdrop-filter:none}
+.rebar .rehint{flex:1 1 220px;color:#c9c4b8;line-height:1.3}
+.rebar .rebb{display:flex;gap:6px;flex-wrap:wrap}
+.rebar button{min-height:36px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:inherit;font-weight:600;font-size:13px}
+.rebar button:disabled{opacity:.35}
+.rebar button.pri{background:var(--ora,#ff6a13);border-color:transparent;color:#160b03}
+.rebar.sm{padding:7px 8px 7px 12px;flex-wrap:nowrap}.rebar.sm .rehint{font-size:12px;flex:1 1 auto}.rebar.sm button{min-height:34px;padding:0 10px}
+.rebar.busy{justify-content:flex-start;gap:10px}.rebar.busy small{flex-basis:100%;color:#a9a397;padding-left:28px;margin-top:-6px}
+.respin{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#ff6a13;animation:respin .8s linear infinite}
+@keyframes respin{to{transform:rotate(360deg)}}
+.rebar.cand{border-color:#ff6a13;box-shadow:0 0 0 1px rgba(255,106,19,.35)}
+.rebt{flex:1 1 240px;min-width:0}.rebt b{display:block;margin-bottom:5px}
+.rechips{display:flex;flex-wrap:wrap;gap:5px}.rechips span{padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.07)}
+.rechips .g{color:#45d483;background:rgba(69,212,131,.12)}.rechips .b{color:#ff8a6a;background:rgba(255,106,74,.12)}
+.revia{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #ff6a13;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:grab}
+.repop .maplibregl-popup-content{background:#1e2123!important;color:#f4f1ea;border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:6px;padding:12px 12px 10px!important;min-width:220px}
+.repop .maplibregl-popup-tip{border-top-color:#1e2123!important;border-bottom-color:#1e2123!important}
+.repop b{font-size:14px;padding-right:18px}.repop small{color:#a9a397;font-size:12px}
+.repop button[data-rm],.repop button[data-ra],.repop button[data-rv]{text-align:left;min-height:40px;padding:0 10px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:inherit;font-size:13.5px;font-weight:600}
+.repop button i{font-style:normal;color:#a9a397;font-weight:500;font-size:12px}
+.repop button:hover{background:rgba(255,106,19,.16)}
+.repop .maplibregl-popup-close-button{color:#ccc;font-size:18px;right:4px;top:2px}
 </style>
 </body>
 </html>
