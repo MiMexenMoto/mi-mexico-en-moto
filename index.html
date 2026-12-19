@@ -4645,11 +4645,15 @@ function reBarH(where){const R=reR();if(!R)return '';const tch=reTouch();
   const sm=where=='map'&&tch;const any=can||fut||orig;
   return `<div class="rebar idle${sm?' sm':''}"><span class="rehint">${where=='map'?(tch?'✋ Mantén presionada la ruta y arrástrala · toca un tramo para opciones':'✋ Arrastra la ruta a otra carretera · clic en un tramo para más opciones'):'✋ Puedes cambiar cualquier tramo de esta ruta en el mapa'}</span>
     ${where=='map'&&!any?'':`<span class="rebb">${where=='map'?'':'<button type="button" data-re="map">Editar en el mapa</button>'}<button type="button" data-re="undo" ${can?'':'disabled'} title="Deshacer (⌘Z / Ctrl+Z)" aria-label="Deshacer">${sm?'↶':'↶ Deshacer'}</button><button type="button" data-re="redo" ${fut?'':'disabled'} title="Rehacer" aria-label="Rehacer">${sm?'↷':'↷ Rehacer'}</button>${orig?`<button type="button" data-re="orig" title="Volver a la ruta original">${sm?'⟲ Original':'⟲ Ruta original'}</button>`:''}</span>`}</div>`}
+/* la leyenda del mapa aparece unos segundos y se quita */
+function reHintTimer(mbar,R){const b=mbar&&mbar.querySelector('.rebar.idle');if(!b)return;
+  if(RE.hintFor===R&&RE.hintGone){b.classList.add('rehide');return}
+  if(RE.hintFor!==R){RE.hintFor=R;RE.hintGone=false;clearTimeout(RE.hintT);RE.hintT=setTimeout(()=>{RE.hintGone=true;const x=document.querySelector('#reMap .rebar.idle');if(x)x.classList.add('rehide')},5000)}}
 function reBind(el){el.querySelectorAll('[data-re]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.re;
   if(k=='apply')reApply();else if(k=='cancel')reCancel();else if(k=='undo')reUndo();else if(k=='redo')reRedo();else if(k=='orig')reOrig();
   else if(k=='map'){if(bmNarrow.matches&&document.body.classList.contains('pmode'))pmOpen();else{const m=$('#mapbox');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})}}})}
 function reUI(){const R=reR();if(R){const hn=$('#hint');if(hn&&/Trazar ruta/.test(hn.textContent))hn.textContent=''}const mb=$('#mapbox');let mbar=$('#reMap');const host=PLX.pmap&&$('#pmAc')?$('#pmAc'):mb;
-  if(mb&&host){if(!mbar||mbar.parentNode!==host){if(mbar)mbar.remove();host.insertAdjacentHTML('afterbegin','<div id="reMap"></div>');mbar=$('#reMap')}const on=R&&mb.classList.contains('glon');mbar.hidden=!on;mbar.innerHTML=on?reBarH('map'):'';reBind(mbar)}
+  if(mb&&host){if(!mbar||mbar.parentNode!==host){if(mbar)mbar.remove();host.insertAdjacentHTML('afterbegin','<div id="reMap"></div>');mbar=$('#reMap')}const on=R&&mb.classList.contains('glon');mbar.hidden=!on;mbar.innerHTML=on?reBarH('map'):'';reBind(mbar);try{reHintTimer(mbar,R)}catch(e){}}
   const pr=$('#pRes');let rb=$('#reRes');if(pr&&R){if(!rb||!pr.contains(rb)){const anchor=pr.querySelector('.ptabs')||pr.querySelector('.card');if(anchor){anchor.insertAdjacentHTML('beforebegin','<div id="reRes"></div>');rb=$('#reRes')}}
     if(rb){rb.innerHTML=reBarH('res');reBind(rb)}}else if(rb)rb.remove()}
 /* capas del mapa */
@@ -4918,7 +4922,8 @@ function mxpOpen(on){const box=$('#mapbox'),t=$('#mxpTg');if(!box)return;box.cla
 
 /* ---------- «Rodar aquí»: buscador sin mapa, mapa flotante con las 4 rutas ---------- */
 var P3C={cuota:'#f5a524',libre:'#4f8dff',curvas:'#b06cff',off:'#c9772e'};
-function p2View(v,quiet){P2.view=v;const ph=!p2Desk();document.body.classList.toggle('p2s',ph&&v=='search');
+function p2C(){const c=$('#pStops');if(c)document.documentElement.style.setProperty('--p2c',Math.round(c.getBoundingClientRect().bottom)+'px')}
+function p2View(v,quiet){setTimeout(p2C,60);setTimeout(p2C,400);if(v=='map'&&P2.view!='map'){try{RE.hintSeen=0}catch(e){}}P2.view=v;const ph=!p2Desk();document.body.classList.toggle('p2s',ph&&v=='search');
   if(!ph||v=='map'){try{glShow(true)}catch(e){}setTimeout(()=>{try{if(glMap){glMap.resize();reDraw()}}catch(e){}if(!quiet){p2Snap(PL.res?'mid':'mid',true);p2Fit()}},90)}else p2BubClear();
   try{p2Head();p2GoCard();p2X()}catch(e){}}
 function p2X(){const mb=$('#mapbox');if(!mb)return;let x=$('#p2x');if(!x){mb.insertAdjacentHTML('beforeend','<button type="button" id="p2x" aria-label="Cerrar el mapa y volver al buscador">✕</button>');x=$('#p2x');x.onclick=e=>{e.stopPropagation();if(PL.res){P2.back=true;P2.tRes=P2.tRes||Date.now()}p2View('search');try{planUI()}catch(er){}}}}
@@ -5415,6 +5420,36 @@ body.p2.p2one #pStops .pn::before{content:"🔍";font-size:18px}
 body.p2.p2one #pStops input{min-height:54px!important;font-size:17px!important;border-radius:18px!important;border:2px solid rgba(255,255,255,.14)!important;background:#2b2e30!important}
 body.p2.p2one #pStops input:focus{border-color:#ff7a1a!important}
 @media(max-width:999px){body.p2.p2s #pRes>*:not(#p2back):not(#p2see){display:none!important}body.p2.p2s #pRes:has(#p2back) #p2see{display:none!important}body.p2.p2s #pBar{display:none!important}}
+
+/* teléfono, mapa abierto: botones en la esquina superior derecha junto a la caja */
+@media(max-width:999px){
+body.p2:not(.p2s) #pStops{right:62px!important}
+body.p2:not(.p2s) #p2x{top:calc(env(safe-area-inset-top) + 10px)!important;right:10px!important}
+body.p2:not(.p2s) #mapbox .maplibregl-ctrl-top-right{top:calc(env(safe-area-inset-top) + 58px)!important;right:0!important}
+body.p2:not(.p2s) #mapbox .maplibregl-ctrl-top-right .maplibregl-ctrl{margin:0 10px 8px 0!important}
+body.p2:not(.p2s) #mapbox .maplibregl-ctrl-group button{width:42px!important;height:40px!important}
+body.p2:not(.p2s) #glBtn{top:calc(env(safe-area-inset-top) + 110px)!important;right:10px!important;width:42px;height:42px;min-height:42px!important;padding:0!important;border-radius:12px!important;font-size:0!important;display:grid;place-items:center}
+body.p2:not(.p2s) #glBtn::before{content:"🗺️";font-size:19px}
+body.p2:not(.p2s) #gl3d{top:calc(env(safe-area-inset-top) + 160px)!important;right:10px!important;width:42px!important;height:42px!important;min-height:42px!important}
+body.p2:not(.p2s) #mapbox:not(.glon) .zoom{top:calc(env(safe-area-inset-top) + 58px)!important;right:10px!important}
+}
+/* computadora: botones en columna en la esquina superior derecha */
+@media(min-width:1000px){
+body.p2 #mapbox .maplibregl-ctrl-top-right{top:12px!important}
+body.p2 #glBtn{top:222px!important}
+body.p2 #gl3d{top:268px!important}
+}
+
+/* leyenda del mapa: se muestra 5 segundos y se quita */
+#reMap .rebar.idle{transition:opacity .4s}
+#reMap .rebar.idle.rehide .rehint{display:none}
+#reMap .rebar.idle.rehide:not(:has(.rebb)){opacity:0;pointer-events:none}
+#reMap .rebar.idle.rehide{justify-content:flex-end;background:none;border:0;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+#reMap .rebar.idle.rehide .rebb button{background:rgba(24,26,27,.9);border-color:rgba(255,255,255,.16)}
+/* teléfono: sin botones de zoom (se acerca con los dedos) y «Mapa general» junto a la caja */
+@media(max-width:999px){
+#mapbox .maplibregl-ctrl-zoom-in,#mapbox .maplibregl-ctrl-zoom-out,#mapbox .maplibregl-ctrl-compass,#mapbox:not(.glon) .zoom{display:none!important}
+}
 </style>
 </body>
 </html>
