@@ -4773,13 +4773,13 @@ function p2SaveLast(R){try{if(!R||!R.segs)return;const o={t:Date.now(),R:Object.
 function p2LoadLast(){try{const o=JSON.parse(localStorage.getItem('mmm.lastRoute')||'null');if(!o||!o.R||Date.now()-o.t>3*864e5)return null;return o}catch(e){return null}}
 function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'hace un momento':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'hace '+Math.round(m/1440)+' días'}
 /* se traza solo cuando ya hay origen y destino */
-function p2Auto(){if(!p2On()||PL.res||PL.sel||P2.busyGo)return;if(!P2.armed){try{p2GoCard()}catch(e){}return}const st=PL.stops;
-  if(st.length>=2&&st[st.length-1]&&st.slice(1,-1).every(Boolean)&&!st[0]){p2Here();return}
+function p2Auto(){if(!p2On()||PL.res||PL.sel||P2.busyGo)return;if(!P2.armed){const st0=PL.stops;if(st0[st0.length-1]&&st0.slice(1,-1).every(Boolean)){P2.armed=true;P2.key='';if(!p2Desk())p2View('map')}else return}const st=PL.stops;
+  if(st.length>=2&&st[st.length-1]&&st.slice(1,-1).every(Boolean)&&!st[0]){if(!P2.hereFail)p2Here();return}
   if(!st.every(Boolean))return;const k=JSON.stringify(st.map(s=>[s.lon,s.lat]));if(k==P2.key)return;P2.key=k;
   clearTimeout(P2.ld);P2.ld=setTimeout(async()=>{if(PL.res||PL.sel)return;P2.busyGo=true;try{await planGo()}finally{P2.busyGo=false}},120)}
 function p2Here(){if(P2.here)return;P2.here=1;toast('Saliendo desde tu ubicación…');
   myLocation().then(s=>{P2.here=0;if(!PL.stops[0]){PL.stops[0]=Object.assign({},s,{n:'Mi ubicación'});PL.res=null;planUI();planDraw()}})
-    .catch(e=>{P2.here=0;P2.showOrig=true;planUI();toast('No pude obtener tu ubicación: escribe de dónde sales');const i=$('#plan input[data-i="0"]');if(i)i.focus()})}
+    .catch(e=>{P2.here=0;P2.hereFail=true;P2.showOrig=true;planUI();toast('No pude obtener tu ubicación: escribe de dónde sales en la caja A');const i=$('#plan input[data-i="0"]');if(i)i.focus()})}
 /* opciones de ruta como botones; las que faltan se ven «Calculando…» */
 function p2Opts(){const e=$('#pRes');if(!e||PL.sel)return;let o=$('#p2opts');const A=PL.alts&&PL.alts[0]&&PL.alts[0].opt?PL.alts:(PL.res&&PL.res.opt?[PL.res]:null);if(!A){if(o)o.remove();return}
   const h=ROPT.map(P=>{const i=A.findIndex(a=>a.opt==P.k);const a=A[i];
@@ -4792,12 +4792,13 @@ function p2Head(){const e=$('#pRes');const R=plR();if(!e||!R)return;let h=$('#p2
   if(!h){e.insertAdjacentHTML('afterbegin','<div id="p2hd"></div>');h=$('#p2hd')}h.innerHTML=txt;
   let bk=$('#p2back');if(P2.back&&!PL.sel){if(!bk){h.insertAdjacentHTML('afterend','<div id="p2back"></div>');bk=$('#p2back')}
     bk.innerHTML=`<div><b>Tu ruta a ${esc(stopName(R.stops[R.stops.length-1]))} sigue lista</b><small>Calculada ${ago(P2.tRes)} · no se volvió a calcular</small></div><button type="button" data-bk="ok">Ver ruta</button><button type="button" data-bk="new">Nueva ruta</button>`;
-    bk.querySelector('[data-bk=ok]').onclick=()=>{P2.back=false;bk.remove();p2Fit()};bk.querySelector('[data-bk=new]').onclick=()=>{P2.back=false;p2New()}}else if(bk)bk.remove()}
-function p2New(){P2.armed=false;PL.stops=[PL.stops[0]||null,null];PL.res=null;PL.sel=null;PL.alts=null;P2.key='';P2.showOrig=false;planUI();planDraw();setTimeout(()=>{const i=$('#plan input[data-i="1"]');if(i)i.focus()},60)}
+    bk.querySelector('[data-bk=ok]').onclick=()=>{P2.back=false;bk.remove();if(!p2Desk()&&P2.view!='map')p2View('map');else p2Fit()};bk.querySelector('[data-bk=new]').onclick=()=>{P2.back=false;p2New()}}else if(bk)bk.remove()}
+function p2New(){P2.armed=false;P2.hereFail=false;PL.stops=[PL.stops[0]||null,null];PL.res=null;PL.sel=null;PL.alts=null;P2.key='';P2.showOrig=false;planUI();planDraw();setTimeout(()=>{const i=$('#plan input[data-i="1"]');if(i)i.focus()},60)}
 /* decorar la caja de búsqueda */
 function p2Deco(){const box=$('#plan');const ps=$('#pStops');if(!box||!ps||!p2On())return;const st=PL.stops,last=st.length-1;
+  const one=p2Desk()?(!PL.res&&!PL.sel&&!P2.armed):(P2.view!='map'&&!PL.sel);document.body.classList.toggle('p2one',one);ps.querySelectorAll('.pst').forEach(r=>r.classList.toggle('p2dest',+r.dataset.i==last));
   const compact=!PL.res&&!PL.sel&&st.length==2&&!st[1];document.body.classList.remove('p2c');
-  const di=ps.querySelector('.pst[data-i="'+last+'"] input');if(di&&!st[last])di.placeholder='Destino: ¿a dónde rodamos?';const oi=ps.querySelector('.pst[data-i="0"] input');if(oi&&!st[0])oi.placeholder='Origen: mi ubicación';
+  const di=ps.querySelector('.pst[data-i="'+last+'"] input');if(di&&!st[last])di.placeholder=one?'¿A dónde rodamos?':'Destino: ¿a dónde rodamos?';const oi=ps.querySelector('.pst[data-i="0"] input');if(oi&&!st[0])oi.placeholder='Origen: mi ubicación';
   ps.querySelectorAll('.pin input').forEach(i=>i.setAttribute('enterkeyhint','search'));
   // solo origen, destino, agregar parada e intercambiar
   if(!ps.querySelector('.p2side')){ps.insertAdjacentHTML('beforeend',`<div class="p2side"><button type="button" data-p2s="rev" aria-label="Intercambiar origen y destino" title="Intercambiar">⇅</button></div>`)}
@@ -4809,7 +4810,7 @@ function p2Deco(){const box=$('#plan');const ps=$('#pStops');if(!box||!ps||!p2On
   ac.innerHTML=`${st[0]&&st[0].n!='Mi ubicación'?'<button type="button" data-p2c="me">📍 Salir desde mi ubicación</button>':''}<button type="button" data-p2c="casa">🏠 ${FAVS().casa?'Casa':'Guardar casa'}</button><button type="button" data-p2c="fav">★ Favoritos</button><button type="button" data-p2c="rec">🕘 Recientes</button><button type="button" data-p2c="pm">✨ Pueblos Mágicos cerca</button><button type="button" data-p2c="menu">⋯ Más</button>${st.some(Boolean)?'<button type="button" data-p2c="clr">🧹 Limpiar</button>':''}`;
   ac.querySelectorAll('[data-p2c]').forEach(b=>b.onclick=()=>{const k=b.dataset.p2c;if(k=='casa'){const h=$('#pHome');if(h)h.click()}else if(k=='fav')favSheet();else if(k=='rec')p2RecSheet();else if(k=='pm')p2PmSheet();else if(k=='menu')p2Menu();
     else if(k=='me'){st[0]=null;PL.res=null;P2.key='';planUI();planDraw();if(P2.armed)p2Auto()}
-    else if(k=='clr'){P2.key='';P2.armed=false;try{p2View('search')}catch(e){}const c=$('#pClr');if(c)c.click();else{PL.stops=[null,null];PL.res=null;PL.alts=null;PL.sel=null;planUI();planDraw()}toast('Ruta borrada')}});
+    else if(k=='clr'){P2.key='';P2.armed=false;P2.hereFail=false;try{p2View('search')}catch(e){}const c=$('#pClr');if(c)c.click();else{PL.stops=[null,null];PL.res=null;PL.alts=null;PL.sel=null;planUI();planDraw()}toast('Ruta borrada')}});
   // arrastrar para ordenar las paradas
   ps.querySelectorAll('.pst').forEach(r=>{if(r.querySelector('.p2drag')||st.length<3)return;r.insertAdjacentHTML('beforeend','<span class="p2drag" aria-label="Arrastra para cambiar el orden" title="Arrastra para cambiar el orden">⠿</span>')});
   ps.querySelectorAll('.p2drag').forEach(hd=>hd.onpointerdown=p2DragRow);
@@ -4920,8 +4921,8 @@ var P3C={cuota:'#f5a524',libre:'#4f8dff',curvas:'#b06cff',off:'#c9772e'};
 function p2View(v,quiet){P2.view=v;const ph=!p2Desk();document.body.classList.toggle('p2s',ph&&v=='search');
   if(!ph||v=='map'){try{glShow(true)}catch(e){}setTimeout(()=>{try{if(glMap){glMap.resize();reDraw()}}catch(e){}if(!quiet){p2Snap(PL.res?'mid':'mid',true);p2Fit()}},90)}else p2BubClear();
   try{p2Head();p2GoCard();p2X()}catch(e){}}
-function p2X(){const mb=$('#mapbox');if(!mb)return;let x=$('#p2x');if(!x){mb.insertAdjacentHTML('beforeend','<button type="button" id="p2x" aria-label="Cerrar el mapa y volver al buscador">✕</button>');x=$('#p2x');x.onclick=e=>{e.stopPropagation();p2View('search')}}}
-function p2GoCard(){const box=$('#plan');if(!box||!p2On())return;let c=$('#p2go');const st=PL.stops,dest=st[st.length-1];
+function p2X(){const mb=$('#mapbox');if(!mb)return;let x=$('#p2x');if(!x){mb.insertAdjacentHTML('beforeend','<button type="button" id="p2x" aria-label="Cerrar el mapa y volver al buscador">✕</button>');x=$('#p2x');x.onclick=e=>{e.stopPropagation();if(PL.res){P2.back=true;P2.tRes=P2.tRes||Date.now()}p2View('search');try{planUI()}catch(er){}}}}
+function p2GoCard(){const old=$('#p2go');if(old)old.remove();return;const box=$('#plan');if(!box||!p2On())return;let c=$('#p2go');const st=PL.stops,dest=st[st.length-1];
   const show=dest&&st.slice(1,-1).every(Boolean)&&!PL.res&&!PL.sel&&!P2.busyGo&&!P2.loading&&!P2.armed;
   if(!show){if(c)c.remove();return}
   const o=st[0];const d=o?Math.round(kmXY([o.lon,o.lat],[dest.lon,dest.lat])):null;
@@ -5403,6 +5404,17 @@ body.p2 #plan .pme{display:none!important}
 #p2acts::-webkit-scrollbar{display:none}
 #p2acts button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:13.5px;color:inherit;white-space:nowrap}
 @media(max-width:999px){body.p2:not(.p2s) #p2acts{display:none}}
+
+/* una sola caja «¿A dónde rodamos?» */
+body.p2.p2one #pStops .pst:not(.p2dest),body.p2.p2one .p2side,body.p2.p2one .p2add,body.p2.p2one .p2drag,body.p2.p2one #pStops .prm{display:none!important}
+body.p2.p2one #pStops{padding:12px 14px 12px!important}
+body.p2.p2one.p2s #pStops{padding-top:calc(env(safe-area-inset-top) + 12px)!important}
+body.p2.p2one #pStops .pst{margin:0}
+body.p2.p2one #pStops .pn{font-size:0;width:22px;background:none!important;color:inherit;border:0}
+body.p2.p2one #pStops .pn::before{content:"🔍";font-size:18px}
+body.p2.p2one #pStops input{min-height:54px!important;font-size:17px!important;border-radius:18px!important;border:2px solid rgba(255,255,255,.14)!important;background:#2b2e30!important}
+body.p2.p2one #pStops input:focus{border-color:#ff7a1a!important}
+@media(max-width:999px){body.p2.p2s #pRes>*:not(#p2back):not(#p2see){display:none!important}body.p2.p2s #pRes:has(#p2back) #p2see{display:none!important}body.p2.p2s #pBar{display:none!important}}
 </style>
 </body>
 </html>
