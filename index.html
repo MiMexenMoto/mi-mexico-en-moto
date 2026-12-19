@@ -4800,8 +4800,8 @@ function p2Deco(){const box=$('#plan');const ps=$('#pStops');if(!box||!ps||!p2On
   ps.querySelectorAll('.pin input').forEach(i=>i.setAttribute('enterkeyhint','search'));
   if(compact&&!ps.querySelector('.p2from'))ps.insertAdjacentHTML('beforeend',`<button type="button" class="p2from">Desde: ${st[0]?esc(stopName(st[0])):'Mi ubicación'} ▾</button>`);
   const fr=ps.querySelector('.p2from');if(fr)fr.onclick=()=>{P2.showOrig=true;planUI();setTimeout(()=>{const i=$('#plan input[data-i="0"]');if(i)i.focus()},50)};
-  if(!ps.querySelector('.p2side')){ps.insertAdjacentHTML('beforeend',`<div class="p2side"><button type="button" data-p2s="rev" aria-label="Invertir la ruta" title="Invertir">⇅</button><button type="button" data-p2s="menu" aria-label="Más opciones" title="Más opciones">⋯</button></div>`)}
-  ps.querySelector('[data-p2s=rev]').onclick=()=>{if(!st.some(Boolean))return;st.reverse();PL.res=null;P2.key='';planUI();planDraw()};ps.querySelector('[data-p2s=menu]').onclick=p2Menu;
+  if(!ps.querySelector('.p2side')){ps.insertAdjacentHTML('beforeend',`<div class="p2side"><button type="button" data-p2s="rev" aria-label="Invertir la ruta" title="Invertir">⇅</button><button type="button" data-p2s="menu" aria-label="Más opciones" title="Más opciones">⋯</button><button type="button" data-p2s="clr" class="p2clr" aria-label="Limpiar ruta" title="Limpiar ruta">🧹</button></div>`)}
+  ps.querySelector('[data-p2s=rev]').onclick=()=>{if(!st.some(Boolean))return;st.reverse();PL.res=null;P2.key='';planUI();planDraw()};ps.querySelector('[data-p2s=menu]').onclick=p2Menu;const cb=ps.querySelector('[data-p2s=clr]');cb.hidden=!st.some(Boolean);cb.onclick=()=>{P2.key='';P2.showOrig=false;const c=$('#pClr');if(c)c.click();else{PL.stops=[null,null];PL.res=null;PL.alts=null;PL.sel=null;planUI();planDraw()}toast('Ruta borrada')};
   if(compact&&!ps.querySelector('.p2chips')){ps.insertAdjacentHTML('beforeend',`<div class="p2chips"><button type="button" data-p2c="casa">🏠 ${FAVS().casa?'Casa':'Guardar casa'}</button><button type="button" data-p2c="fav">★ Favoritos</button><button type="button" data-p2c="rec">🕘 Recientes</button><button type="button" data-p2c="pm">✨ Pueblos Mágicos cerca</button></div>`);
     ps.querySelectorAll('[data-p2c]').forEach(b=>b.onclick=()=>{const k=b.dataset.p2c;if(k=='casa'){const h=$('#pHome');if(h)h.click()}else if(k=='fav')favSheet();else if(k=='rec')p2RecSheet();else p2PmSheet()})}
   // arrastrar para ordenar las paradas
@@ -4832,7 +4832,7 @@ function p2Grab(){const g=$('#p2grab');if(!g||g._b)return;g._b=1;const ord=['min
 function p2Menu(){const R=plR();const has=id=>!!$('#'+id);
   const it=[['surp','🎲','Sorpréndeme','Una rodada al azar desde donde estás'],['ideas','💡','Ideas para rodar','Carreteras legendarias y tu lista'],['loop','🔁','Ruta circular','Regresar por otro camino'],['add','📍','Agregar parada','Una escala en tu camino'],
     ['fav','🏠','Casa y favoritos','Guardar casa o lugares'],['div','👥','Dividir costos','Cuánto pone cada quien'],['ics','📅','Recordatorio','La rodada en tu calendario'],['coord','🧭','Escribir coordenadas','Ej. 19.43260, -99.13320'],
-    ['more','🧾','Más de esta ruta','GPX, rodada en grupo, ya la recorrí'],['clr','🧹','Limpiar ruta','Empezar de cero']]
+    ['more','🧾','Más de esta ruta','GPX, rodada en grupo, ya la recorrí']]
     .filter(([k])=>(k!='loop'||PL.stops.filter(Boolean).length>=2)&&(k!='div'&&k!='ics'&&k!='more'||R)&&(k!='clr'||PL.stops.some(Boolean)));
   sh.innerHTML=`<h3>Más opciones</h3><div class="p2menu">${it.map(([k,i,n,s])=>`<button type="button" data-p2m="${k}"><i>${i}</i><b>${n}</b><small>${s}</small></button>`).join('')}</div><div class="btns"><button id="fC">Cerrar</button></div>`;
   sheet.classList.add('on');$('#fC').onclick=close;
@@ -4897,6 +4897,17 @@ function p2Restore(){if(PL.res||PL.sel||PL.stops.some(Boolean))return;const o=p2
 {const mb=$('#mapbox');if(mb&&window.MutationObserver)new MutationObserver(()=>p2Sync()).observe(mb,{attributes:true,attributeFilter:['class']})}
 window.addEventListener('resize',()=>{if(p2On())p2Snap(P2.snap,true)});
 
+
+/* lugares del mapa: menú vertical a la izquierda que aparece y desaparece */
+function mxpTg(){const box=$('#mapbox'),c=$('#mxpChips');if(!box||!c)return;let t=$('#mxpTg');
+  if(!t){box.insertAdjacentHTML('beforeend','<button type="button" id="mxpTg" aria-expanded="false" aria-controls="mxpChips"></button>');t=$('#mxpTg');
+    t.onclick=e=>{e.stopPropagation();mxpOpen(!box.classList.contains('mxpo'))};
+    try{glEnsure().then(m=>{if(m._mxpo)return;m._mxpo=1;m.on('click',()=>mxpOpen(false));m.on('dragstart',()=>mxpOpen(false))})}catch(e){}}
+  const n=c.querySelectorAll('button[aria-pressed=true]').length;
+  t.innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Lugares</span>${n?'<b>'+n+'</b>':''}`;
+  t.setAttribute('aria-label','Lugares en el mapa, '+n+' activos')}
+function mxpOpen(on){const box=$('#mapbox'),t=$('#mxpTg');if(!box)return;box.classList.toggle('mxpo',on);if(t)t.setAttribute('aria-expanded',String(on));clearTimeout(mxpOpen._t);if(on)mxpOpen._t=setTimeout(()=>mxpOpen(false),9000)}
+{const _mc=mxpChips;mxpChips=function(){const r=_mc.apply(this,arguments);try{mxpTg();const c=$('#mxpChips');if(c&&!c._mx){c._mx=1;c.addEventListener('click',()=>{setTimeout(mxpTg,0);if($('#mapbox').classList.contains('mxpo'))mxpOpen(true)})}}catch(e){}return r}}
 /* ---------- arranque ---------- */
 setMode('rutas');
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem('motoMX.guia')}catch(e){}if(!seen&&!Object.keys(S.routes).length&&!sheet.classList.contains('on'))guideSheet(0)},1500);
@@ -5235,8 +5246,10 @@ body.p2 #pStops input{font-size:16px!important;min-height:44px;border-radius:14p
 body.p2 #pStops .psug{max-height:min(52vh,calc(var(--vvh,100vh) - 180px));overflow:auto;z-index:20}
 body.p2.p2c #pStops .pst[data-i="0"]{display:none}
 body.p2 .p2from{display:block;border:0;background:none;color:#a9aea9;font-size:13px;padding:2px 4px 0 36px;min-height:28px;text-align:left}
-body.p2 .p2side{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
-body.p2 .p2side button{width:42px;height:42px;min-height:0;padding:0;border-radius:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:19px;color:inherit}
+body.p2 .p2side{position:absolute;right:8px;top:6px;display:flex;flex-direction:column;gap:4px}
+body.p2 .p2side .p2clr[hidden]{display:none}body.p2 .p2side .p2clr{font-size:16px}
+body.p2 #pStops:has(.p2clr:not([hidden])){min-height:118px}
+body.p2 .p2side button{width:40px;height:34px;min-height:0;padding:0;border-radius:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:19px;color:inherit}
 body.p2 .p2chips{display:flex;gap:6px;overflow-x:auto;margin:8px -48px 0 0;padding-bottom:2px;scrollbar-width:none}
 body.p2 .p2chips::-webkit-scrollbar{display:none}
 body.p2 .p2chips button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:13.5px;color:inherit;white-space:nowrap}
@@ -5249,7 +5262,7 @@ body.p2 #glBtn{top:calc(var(--p2c,120px) + 232px)!important}
 body.p2 #gl3d{top:calc(var(--p2c,120px) + 276px)!important}
 body.p2 #mapbox:not(.glon) .zoom{top:calc(var(--p2c,120px) + 6px)!important}
 body.p2 #mapbox>#reMap{bottom:calc(var(--p2h,40vh) + 8px)!important}
-body.p2 #mxpChips{top:calc(var(--p2c,120px) + 6px)!important;bottom:auto!important;left:10px!important;right:10px!important}
+
 body.p2 #mapbox .maplibregl-ctrl-bottom-right,body.p2 #mapbox .maplibregl-ctrl-bottom-left{bottom:calc(var(--p2h,40vh) + 4px)!important}
 /* resultado */
 #p2hd{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:2px 2px 8px}
@@ -5296,12 +5309,26 @@ body.p2 #pStops{position:sticky;top:0;left:auto;right:auto;margin:0 -14px 12px;b
 body.p2 .p2side{top:12px;right:10px}
 body.p2 #pBar{left:calc(var(--rail,96px) + 17px)!important;right:auto!important;width:428px;bottom:17px!important;border-radius:0 0 23px 23px;justify-content:stretch}
 body.p2 #mapbox>#reMap{bottom:12px!important;left:470px!important;right:16px!important}
-body.p2 #mxpChips{top:12px!important;bottom:auto!important;left:470px!important;right:80px!important}
+
 body.p2 #mapbox .maplibregl-ctrl-top-right{top:12px!important}
 body.p2 #glBtn{top:206px!important}body.p2 #gl3d{top:250px!important}
 body.p2 #mapbox .maplibregl-ctrl-bottom-right,body.p2 #mapbox .maplibregl-ctrl-bottom-left{bottom:4px!important}
 #sheet{z-index:40}
 }
+
+/* lugares: menú vertical plegable */
+#mapbox.glon #mxpChips{display:none!important;position:absolute!important;left:10px!important;right:auto!important;top:calc(var(--mxt,64px) + 46px)!important;bottom:auto!important;flex-direction:column;gap:6px;max-height:calc(100% - var(--mxt,64px) - 60px - var(--mxb,0px));overflow-y:auto;overflow-x:hidden;padding:8px;border-radius:18px;background:rgba(24,26,27,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:8;width:max-content;max-width:62%}
+#mapbox.glon.mxpo #mxpChips{display:flex!important;animation:mxpin .18s ease-out}
+@keyframes mxpin{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+#mxpChips button{justify-content:flex-start;min-height:38px!important;font-size:14px!important;padding:0 12px!important}
+#mxpTg{display:none;position:absolute;left:10px;top:var(--mxt,64px);z-index:8;align-items:center;gap:7px;min-height:40px;padding:0 13px;border-radius:999px;background:rgba(24,26,27,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16);color:#f4f1ea;font-size:13.5px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#mapbox.glon #mxpTg{display:inline-flex}#mapbox.navon #mxpTg{display:none!important}
+#mxpTg b{min-width:20px;height:20px;border-radius:10px;background:#ff7a1a;color:#1c1e1f;font-size:12px;display:grid;place-items:center;padding:0 5px}
+#mapbox.mxpo #mxpTg{background:#f4f1ea;color:#1c1e1f}
+body.p2 #mapbox{--mxt:calc(var(--p2c,120px) + 8px);--mxb:var(--p2h,0px)}
+body.pmap #mapbox{--mxt:72px;--mxb:110px}
+#mapbox:has(#plcOk:not([hidden])) #mxpTg{display:none!important}
+@media(min-width:1000px){body.p2 #mapbox{--mxt:12px;--mxb:0px}body.p2 #mxpTg,body.p2 #mapbox.glon #mxpChips{left:462px!important}}
 </style>
 </body>
 </html>
