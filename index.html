@@ -2615,7 +2615,7 @@ const NAVS={
   osmand:{n:'OsmAnd',d:'Tu ruta exacta, también sin señal con tus mapas descargados: abre el GPX en OsmAnd y elige «Seguir ruta».'},
   waze:{n:'Waze',d:'Solo el destino: Waze elige el camino más rápido con tráfico (puede no respetar cuota o libre).'},
   apple:{n:'Apple Maps',d:'Origen, paradas y destino: Apple elige el camino entre ellos.'}};
-function navURL(app,R,fromHere){const st=R.stops||[],o=st[0],d=st[st.length-1],mid=st.slice(1,-1);const O=[o.lon,o.lat],D=[d.lon,d.lat];
+function navURL(app,R,fromHere){const st=R.stops||[],o=st[0],d=st[st.length-1],mid=st.slice(1,-1).filter(x=>!x.via);const O=[o.lon,o.lat],D=[d.lon,d.lat];
   if(app=='gmaps'){const km=kmR({segs:R.segs});const cap=/Android|iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1)?3:8;const n=Math.max(0,Math.min(cap-mid.length,Math.round(km/60)));
     // paradas y puntos de paso en el orden en que se recorren
     const all=[];R.segs.forEach((s,i)=>s.pts.forEach((p,j)=>{if(i&&!j)return;all.push(p)}));const cum=[0];for(let i=1;i<all.length;i++)cum.push(cum[i-1]+kmXY(all[i-1],all[i]));
@@ -4672,7 +4672,7 @@ function reDraw(){const m=glMap;if(!m||!m.getSource('ruta'))return;try{reLayers(
   reSet('re-old',RE.cand?RE.cand.old.segs.map(s=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:s.pts}})):[]);
   reSet('alts',R&&!RE.cand&&!(typeof p2On=='function'&&p2On())?(PL.alts||[]).map((a,i)=>a===PL.res?null:{type:'Feature',properties:{i,c:(typeof P3C!='undefined'&&P3C[a.opt])||'#7b8a90'},geometry:{type:'MultiLineString',coordinates:a.segs.map(s=>s.pts)}}).filter(Boolean):[]);
   RE.mk.forEach(x=>x.remove());RE.mk=[];
-  if(R)reRst(R).forEach((s,k)=>{if(!s.via)return;const el=document.createElement('div');el.className='revia';el.title='Punto de paso: arrástralo o tócalo para quitarlo';
+  if(R&&false)reRst(R).forEach((s,k)=>{if(!s.via)return;const el=document.createElement('div');el.className='revia';el.title='Punto de paso: arrástralo o tócalo para quitarlo';
     const mk=new maplibregl.Marker({element:el,draggable:true}).setLngLat([s.lon,s.lat]).addTo(m);
     mk.on('dragend',()=>{const ll=mk.getLngLat();const rst=reRst(PL.res);rst[k]=reVia([ll.lng,ll.lat],s.n);RE.noClick=Date.now();rePropose(rst,undefined,'Moviste un punto de paso')});
     el.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-RE.noClick<400)return;reViaPop(k,[s.lon,s.lat])});RE.mk.push(mk)});
@@ -4691,7 +4691,7 @@ function reDragMove(ll){const D=RE.drag;if(!D)return;D.moved=true;D.ll=ll;
   reSet('re-drag',[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[D.a,ll,D.b]}},{type:'Feature',properties:{},geometry:{type:'Point',coordinates:ll}}])}
 function reDragEnd(){const D=RE.drag;RE.drag=null;reSet('re-drag',[]);try{glMap.dragPan.enable()}catch(e){}if(glMap)glMap.getCanvas().style.cursor='';
   if(!D||!D.moved||!D.ll)return false;const px=glMap.project(D.ll),p0=glMap.project(D.h.p);if(Math.hypot(px.x-p0.x,px.y-p0.y)<12)return false;
-  RE.noClick=Date.now();const R=reR();const {rst,k}=reInsAt(R,D.h.at);rst.splice(k,0,reVia(D.ll));rePropose(rst,undefined,'Moviste un tramo de la ruta');return true}
+  RE.noClick=Date.now();const R=reR();{const r0=reRst(R);const j=r0.findIndex(v=>{if(!v.via)return false;const q=glMap.project([v.lon,v.lat]);return Math.hypot(q.x-p0.x,q.y-p0.y)<44});if(j>0){r0[j]=reVia(D.ll);rePropose(r0,undefined,'Moviste un tramo de la ruta');return true}}const {rst,k}=reInsAt(R,D.h.at);rst.splice(k,0,reVia(D.ll));rePropose(rst,undefined,'Moviste un tramo de la ruta');return true}
 /* menú al tocar un tramo */
 function reSegType(R,i){let n=0;for(const s of R.segs){n+=s.pts.length-1;if(i<=n)return s.t}return 'libre'}
 function reMenu(h,ll){reClosePop();const R=reR();if(!R)return;const t=reSegType(R,h.i);const dt=detect(R.segs).pass.filter(l=>l.k=='pm').map(l=>l.n);
