@@ -2611,16 +2611,16 @@ function viaPts(segs,n){const all=[];segs.forEach((s,i)=>s.pts.forEach((p,j)=>{i
 const NAVCAR={gmaps:{t:['CarPlay','Android Auto']},waze:{t:['CarPlay','Android Auto']},apple:{t:['CarPlay']},osmand:{t:['CarPlay','Android Auto'],x:'en la versión de paga de OsmAnd'}};
 const carTags=k=>{const c=NAVCAR[k];if(!c)return '';return `<span class="ncar">${c.t.map(t=>`<i class="${t=='CarPlay'?'cp':'aa'}">${t}</i>`).join('')}${c.x?`<em>${c.x}</em>`:''}</span>`};
 const NAVS={
-  gmaps:{n:'Google Maps',d:'Sigue tu ruta: va por las mismas carreteras (hasta 8 puntos de paso).'},
-  osmand:{n:'OsmAnd',d:'Ruta exacta: abre el GPX en OsmAnd y elige «Seguir ruta». Ideal para terracería.'},
-  waze:{n:'Waze',d:'Solo el destino: Waze elige el camino (puede no respetar cuota o libre).'},
+  gmaps:{n:'Google Maps',d:'Tu destino y hasta 3 puntos clave de tu ruta, para que se parezca a ella y recalcule bien si te pasas.'},
+  osmand:{n:'OsmAnd',d:'Tu ruta exacta, también sin señal con tus mapas descargados: abre el GPX en OsmAnd y elige «Seguir ruta».'},
+  waze:{n:'Waze',d:'Solo el destino: Waze elige el camino más rápido con tráfico (puede no respetar cuota o libre).'},
   apple:{n:'Apple Maps',d:'Origen, paradas y destino: Apple elige el camino entre ellos.'}};
 function navURL(app,R,fromHere){const st=R.stops||[],o=st[0],d=st[st.length-1],mid=st.slice(1,-1);const O=[o.lon,o.lat],D=[d.lon,d.lat];
-  if(app=='gmaps'){const km=kmR({segs:R.segs});const n=Math.max(0,Math.min(8-mid.length,Math.round(km/60)));
+  if(app=='gmaps'){const km=kmR({segs:R.segs});const cap=/Android|iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1)?3:8;const n=Math.max(0,Math.min(cap-mid.length,Math.round(km/60)));
     // paradas y puntos de paso en el orden en que se recorren
     const all=[];R.segs.forEach((s,i)=>s.pts.forEach((p,j)=>{if(i&&!j)return;all.push(p)}));const cum=[0];for(let i=1;i<all.length;i++)cum.push(cum[i-1]+kmXY(all[i-1],all[i]));
     const at=q=>{let bi=0,bd=1e9;all.forEach((p,i)=>{const dd=kmXY(p,q);if(dd<bd){bd=dd;bi=i}});return cum[bi]};
-    const via=mid.map(s=>[s.lon,s.lat]).concat(viaPts(R.segs,n)).map(q=>({q,c:at(q)})).sort((x,y)=>x.c-y.c).map(x=>x.q);
+    const via=mid.map(s=>[s.lon,s.lat]).concat(viaPts(R.segs,n)).map(q=>({q,c:at(q)})).sort((x,y)=>x.c-y.c).map(x=>x.q).slice(0,cap);
     return 'https://www.google.com/maps/dir/?api=1'+(fromHere?'':'&origin='+ll(O))+'&destination='+ll(D)+(via.length?'&waypoints='+encodeURIComponent(via.map(ll).join('|')):'')+'&travelmode=driving'}
   if(app=='waze')return 'https://waze.com/ul?ll='+ll(D)+'&navigate=yes';
   if(app=='apple'){let u='https://maps.apple.com/?'+(fromHere?'':'saddr='+ll(O)+'&')+'daddr='+ll(D)+'&dirflg=d';
@@ -2629,7 +2629,7 @@ function navURL(app,R,fromHere){const st=R.stops||[],o=st[0],d=st[st.length-1],m
 function navSheet(R,name){
   let pref='';try{pref=localStorage.getItem('motoMX.nav')||''}catch(e){}
   const order=Object.keys(NAVS).sort((a,b)=>(b==pref)-(a==pref));
-  sh.innerHTML=`<h3>Navegar</h3><span class="lab">${esc(name)} · ${fmt(kmR({segs:R.segs}))} km</span>
+  sh.innerHTML=`<h3>Navegar con:</h3><span class="lab">${esc(name)} · ${fmt(kmR({segs:R.segs}))} km</span>
   <label class="vchk" style="margin:10px 0 4px;font-size:15px"><input type="checkbox" id="nHere" checked> Salir desde donde estoy ahora</label>
   <button class="navme" id="nApp"><b>Navegar aquí, en Mi México en moto</b><span>Mapa oscuro «modo tablero», indicaciones con voz, recalcula si te sales y guarda la rodada al terminar.</span><span class="ncar"><i class="ph">Solo en el teléfono</i><em>CarPlay y Android Auto no permiten apps web</em></span></button>
   <p class="lab ncarh">¿Usas la pantalla de tu moto? Las etiquetas dicen dónde aparece cada app al conectar el teléfono.</p>
@@ -2640,6 +2640,7 @@ function navSheet(R,name){
   $('#nApp').onclick=()=>{close();navStart(R)};
   sh.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;try{localStorage.setItem('motoMX.nav',k)}catch(e){}
     lsSet(EXK,{name:name.replace(/ \(navegada\)$/,''),app:NAVS[k].n,plan:thinSegs(R.segs,.15),t:Date.now()});
+    if(k=='osmand'&&isAdmin&&typeof gxSave=='function'&&(gxIOS()||gxFS())){gxSave(R,true);return}
     if(k=='osmand'){const x=gpxOf({n:name,segs:R.segs});saveFile(safeName(name)+'.gpx',new Blob([x],{type:'application/gpx+xml'}),x).then(ok=>{if(ok)toast('Abre el GPX con OsmAnd (elígelo en «Compartir» o desde Archivos) y toca «Seguir ruta»')});return}
     const u=navURL(k,R,$('#nHere').checked);const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()});
 }
@@ -4953,6 +4954,57 @@ function p2AltStyle(){try{const m=glMap;if(!m||m._p3)return;if(!m.getLayer('alts
 {const _ph=p2Head;p2Head=function(){_ph.apply(this,arguments);const e=$('#pRes');const R=plR();if(!e||!R)return;let v=$('#p2see');
   const want=!p2Desk()&&P2.view!='map';if(want){if(!v){const ref=$('#p2opts')||$('#p2back')||$('#p2hd');if(ref){ref.insertAdjacentHTML('afterend','<button type="button" class="pri" id="p2see">🗺️ Ver ruta en el mapa</button>');v=$('#p2see')}}if(v)v.onclick=()=>p2View('map')}else if(v)v.remove()}}
 {const _po2=p2Opts;p2Opts=function(){_po2.apply(this,arguments);const o=$('#p2opts');if(o)o.querySelectorAll('[data-p2o]').forEach(b=>{const c=P3C[b.dataset.p2o];if(c)b.style.setProperty('--c',c)});const v=$('#p2see');if(v&&o&&v.previousElementSibling!==o)o.insertAdjacentElement('afterend',v)}}
+/* ---------- solo administrador: el GPX de cada ruta directo a iCloud Drive/OsmAnd ---------- */
+var GX={k:'mmm.gpxauto'};
+function gxCfg(){const d={on:false,sc:'MMM a OsmAnd'};try{return Object.assign(d,JSON.parse(localStorage.getItem(GX.k)||'{}'))}catch(e){return d}}
+function gxSetCfg(o){try{localStorage.setItem(GX.k,JSON.stringify(Object.assign(gxCfg(),o)))}catch(e){}}
+function gxIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1)}
+function gxFS(){return !gxIOS()&&'showDirectoryPicker' in window}
+function gxToast(msg,fn,label){toast(msg,fn);const u=$('#tundo');if(u&&fn){const o=u.textContent;u.textContent=label||o;clearTimeout(GX.tl);GX.tl=setTimeout(()=>{u.textContent=o},6500)}}
+function gxDB(){return new Promise((ok,ko)=>{const r=indexedDB.open('mmm-gx',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function gxGetH(){try{const db=await gxDB();return await new Promise(ok=>{const q=db.transaction('h').objectStore('h').get('dir');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function gxPutH(h){const db=await gxDB();await new Promise((ok,ko)=>{const t=db.transaction('h','readwrite');t.objectStore('h').put(h,'dir');t.oncomplete=()=>ok();t.onerror=()=>ko(t.error)})}
+function gxTitle(R){const st=R.stops||[];const o=st[0],d=st[st.length-1];return (o?stopName(o)+' → ':'')+(d?stopName(d):'Ruta')}
+function gxName(R){const st=R.stops||[];const o=st[0],d=st[st.length-1];const t=new Date(),p=n=>String(n).padStart(2,'0');
+  return safeName((o?stopName(o)+' a ':'')+(d?stopName(d):'ruta')).slice(0,48)+'-'+t.getFullYear()+p(t.getMonth()+1)+p(t.getDate())+'-'+p(t.getHours())+p(t.getMinutes())+'.gpx'}
+function gxThin(segs,max){const tot=segs.reduce((a,s)=>a+s.pts.length,0);const st=Math.max(1,Math.ceil(tot/max));return segs.map(s=>({t:s.t,pts:s.pts.filter((p,i)=>i%st==0||i==s.pts.length-1)}))}
+async function gxWriteFS(R,gesture){const h=await gxGetH();if(!h)return 'nodir';let p=await h.queryPermission({mode:'readwrite'});
+  if(p!='granted'){if(!gesture)return 'perm';p=await h.requestPermission({mode:'readwrite'});if(p!='granted')return 'perm'}
+  const fn=gxName(R);const fh=await h.getFileHandle(fn,{create:true});const w=await fh.createWritable();await w.write(gpxOf({n:gxTitle(R),segs:R.segs}));await w.close();return 'ok:'+h.name+'/'+fn}
+function gxIOSRun(R){const c=gxCfg();const x=gpxOf({n:gxTitle(R),segs:gxThin(R.segs,700)});
+  location.href='shortcuts://run-shortcut?name='+encodeURIComponent(c.sc)+'&input=text&text='+encodeURIComponent(x)}
+async function gxSave(R,gesture){if(!isAdmin||!R||!R.segs)return false;
+  if(gxIOS()){gxIOSRun(R);return true}
+  if(gxFS()){let r='err';try{r=await gxWriteFS(R,gesture)}catch(e){console.warn(e)}
+    if(r.startsWith('ok:')){toast('GPX guardado en '+r.slice(3));return true}
+    if(r=='perm')gxToast('Falta permiso para guardar el GPX en tu carpeta de OsmAnd',()=>gxSave(R,true),'Guardar');
+    else if(r=='nodir')gxToast('Elige primero la carpeta iCloud Drive › OsmAnd',()=>gxSheet(),'Elegir');
+    else toast('No pude guardar el GPX en la carpeta');return false}
+  const x=gpxOf({n:gxTitle(R),segs:R.segs});return saveFile(gxName(R),new Blob([x],{type:'application/gpx+xml'}),x)}
+function gxSheet(){if(!isAdmin)return;const c=gxCfg();const ios=gxIOS(),fs=gxFS();
+  sh.innerHTML=`<h3>GPX directo a OsmAnd</h3><span class="lab">Solo en tu cuenta de administrador. Cada ruta que traces se guarda como GPX en <b>iCloud Drive › OsmAnd</b>.</span>
+  ${ios?`<ol class="gxsteps"><li>Abre la app <b>Atajos</b> y crea un atajo nuevo llamado <b>${esc(c.sc)}</b>.</li>
+    <li>En su información (ⓘ) activa que reciba <b>Texto</b>.</li>
+    <li>Agrega la acción <b>Establecer nombre</b>: archivo = <i>Entrada del atajo</i>, nombre = <i>Ruta MMM</i> + <i>Fecha actual</i> + <i>.gpx</i>.</li>
+    <li>Agrega <b>Guardar archivo</b>: desactiva «Preguntar dónde guardar» y elige <b>iCloud Drive › OsmAnd</b>.</li>
+    <li>Opcional: agrega <b>Abrir app › OsmAnd</b> para que se abra al terminar.</li></ol>
+    <label class="lab" for="gxSc">Nombre de tu atajo</label><input id="gxSc" value="${esc(c.sc)}" autocomplete="off">`
+   :fs?`<p class="lab">Elige una vez la carpeta <b>iCloud Drive › OsmAnd</b> de esta computadora. Cuando Chrome pregunte, elige <b>«Permitir en cada visita»</b> para que guarde sin volver a preguntar.</p>
+    <button id="gxDir">📁 Elegir carpeta</button><p class="lab" id="gxDirN">Buscando carpeta…</p>`
+   :`<p class="lab">Este navegador no deja guardar en una carpeta elegida. En la Mac usa <b>Chrome</b> o <b>Edge</b>; aquí el GPX se descargará normal.</p>`}
+  <label class="vchk" style="margin:12px 0 4px;font-size:15px"><input type="checkbox" id="gxOn" ${c.on?'checked':''}> Guardar el GPX automáticamente cada vez que trace una ruta</label>
+  ${ios?'<p class="lab">Al trazar, el iPhone abre el atajo un momento y regresa. Si pregunta «¿Abrir en Atajos?», toca Abrir.</p>':''}
+  <div class="btns"><button class="pri" id="gxTry" ${plR()?'':'disabled'}>Probar con la ruta actual</button><button id="fC">Cerrar</button></div>`;
+  sheet.classList.add('on');$('#fC').onclick=close;
+  $('#gxOn').onchange=e=>{gxSetCfg({on:e.target.checked});toast(e.target.checked?'Listo: cada ruta que traces se guardará para OsmAnd':'GPX automático desactivado')};
+  if($('#gxSc'))$('#gxSc').onchange=e=>gxSetCfg({sc:e.target.value.trim()||'MMM a OsmAnd'});
+  $('#gxTry').onclick=()=>{const R=plR();if(R)gxSave(R,true)};
+  if($('#gxDir')){const paint=async()=>{const h=await gxGetH();$('#gxDirN').textContent=h?'Carpeta elegida: '+h.name:'Todavía no eliges carpeta'};paint();
+    $('#gxDir').onclick=async()=>{try{const h=await window.showDirectoryPicker({id:'osmand',mode:'readwrite',startIn:'documents'});await gxPutH(h);paint();toast('Carpeta guardada: '+h.name)}catch(e){if(e&&e.name!='AbortError')toast('No pude usar esa carpeta')}}}}
+/* enganches: al trazar, en «Navegar con» y en Mi cuenta */
+{const _pg3=planGo;planGo=async function(){const r=await _pg3.apply(this,arguments);try{if(isAdmin&&gxCfg().on&&PL.res&&PL.open&&!PL.sel)gxSave(PL.res,false)}catch(e){console.warn(e)}return r}}
+{const _as=acctSheet;acctSheet=function(){const r=_as.apply(this,arguments);try{if(isAdmin&&!$('#aGx')){const b=$('#aAdm')||$('#aPw');if(b){b.insertAdjacentHTML('afterend','<button id="aGx">📲 GPX para OsmAnd</button>');$('#aGx').onclick=gxSheet}}}catch(e){}return r}}
+
 /* ---------- arranque ---------- */
 setMode('rutas');
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem('motoMX.guia')}catch(e){}if(!seen&&!Object.keys(S.routes).length&&!sheet.classList.contains('on'))guideSheet(0)},1500);
@@ -5450,6 +5502,8 @@ body.p2 #gl3d{top:268px!important}
 @media(max-width:999px){
 #mapbox .maplibregl-ctrl-zoom-in,#mapbox .maplibregl-ctrl-zoom-out,#mapbox .maplibregl-ctrl-compass,#mapbox:not(.glon) .zoom{display:none!important}
 }
+
+.gxsteps{margin:10px 0 12px;padding-left:22px;line-height:1.45;font-size:14.5px}.gxsteps li{margin:4px 0}.gxsteps i{color:var(--mut)}
 </style>
 </body>
 </html>
