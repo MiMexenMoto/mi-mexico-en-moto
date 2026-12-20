@@ -4761,7 +4761,7 @@ var P2={snap:'mid',key:'',busyGo:false,tRes:0,lastRes:null,back:false,obs:null,c
 function p2On(){const mb=$('#mapbox');return !!(PL.open&&!(mb&&mb.classList.contains('navon')))}
 function p2Desk(){return matchMedia('(min-width:1000px)').matches}
 function p2Sync(){const on=p2On(),b=document.body,was=b.classList.contains('p2');b.classList.toggle('p2',on);
-  if(on&&!was){try{p2View('search',true)}catch(e){}try{$('#plan').scrollTop=0}catch(e){}P2.back=!!(PL.res&&P2.tRes&&Date.now()-P2.tRes>60000);try{glShow(true)}catch(e){}setTimeout(()=>{try{if(glMap)glMap.resize()}catch(e){}p2Fit()},80);p2Snap(PL.res||PL.sel?'mid':'mid',true)}
+  if(on&&!was){try{p2AutoOrigin()}catch(e){}try{p2View('search',true)}catch(e){}try{$('#plan').scrollTop=0}catch(e){}P2.back=!!(PL.res&&P2.tRes&&Date.now()-P2.tRes>60000);try{glShow(true)}catch(e){}setTimeout(()=>{try{if(glMap)glMap.resize()}catch(e){}p2Fit()},80);p2Snap(PL.res||PL.sel?'mid':'mid',true)}
   if(!on&&was){b.classList.remove('p2c','p2kb','p2s');try{p2BubClear()}catch(e){}setTimeout(()=>{try{if(glMap)glMap.resize()}catch(e){}},80)}}
 /* alturas del panel en el teléfono */
 function p2H(k){const vh=window.innerHeight,card=(document.querySelector('#pStops')||{}).getBoundingClientRect?$('#pStops').getBoundingClientRect().bottom:120;
@@ -4779,12 +4779,26 @@ function p2LoadLast(){try{const o=JSON.parse(localStorage.getItem('mmm.lastRoute
 function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'hace un momento':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'hace '+Math.round(m/1440)+' días'}
 /* se traza solo cuando ya hay origen y destino */
 function p2Auto(){if(!p2On()||PL.res||PL.sel||P2.busyGo)return;if(!P2.armed){const st0=PL.stops;if(st0[st0.length-1]&&st0.slice(1,-1).every(Boolean)){P2.armed=true;P2.key='';if(!p2Desk())p2View('map')}else return}const st=PL.stops;
-  if(st.length>=2&&st[st.length-1]&&st.slice(1,-1).every(Boolean)&&!st[0]){if(!P2.hereFail)p2Here();return}
+  if(st.length>=2&&st[st.length-1]&&st.slice(1,-1).every(Boolean)&&!st[0]){if(P2.hereFail!==JSON.stringify(st.slice(1).map(s=>s&&[s.lon,s.lat])))p2Here();return}
   if(!st.every(Boolean))return;const k=JSON.stringify(st.map(s=>[s.lon,s.lat]));if(k==P2.key)return;P2.key=k;
   clearTimeout(P2.ld);P2.ld=setTimeout(async()=>{if(PL.res||PL.sel)return;P2.busyGo=true;try{await planGo()}finally{P2.busyGo=false}},120)}
-function p2Here(){if(P2.here)return;P2.here=1;toast('Saliendo desde tu ubicación…');
-  myLocation().then(s=>{P2.here=0;if(!PL.stops[0]){PL.stops[0]=Object.assign({},s,{n:'Mi ubicación'});PL.res=null;planUI();planDraw()}})
-    .catch(e=>{P2.here=0;P2.hereFail=true;P2.showOrig=true;planUI();toast('No pude obtener tu ubicación: escribe de dónde sales en la caja A');const i=$('#plan input[data-i="0"]');if(i)i.focus()})}
+/* tu ubicación: rápida primero (la última conocida o por antenas) y luego precisa */
+function p2Locate(force){if(P2.locBusy)return P2.locBusy;if(!force&&P2.loc&&Date.now()-P2.loc.t<120000)return Promise.resolve(P2.loc);
+  const fix=p=>{P2.loc={n:'Mi ubicación',lon:+p.coords.longitude.toFixed(6),lat:+p.coords.latitude.toFixed(6),acc:Math.round(p.coords.accuracy||0),t:Date.now()};p2MeDot();return P2.loc};
+  P2.locBusy=new Promise((ok,ko)=>{if(!navigator.geolocation){ko({code:9,message:'Este dispositivo no da su ubicación'});return}
+    navigator.geolocation.getCurrentPosition(ok,e=>{if(e&&e.code==1){ko(e);return}navigator.geolocation.getCurrentPosition(ok,ko,{enableHighAccuracy:true,timeout:15000,maximumAge:0})},{enableHighAccuracy:false,timeout:7000,maximumAge:300000})})
+    .then(fix).finally(()=>{P2.locBusy=null});
+  // afina en segundo plano si la primera fue imprecisa
+  P2.locBusy.then(l=>{if(l.acc>150&&!P2.fine){P2.fine=1;navigator.geolocation.getCurrentPosition(p=>{P2.fine=0;const o=P2.loc;fix(p);const s0=PL.stops[0];if(s0&&s0.n=='Mi ubicación'&&o&&Math.abs(s0.lat-o.lat)<1e-6){PL.stops[0]=Object.assign({},P2.loc)}},()=>{P2.fine=0},{enableHighAccuracy:true,timeout:20000,maximumAge:0})}}).catch(()=>{});
+  return P2.locBusy}
+function p2MeDot(){try{if(!glMap||!P2.loc)return;if(!P2.me){const el=document.createElement('div');el.className='p2me';el.setAttribute('aria-label','Tu ubicación');P2.me=new maplibregl.Marker({element:el})}P2.me.setLngLat([P2.loc.lon,P2.loc.lat]).addTo(glMap)}catch(e){}}
+function p2Typing(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('#pStops'))}
+function p2AutoOrigin(){if(PL.stops[0]||PL.sel)return;p2Locate().then(l=>{if(PL.stops[0]||PL.sel||!p2On())return;PL.stops[0]=Object.assign({},l);if(!p2Typing()){planUI();planDraw()}}).catch(()=>{})}
+function p2Here(){if(P2.here)return;P2.here=1;toast('Buscando tu ubicación…');const key=JSON.stringify(PL.stops.slice(1).map(s=>s&&[s.lon,s.lat]));
+  p2Locate().then(l=>{P2.here=0;if(!PL.stops[0])PL.stops[0]=Object.assign({},l);if(!PL.res){planUI();planDraw()}})
+    .catch(e=>{P2.here=0;P2.hereFail=key;P2.showOrig=true;planUI();
+      toast(e&&e.code==1?(/iPhone|iPad|iPod/.test(navigator.userAgent)?'Tu iPhone no deja ver tu ubicación: Ajustes › Privacidad › Localización › Safari: «Al usar la app». O escribe de dónde sales en la caja A':'Tu navegador no deja ver tu ubicación: permítela para mimexenmoto.com (candado junto a la dirección) o escribe de dónde sales en la caja A'):'No pude obtener tu ubicación ahora: escribe de dónde sales en la caja A');
+      const i=$('#plan input[data-i="0"]');if(i)i.focus()})}
 /* opciones de ruta como botones; las que faltan se ven «Calculando…» */
 function p2Opts(){const e=$('#pRes');if(!e||PL.sel)return;let o=$('#p2opts');const A=PL.alts&&PL.alts[0]&&PL.alts[0].opt?PL.alts:(PL.res&&PL.res.opt?[PL.res]:null);if(!A){if(o)o.remove();return}
   const h=ROPT.map(P=>{const i=A.findIndex(a=>a.opt==P.k);const a=A[i];
@@ -4948,7 +4962,7 @@ function p2Bubbles(){p2BubClear();return;const m=glMap;if(!m||!p2On()||PL.sel||!
     el.addEventListener('click',e=>{e.stopPropagation();p2Pick(a)});
     P2.bub.push(new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(best).addTo(m))})}
 function p2AltStyle(){try{const m=glMap;if(!m||m._p3)return;if(!m.getLayer('alts'))return;m._p3=1;m.setPaintProperty('alts','line-color',['coalesce',['get','c'],'#7b8a90']);m.setPaintProperty('alts','line-opacity',.82);m.setPaintProperty('alts','line-width',['interpolate',['linear'],['zoom'],4,3.5,12,7])}catch(e){}}
-{const _gd2=glDraw;glDraw=function(R){_gd2.apply(this,arguments);p2AltStyle()}}
+{const _gd2=glDraw;glDraw=function(R){_gd2.apply(this,arguments);p2AltStyle();try{if(P2.loc&&!P2.me)p2MeDot()}catch(e){}}}
 /* «Rodar aquí» desde cualquier ficha: abre el mapa y traza de inmediato */
 {const _pt=planTo;planTo=function(p){const r=_pt.apply(this,arguments);try{if(p2On()){P2.armed=true;P2.key='';if(!p2Desk())p2View('map');p2Auto()}}catch(e){console.warn(e)}return r}}
 {const _ph=p2Head;p2Head=function(){_ph.apply(this,arguments);const e=$('#pRes');const R=plR();if(!e||!R)return;let v=$('#p2see');
@@ -5504,6 +5518,8 @@ body.p2 #gl3d{top:268px!important}
 }
 
 .gxsteps{margin:10px 0 12px;padding-left:22px;line-height:1.45;font-size:14.5px}.gxsteps li{margin:4px 0}.gxsteps i{color:var(--mut)}
+
+.p2me{width:18px;height:18px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 7px rgba(59,130,246,.25),0 2px 6px rgba(0,0,0,.4)}
 </style>
 </body>
 </html>
