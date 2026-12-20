@@ -5019,6 +5019,24 @@ function gxSheet(){if(!isAdmin)return;const c=gxCfg();const ios=gxIOS(),fs=gxFS(
 {const _pg3=planGo;planGo=async function(){const r=await _pg3.apply(this,arguments);try{if(isAdmin&&gxCfg().on&&PL.res&&PL.open&&!PL.sel)gxSave(PL.res,false)}catch(e){console.warn(e)}return r}}
 {const _as=acctSheet;acctSheet=function(){const r=_as.apply(this,arguments);try{if(isAdmin&&!$('#aGx')){const b=$('#aAdm')||$('#aPw');if(b){b.insertAdjacentHTML('afterend','<button id="aGx">📲 GPX para OsmAnd</button>');$('#aGx').onclick=gxSheet}}}catch(e){}return r}}
 
+
+/* «Buscar» del teclado: elige el primer resultado (y lo busca si aún no hay sugerencias) */
+async function p2Enter(inp){const i=+inp.dataset.i;const q=inp.value.trim();if(q.length<2)return;const sg=document.querySelector('.psug[data-i="'+i+'"]');
+  const b=sg&&sg.querySelector('button[data-j]');P2.key='';if(b){b.click();return}
+  const c=typeof parseCoord=='function'&&parseCoord(q);if(c){setStop(i,{n:coordTxt(c.lat,c.lon),lat:+c.lat.toFixed(6),lon:+c.lon.toFixed(6)});return}
+  const loc=LOC.find(l=>nn(l.n)==nn(q))||LOC.find(l=>nn(l.n).startsWith(nn(q)));if(loc){setStop(i,stopOf(loc));return}
+  if(!online()){toast('Sin internet: elige un lugar de la lista');return}
+  toast('Buscando «'+q+'»…');try{const ds=await geoSearch(q);const d=ds&&ds[0];if(!d){toast('No encontré «'+q+'». Prueba con la ciudad o el estado');return}
+    if(inp.value.trim()!=q&&document.contains(inp))return;setStop(i,{n:d.n+(d.sub?', '+d.sub.split(', ').slice(-2).join(', '):''),lon:+(+d.lon).toFixed(5),lat:+(+d.lat).toFixed(5)})}catch(e){toast('No pude buscar ese lugar ahora; intenta de nuevo')}}
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!='Enter'||!t||!t.matches||!t.matches('#pStops input[data-i]'))return;e.preventDefault();e.stopImmediatePropagation();try{t.blur()}catch(x){}p2Enter(t)},true);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pStops .psug button'))P2.key=''},true);
+
+/* versión nueva: avisar al volver a la app para no quedarse con la anterior */
+var UPD={v:null,t:0};
+async function updVer(){try{const r=await fetch('sw.js?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/VERSION\s*=\s*'([^']+)'/);return m?m[1]:null}catch(e){return null}}
+updVer().then(v=>{UPD.v=v});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!='visible'||!online()||Date.now()-UPD.t<60000)return;UPD.t=Date.now();const v=await updVer();
+  if(v&&UPD.v&&v!=UPD.v){try{const u=$('#tundo');toast('Hay una versión nueva de la app',()=>location.reload());if(u){u.textContent='Actualizar';setTimeout(()=>{u.textContent='Deshacer'},6500)}}catch(e){}}else if(v&&!UPD.v)UPD.v=v});
 /* ---------- arranque ---------- */
 setMode('rutas');
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem('motoMX.guia')}catch(e){}if(!seen&&!Object.keys(S.routes).length&&!sheet.classList.contains('on'))guideSheet(0)},1500);
