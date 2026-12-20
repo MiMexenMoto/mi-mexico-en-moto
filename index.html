@@ -4669,7 +4669,7 @@ function reLayers(m){if(m.getSource('re-old'))return;const E={type:'FeatureColle
 function reSet(id,f){try{const s=glMap&&glMap.getSource(id);if(s)s.setData({type:'FeatureCollection',features:f||[]})}catch(e){}}
 function reDraw(){const m=glMap;if(!m||!m.getSource('ruta'))return;try{reLayers(m)}catch(e){return}const R=reR();
   reSet('re-old',RE.cand?RE.cand.old.segs.map(s=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:s.pts}})):[]);
-  reSet('alts',R&&!RE.cand?(PL.alts||[]).map((a,i)=>a===PL.res?null:{type:'Feature',properties:{i,c:(typeof P3C!='undefined'&&P3C[a.opt])||'#7b8a90'},geometry:{type:'MultiLineString',coordinates:a.segs.map(s=>s.pts)}}).filter(Boolean):[]);
+  reSet('alts',R&&!RE.cand&&!(typeof p2On=='function'&&p2On())?(PL.alts||[]).map((a,i)=>a===PL.res?null:{type:'Feature',properties:{i,c:(typeof P3C!='undefined'&&P3C[a.opt])||'#7b8a90'},geometry:{type:'MultiLineString',coordinates:a.segs.map(s=>s.pts)}}).filter(Boolean):[]);
   RE.mk.forEach(x=>x.remove());RE.mk=[];
   if(R)reRst(R).forEach((s,k)=>{if(!s.via)return;const el=document.createElement('div');el.className='revia';el.title='Punto de paso: arrástralo o tócalo para quitarlo';
     const mk=new maplibregl.Marker({element:el,draggable:true}).setLngLat([s.lon,s.lat]).addTo(m);
@@ -4937,7 +4937,7 @@ function p2Ride(){P2.armed=true;P2.key='';const c=$('#p2go');if(c)c.remove();if(
 function p2Pick(a){if(!a||a===PL.res)return;PL.res=a;try{localStorage.setItem('mmm.ropt',a.opt)}catch(er){}planResult();planDraw()}
 /* burbujas con el tiempo de cada camino, como en Google Maps */
 function p2BubClear(){(P2.bub||[]).forEach(m=>{try{m.remove()}catch(e){}});P2.bub=[]}
-function p2Bubbles(){p2BubClear();const m=glMap;if(!m||!p2On()||PL.sel||!PL.alts||PL.alts.length<2||!PL.alts[0].opt)return;try{if(RE.cand)return}catch(e){}
+function p2Bubbles(){p2BubClear();return;const m=glMap;if(!m||!p2On()||PL.sel||!PL.alts||PL.alts.length<2||!PL.alts[0].opt)return;try{if(RE.cand)return}catch(e){}
   if(!p2Desk()&&P2.view!='map')return;if(!$('#mapbox').classList.contains('glon'))return;
   const sel=PL.res;let ix=null;try{ix=reIndex(sel)}catch(e){}
   PL.alts.forEach(a=>{const pts=plPts(a);if(pts.length<2)return;let best=pts[Math.floor(pts.length/2)],bd=-1;
