@@ -1631,6 +1631,25 @@ function cuotaKm(P,a,b){if(a>b)[a,b]=[b,a];let k=0;for(let i=a+1;i<=b;i++)if(P[i
 const ZOC=[-99.1332,19.4326];
 function termIdx(P,e){if(kmXY(e,ZOC)>=30)return null;const L=20;const d0=kmXY(P[0].p,e),d1=kmXY(P[P.length-1].p,e);
   if(Math.min(d0,d1)>L)return null;return d0<=d1?0:P.length-1}
+// casetas físicas que la ruta cruza: nodos «toll_booth» de OpenStreetMap, leídos con trace_attributes de Valhalla
+const TBV=new WeakMap(),TBM=new WeakMap(),TBP=new WeakSet();
+async function tbFetch(segs){if(!segs||TBM.has(segs)||TBP.has(segs)||!TBV.has(segs))return false;if(!segs.some(x=>x.t=='cuota')){TBM.set(segs,[]);return false}TBP.add(segs);
+  try{const out=[];for(const sh of TBV.get(segs)){const pts=decodePoly6(sh);
+      const w=VH_T+1100-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));VH_T=Date.now();
+      const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
+      const r=await fetch(SRV.valhalla.replace(/route$/,'trace_attributes'),{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+        body:JSON.stringify({encoded_polyline:sh,costing:'motorcycle',shape_match:'edge_walk',filters:{attributes:['edge.end_shape_index','node.type'],action:'include'}})}).finally(()=>clearTimeout(tm));
+      if(!r.ok)throw new Error('trace '+r.status);const j=await r.json();
+      for(const e of j.edges||[])if(e.end_node&&e.end_node.type=='toll_booth'){const q=pts[Math.min(e.end_shape_index,pts.length-1)];if(q&&!out.some(b=>kmXY(b,q)<0.8))out.push(q)}}
+    TBM.set(segs,out);return true}
+  catch(e){console.warn('casetas OSM',e);return false}finally{TBP.delete(segs)}}
+async function tbRefresh(){const R=plR&&plR();if(!R)return;const L=[R].concat((PL.alts||[]).filter(a=>a!==R));let ch=false;
+  for(const a of L){if(await tbFetch(a.segs))ch=true;if(a===R&&ch&&plR()===R)try{planResult()}catch(e){}}
+  if(ch&&plR()===R)try{planResult()}catch(e){}}
+// distancia (km) de un punto al segmento a–b
+function segD(p,a,b){const k=111.32*Math.cos(p[1]*Math.PI/180);const x=(p[0]-a[0])*k,y=(p[1]-a[1])*110.57,bx=(b[0]-a[0])*k,by=(b[1]-a[1])*110.57;const L=bx*bx+by*by;let t=L?(x*bx+y*by)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-t*bx,y-t*by)}
+// cuotas urbanas de la Ciudad de México (segundo piso del Periférico, Viaducto Bicentenario, Supervía): las motos no pueden usarlas y van por los carriles libres de abajo
+const ZURB=22;
 function calcTolls(r){
   const P=routeTrack(r);const out={items:[],exact:0,estKm:0,est:0,total:0,ok:!!TOLL};
   const cuotaTot=kmBy(r).cuota;
@@ -1643,7 +1662,10 @@ function calcTolls(r){
     const idx=Object.values(pass).filter(v=>v!=null);if(idx.length<2)continue;
     const covered=row=>{if(!row.e||!row.e[0]||!row.e[1])return null;const a=pass[row.e[0].join(',')],b=pass[row.e[1].join(',')];if(a==null||b==null||a==b)return null;
       const lo=Math.min(a,b),hi=Math.max(a,b);const path=P[hi].c-P[lo].c;const str=kmXY(row.e[0],row.e[1]);
-      if(path<str*.6||path>str*2.2)return null;if(cuotaKm(P,lo,hi)<path*.5)return null;return [lo,hi]};
+      if(path<str*.6||path>str*2.2)return null;if(cuotaKm(P,lo,hi)<path*.5)return null;
+      // la parte de cuota debe ir por el corredor de esta autopista (evita confundirla con otra cuota cercana, p. ej. el segundo piso del Periférico con Chamapa–Lechería)
+      const tol=Math.max(3,str*.3);let ck=0,cin=0;for(let i=lo+1;i<=hi;i++)if(P[i].q||P[i-1].q){const dk=P[i].c-P[i-1].c;ck+=dk;if(segD(P[i].p,row.e[0],row.e[1])<=tol)cin+=dk}
+      if(ck>0&&cin<ck*.7)return null;return [lo,hi]};
     // entrada y salida de la autopista
     const cov=A.rows.map(covered);const all=cov.filter(Boolean);if(!all.length)continue;
     const inI=Math.min(...all.map(x=>x[0])),outI=Math.max(...all.map(x=>x[1]));
@@ -1665,15 +1687,35 @@ function calcTolls(r){
       const inside=xl>=yl-2&&xh<=yh+2;if(!inside)return false;const same=Math.abs(xl-yl)<2&&Math.abs(xh-yh)<2;return same?j<i:true}));
     for(const x of keep){out.items.push({a:x.a,p:x.p,t:x.t,m:x.m});out.exact+=x.m;usedRanges.push(x.rg)}
   }
+  // validar con las casetas físicas de la ruta (si ya se leyeron)
+  const B=TBM.get(r.segs)||r.tb;
+  out.B=B;if(B){const bi=B.map(b=>nearIdx(P,b,0.6)).filter(Boolean).map(n=>n.i);const used=new Set();
+    const ord=out.items.map((x,k)=>k).sort((a,b)=>(P[usedRanges[a][1]].c-P[usedRanges[a][0]].c)-(P[usedRanges[b][1]].c-P[usedRanges[b][0]].c));
+    const keepK=new Set();
+    // los extremos de los tramos son aproximados: primero casetas dentro del tramo, luego hasta 8 km fuera (p. ej. Jorobas al entrar desde el Circuito Exterior)
+    for(const m of [1.5,8])for(const k of ord){if(keepK.has(k))continue;const [lo,hi]=usedRanges[k];const j=bi.findIndex((i,z)=>!used.has(z)&&P[i].c>=P[lo].c-m&&P[i].c<=P[hi].c+m);if(j>=0){used.add(j);keepK.add(k)}}
+    // OpenStreetMap no tiene todas las casetas: solo se descarta un tramo sin caseta física si se dedujo por salir o llegar dentro de la ciudad
+    const weak=k=>{const [lo,hi]=usedRanges[k];return lo==0||hi==P.length-1};
+    const items=[],rg=[];out.exact=0;out.items.forEach((x,k)=>{if(keepK.has(k)||!weak(k)){items.push(x);rg.push(usedRanges[k]);out.exact+=x.m}});out.items=items;usedRanges.length=0;usedRanges.push(...rg);
+    // casetas que no explicó ningún tramo: se busca la plaza de CAPUFE más cercana (p. ej. Tlalpan al salir en La Pera)
+    bi.forEach((i,z)=>{if(used.has(z))return;const b=P[i].p;let best=null;
+      for(const A of TOLL.aut)for(const row of A.rows){if(!row.e||!row.e[0]||!row.e[1]||row.ramp)continue;const d=segD(b,row.e[0],row.e[1]);if(d<2.5&&(!best||d<best.d-0.2||Math.abs(d-best.d)<=0.2&&row.m>best.row.m))best={A,row,d}}
+      let lo=i,hi=i;const ln=best?best.row.e:null;const inC=k=>(P[k].q||(k>0&&P[k-1].q))&&(!ln||segD(P[k].p,ln[0],ln[1])<Math.max(3,kmXY(ln[0],ln[1])*.15));
+      while(lo>0&&inC(lo))lo--;while(hi<P.length-1&&inC(hi+1))hi++;
+      if(best&&!out.items.some(x=>x.p==best.row.p)){out.items.push({a:best.A.a,p:best.row.p,t:best.row.t,m:best.row.m});out.exact+=best.row.m;usedRanges.push([lo,hi])}
+      else if(!best)out.items.push({a:'Autopista concesionada',p:'Caseta',t:'tarifa estimada por km',m:0,unk:1})});
+    out.real=true;out.nb=B.length}
   // puentes nacionales sobre la ruta
   for(const b of TOLL.br||[]){if(!b.pp)continue;const n=nearIdx(P,b.pp,1.2);if(n){out.items.push({a:'Puente',p:b.p,t:b.t||'',m:b.m});out.exact+=b.m}}
   // cuota que no cae en autopistas de CAPUFE: estimado por km
-  let inside=0;if(usedRanges.length){const mk=new Uint8Array(P.length);for(const [a,b] of usedRanges)for(let i=a+1;i<=b;i++)mk[i]=1;for(let i=1;i<P.length;i++)if(mk[i]&&(P[i].q||P[i-1].q))inside+=P[i].c-P[i-1].c}
+  let inside=0;const mk=new Uint8Array(P.length);for(const [a,b] of usedRanges)for(let i=a+1;i<=b;i++)mk[i]=1;
+  for(let i=1;i<P.length;i++)if(P[i].q||P[i-1].q){if(mk[i]||kmXY(P[i].p,ZOC)<ZURB)inside+=P[i].c-P[i-1].c}
   out.estKm=Math.max(0,cuotaTot-inside);if(out.estKm<3)out.estKm=0;
   const rate=CFG().cas!=null?CFG().cas:TOLL.rate;out.est=out.estKm*rate;out.total=out.exact+out.est;return out}
 function tollsHTML(r){const t=calcTolls(r);if(!t.total&&!t.items.length)return '<p class="lab" style="margin:6px 0 0">Esta ruta no pasa por casetas conocidas.</p>';
   return `<details class="tolls"><summary>Casetas: <b>${money(t.total)}</b> <span class="lab">(${t.items.length} caseta(s)${t.estKm?` + ${fmt(t.estKm)} km de otras cuotas`:''})</span></summary>
-  ${t.items.length?`<div class="tl">${t.items.map(x=>`<div><span>${esc(x.p.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()))}<small>${esc(x.a)} · ${esc(x.t)}</small></span><b>${money(x.m)}</b></div>`).join('')}</div>`:''}
+  ${t.items.length?`<div class="tl">${t.items.filter(x=>!x.unk).map(x=>`<div><span>${esc(x.p.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()))}<small>${esc(x.a)} · ${esc(x.t)}</small></span><b>${money(x.m)}</b></div>`).join('')}${(n=>n?`<div><span>${n} caseta${n>1?'s':''} de autopista concesionada<small>sin tarifa oficial de moto publicada</small></span><b class="lab">en el estimado</b></div>`:'')(t.items.filter(x=>x.unk).length)}</div>`:''}
+  ${t.real?'<p class="lab" style="margin:6px 0 0">✓ Casetas revisadas contra las plazas de cobro que tu ruta cruza (OpenStreetMap).</p>':''}
   ${t.estKm?`<p class="lab" style="margin:6px 0 0">${fmt(t.estKm)} km de cuota fuera de la red de CAPUFE (concesiones privadas o estatales) estimados a ${money2(CFG().cas!=null?CFG().cas:TOLL&&TOLL.rate||0)}/km: ${money(t.est)}.</p>`:''}
   <p class="lab" style="margin:6px 0 0">Tarifas de motocicleta: CAPUFE (vigentes desde el 30 nov 2026) y las publicadas por las autopistas concesionadas Guadalajara–Tepic, Tepic–Mazatlán y Mérida–Cancún. Verifica tu recorrido en «Traza tu ruta» de la SICT (app.sct.gob.mx).</p></details>`}
 const money2=n=>'$'+(Math.round(n*100)/100).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -2563,7 +2605,7 @@ function planResult(){
   const pm=detect(R.segs).pass.filter(l=>l.k=='pm'&&l.at>=0&&l.at<1e8);
   const aut=c.tanque?c.tanque*c.rend*.85:null;const fs=aut?fuelStops(R.segs,aut):[];
   const dias=h>9?Math.ceil(h/8):1;
-  const optCost=a=>{const k=kmBy({segs:a.segs}),t=k.cuota+k.libre+k.terra;return t/c.rend*c.lit+calcTolls({segs:a.segs}).total};
+  const optCost=a=>{const k=kmBy({segs:a.segs}),t=k.cuota+k.libre+k.terra;return t/c.rend*c.lit+calcTolls(a).total};
   const optName=k=>(ROPT.find(p=>p.k==k)||{}).n||'';
   const altsH=!PL.sel&&PL.alts&&PL.alts.length>1?(PL.alts[0].opt?`<div class="ropts">${PL.alts.map((a,i)=>{const P=ROPT.find(p=>p.k==a.opt)||{};const k=kmBy({segs:a.segs});return `<button type="button" data-alt="${i}" aria-pressed="${a===PL.res}"><span class="ri">${P.ic||''}</span><b>${esc(P.n||'Ruta '+(i+1))}</b>
       <span>${fmt(a.tot)} km · ${hm(a.h0*3600)}</span><span>${money(optCost(a))} gas + casetas</span><small>🌀 ${fmt(a.cv?a.cv.n:0)} curvas${a.opt=='off'?` · ${fmt1(k.terra)} km terracería`:''}${a.via?` · por ${esc(a.via)}`:''}</small>${a.same?`<small class="rsame">Mismo camino que «${esc(optName(a.same))}»</small>`:''}</button>`}).join('')}</div>`
@@ -2766,7 +2808,7 @@ async function valhallaRoute(stops,pref,alt){
   return [j.trip].concat((j.alternates||[]).map(a=>a.trip)).map(t=>{const pts=[],man=[];
     t.legs.forEach((L,li)=>{const sh=decodePoly6(L.shape);const off=pts.length?pts.length-1:0;sh.forEach((p,k)=>{if(li&&!k)return;pts.push(p)});
       (L.maneuvers||[]).forEach(m=>{if(m.type==4&&li<t.legs.length-1)return;man.push({i:m.instruction,k:Math.round(m.length*100)/100,s:Math.round(m.time),p:pts[off+(m.begin_shape_index||0)]||sh[0],toll:!!m.toll,leg:li,ty:m.type,v:m.verbal_pre_transition_instruction||m.instruction})})});
-    return {pts,man,km:t.summary.length,time:t.summary.time,toll:!!t.summary.has_toll}})}
+    return {pts,man,km:t.summary.length,time:t.summary.time,toll:!!t.summary.has_toll,vsh:t.legs.map(L=>L.shape)}})}
 // las 4 opciones de ruta entre A y B
 const ROPT=[
   {k:'cuota',ic:'🛣️',n:'Más rápida por cuota',s:'por cuota',o:{use_tolls:1,use_highways:1,use_trails:0}},
@@ -2778,7 +2820,7 @@ async function tripToRes(t,st,P){
   const at=await autoType(t.pts);let raw=at.segs.length?at.segs:[{t:'libre',pts:t.pts}];
   const segs=prepSegs(raw);const sum=segs.reduce((a,s)=>a+(s.km||0),0)||1;segs.forEach(s=>s.km=Math.round(s.km*t.km/sum*10)/10);
   const km=kmBy({segs});const R={segs,km,tot:km.cuota+km.libre+km.terra,h:t.time/3600,h0:t.time/3600,man:t.man,toll:t.toll,src:'valhalla',stops:st.map(s=>Object.assign({},s)),pref:{c:P.k=='cuota'?'p':'e',t:P.k=='off'?'p':'e',o:P.o,k:P.k}};
-  R.cv=curvOf('pl'+Math.random().toString(36).slice(2),{segs});return R}
+  R.cv=curvOf('pl'+Math.random().toString(36).slice(2),{segs});if(t.vsh)TBV.set(segs,t.vsh);return R}
 // carretera legendaria que queda de paso (o con un rodeo corto) para la opción de curvas
 function viaLeyenda(st){if(st.length!=2)return null;const A=[st[0].lon,st[0].lat],B=[st[1].lon,st[1].lat],d0=kmXY(A,B);if(d0<15)return null;let best=null;
   for(const r of ROADS){const c=r.cp;if(!c||!c.length)continue;const p0=[c[0].lon,c[0].lat],p1=[c[c.length-1].lon,c[c.length-1].lat];
@@ -4400,7 +4442,7 @@ var PLX={tab:'res',motos:1,dep:null,wx:null,wxK:'',pmap:false,last:null};
 try{const m=+localStorage.getItem('mmm.motos');if(m>0&&m<10)PLX.motos=m}catch(e){}
 function plR(){return PL.open?(PL.sel?S.plans[PL.sel]:PL.res):null}
 function plSum(R){const c=CFG(),r={segs:R.segs};const km=kmBy(r),tot=km.cuota+km.libre+km.terra,h=R.h0||(km.cuota/RSPD.c+km.libre/RSPD.l+km.terra/RSPD.t);
-  const lit=tot/c.rend,gas=lit*c.lit,tl=calcTolls(r);return {km:tot,h,gas,tolls:tl.total,cost:gas+tl.total,lit}}
+  const lit=tot/c.rend,gas=lit*c.lit,tl=calcTolls(R);return {km:tot,h,gas,tolls:tl.total,cost:gas+tl.total,lit}}
 function plName(R){const P0=R.opt&&ROPT.find(p=>p.k==R.opt);return R.n||((R.stops&&R.stops[0]?R.stops[0].n:'Origen')+' → '+(R.stops?R.stops[R.stops.length-1].n:'Destino')+(P0?' ('+P0.s+')':''))}
 function plPts(R){return R.segs.flatMap((s,i)=>i?s.pts.slice(1):s.pts)}
 
@@ -4929,6 +4971,7 @@ function p2Restore(){if(PL.res||PL.sel||PL.stops.some(Boolean))return;const o=p2
 /* enganches */
 {const _pu=planUI;planUI=function(){if(PL.open&&!P2.rest){P2.rest=1;try{p2Restore()}catch(e){}}try{p2Sync()}catch(e){}const r=_pu.apply(this,arguments);try{p2Sync();if(p2On()){p2Deco();p2Auto();if(PL.res||PL.sel)p2Head()}}catch(e){console.warn(e)}return r}}
 {const _pr=planResult;planResult=function(){const r=_pr.apply(this,arguments);try{if(p2On()){p2Head();p2Opts();p2Deco()}}catch(e){console.warn(e)}return r}}
+{const _pr=planResult;planResult=function(){const r=_pr.apply(this,arguments);try{const R=plR();if(R&&TBV.has(R.segs)&&!TBM.has(R.segs))setTimeout(tbRefresh,50)}catch(e){}return r}}
 {const _po=pmOpen;pmOpen=function(){if(p2On()){p2View('map');p2Snap('min');return}return _po.apply(this,arguments)}}
 {const _pt=plTab;plTab=function(){const r=_pt.apply(this,arguments);if(!p2On())return r;try{plSalir()}catch(e){}
   const c=$('#pRes [data-pp="clima"]');if(c&&!c._io&&window.IntersectionObserver){c._io=1;const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();try{plClima()}catch(e){}}},{root:$('#plan')});io.observe(c)}return r}}
