@@ -1708,6 +1708,9 @@ downloads=true;
 const xe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 function gpxOf(r){return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Mi México en moto" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${xe(r.n)}</name>${/^\d{4}-\d\d-\d\d$/.test(r.d||'')?`<time>${r.d}T00:00:00Z</time>`:''}</metadata>\n`+
   segsOf(r).map((s,i)=>`<trk><name>${xe(r.n)} · tramo ${i+1} (${RT[s.t].l})</name><type>${RT[s.t].l.toLowerCase()}</type><trkseg>\n${s.pts.map(p=>`<trkpt lat="${p[1]}" lon="${p[0]}"/>`).join('\n')}\n</trkseg></trk>`).join('\n')+'\n</gpx>\n'}
+function gpxNav(r){const pts=[];segsOf(r).forEach(sg=>sg.pts.forEach(p=>{const q=pts[pts.length-1];if(!q||q[0]!=p[0]||q[1]!=p[1])pts.push(p)}));
+  const w=(r.stops||[]).filter(Boolean).map(st=>`<wpt lat="${st.lat}" lon="${st.lon}"><name>${xe(st.n||'Punto')}</name></wpt>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Mi México en moto" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${xe(r.n)}</name></metadata>\n${w}\n<trk><name>${xe(r.n)}</name><trkseg>\n${pts.map(p=>`<trkpt lat="${p[1]}" lon="${p[0]}"/>`).join('\n')}\n</trkseg></trk>\n</gpx>\n`}
 const safeName=s=>(s||'ruta').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,60)||'ruta';
 async function saveFile(name,blob,fallbackText){
   // en celular se abre el menú de compartir (para mandar el GPX a OsmAnd, WhatsApp, Archivos…)
@@ -2640,8 +2643,8 @@ function navSheet(R,name){
   $('#nApp').onclick=()=>{close();navStart(R)};
   sh.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;try{localStorage.setItem('motoMX.nav',k)}catch(e){}
     lsSet(EXK,{name:name.replace(/ \(navegada\)$/,''),app:NAVS[k].n,plan:thinSegs(R.segs,.15),t:Date.now()});
-    if(k=='osmand'&&isAdmin&&typeof gxSave=='function'&&(gxIOS()||gxFS())){gxSave(R,true);return}
-    if(k=='osmand'){const x=gpxOf({n:name,segs:R.segs});saveFile(safeName(name)+'.gpx',new Blob([x],{type:'application/gpx+xml'}),x).then(ok=>{if(ok)toast('Abre el GPX con OsmAnd (elígelo en «Compartir» o desde Archivos) y toca «Seguir ruta»')});return}
+    if(k=='osmand'&&isAdmin&&typeof gxSave=='function'&&gxFS()){gxSave(R,true);return}
+    if(k=='osmand'){const x=gpxNav({n:name,segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)});saveFile(safeName(name)+'.gpx',new Blob([x],{type:'application/gpx+xml'}),x).then(ok=>{if(ok)toast('Elige OsmAnd en el menú de compartir. En OsmAnd toca «Importar», luego Navegación › «Seguir pista»')});return}
     const u=navURL(k,R,$('#nHere').checked);const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()});
 }
 function planSheet(id){const p=S.plans[id];if(!p)return;PL.sel=id;PL.res=null;PL.stops=p.stops.map(s=>Object.assign({},s));PL.pc=p.pref&&p.pref.c||'n';PL.pt=p.pref&&p.pref.t||'e';planUI();planDraw();zoomSegs(p.segs);$('#pRes').scrollIntoView({behavior:'smooth',block:'nearest'})}
@@ -4985,8 +4988,8 @@ function gxName(R){const st=R.stops||[];const o=st[0],d=st[st.length-1];const t=
 function gxThin(segs,max){const tot=segs.reduce((a,s)=>a+s.pts.length,0);const st=Math.max(1,Math.ceil(tot/max));return segs.map(s=>({t:s.t,pts:s.pts.filter((p,i)=>i%st==0||i==s.pts.length-1)}))}
 async function gxWriteFS(R,gesture){const h=await gxGetH();if(!h)return 'nodir';let p=await h.queryPermission({mode:'readwrite'});
   if(p!='granted'){if(!gesture)return 'perm';p=await h.requestPermission({mode:'readwrite'});if(p!='granted')return 'perm'}
-  const fn=gxName(R);const fh=await h.getFileHandle(fn,{create:true});const w=await fh.createWritable();await w.write(gpxOf({n:gxTitle(R),segs:R.segs}));await w.close();return 'ok:'+h.name+'/'+fn}
-function gxIOSRun(R){const c=gxCfg();const x=gpxOf({n:gxTitle(R),segs:gxThin(R.segs,700)});
+  const fn=gxName(R);const fh=await h.getFileHandle(fn,{create:true});const w=await fh.createWritable();await w.write(gpxNav({n:gxTitle(R),segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)}));await w.close();return 'ok:'+h.name+'/'+fn}
+function gxIOSRun(R){const c=gxCfg();const x=gpxNav({n:gxTitle(R),segs:gxThin(R.segs,700),stops:(R.stops||[]).filter(q=>q&&!q.via)});
   location.href='shortcuts://run-shortcut?name='+encodeURIComponent(c.sc)+'&input=text&text='+encodeURIComponent(x)}
 async function gxSave(R,gesture){if(!isAdmin||!R||!R.segs)return false;
   if(gxIOS()){gxIOSRun(R);return true}
@@ -4995,7 +4998,7 @@ async function gxSave(R,gesture){if(!isAdmin||!R||!R.segs)return false;
     if(r=='perm')gxToast('Falta permiso para guardar el GPX en tu carpeta de OsmAnd',()=>gxSave(R,true),'Guardar');
     else if(r=='nodir')gxToast('Elige primero la carpeta iCloud Drive › OsmAnd',()=>gxSheet(),'Elegir');
     else toast('No pude guardar el GPX en la carpeta');return false}
-  const x=gpxOf({n:gxTitle(R),segs:R.segs});return saveFile(gxName(R),new Blob([x],{type:'application/gpx+xml'}),x)}
+  const x=gpxNav({n:gxTitle(R),segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)});return saveFile(gxName(R),new Blob([x],{type:'application/gpx+xml'}),x)}
 function gxSheet(){if(!isAdmin)return;const c=gxCfg();const ios=gxIOS(),fs=gxFS();
   sh.innerHTML=`<h3>GPX directo a OsmAnd</h3><span class="lab">Solo en tu cuenta de administrador. Cada ruta que traces se guarda como GPX en <b>iCloud Drive › OsmAnd</b>.</span>
   ${ios?`<ol class="gxsteps"><li>Abre la app <b>Atajos</b> y crea un atajo nuevo llamado <b>${esc(c.sc)}</b>.</li>
