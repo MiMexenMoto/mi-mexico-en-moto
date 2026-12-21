@@ -4991,9 +4991,11 @@ async function gxWriteFS(R,gesture){const h=await gxGetH();if(!h)return 'nodir';
   if(p!='granted'){if(!gesture)return 'perm';p=await h.requestPermission({mode:'readwrite'});if(p!='granted')return 'perm'}
   const fn=gxName(R);const fh=await h.getFileHandle(fn,{create:true});const w=await fh.createWritable();await w.write(gpxNav({n:gxTitle(R),segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)}));await w.close();return 'ok:'+h.name+'/'+fn}
 function gxIOSRun(R){const c=gxCfg();const x=gpxNav({n:gxTitle(R),segs:gxThin(R.segs,700),stops:(R.stops||[]).filter(q=>q&&!q.via)});
-  location.href='shortcuts://run-shortcut?name='+encodeURIComponent(c.sc)+'&input=text&text='+encodeURIComponent(x)}
+  let ok=false;try{const t=document.createElement('textarea');t.value=x;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(t);t.focus();t.select();t.setSelectionRange(0,x.length);ok=document.execCommand('copy');t.remove()}catch(e){}
+  const go=()=>{location.href='shortcuts://run-shortcut?name='+encodeURIComponent(c.sc)+'&input=clipboard'};
+  if(ok)go();else if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(x).then(go,()=>toast('No se pudo copiar la ruta para el atajo'));else toast('No se pudo copiar la ruta para el atajo')}
 async function gxSave(R,gesture){if(!isAdmin||!R||!R.segs)return false;
-  if(gxIOS()){gxIOSRun(R);return true}
+  if(gxIOS()){if(!gesture)return false;gxIOSRun(R);return true}
   if(gxFS()){let r='err';try{r=await gxWriteFS(R,gesture)}catch(e){console.warn(e)}
     if(r.startsWith('ok:')){toast('GPX guardado en '+r.slice(3));return true}
     if(r=='perm')gxToast('Falta permiso para guardar el GPX en tu carpeta de OsmAnd',()=>gxSave(R,true),'Guardar');
