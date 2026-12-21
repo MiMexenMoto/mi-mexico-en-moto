@@ -2935,10 +2935,19 @@ function glShow(on){const box=$('#mapbox');const want=on&&glOn;box.classList.tog
     sh.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{const a=b.dataset.pa;close();
       if(a=='gpx'){document.getElementById('gpxIn').click()}
       else if(a=='lugar'||a=='camp'){placeStart(a=='camp'?'camp':'')}
-      else if(a=='selfie'){openLog('sel')}
+      else if(a=='selfie'){selPlus()}
       else if(a=='grupo'){rodHowTo()}
       else if(a=='sos'){sosSheet()}
       else if(a=='rep'){repSheet()}})};
+  // + › Selfie: busca el Pueblo Mágico donde estás y abre la cámara para ese pueblo
+  async function selPlus(){sh.innerHTML='<h3>📸 Selfie con las letras</h3><p class="lab">Buscando el Pueblo Mágico donde estás…</p><div class="btns"><button id="spAll">Ver todas las letras</button><button id="spX">Cerrar</button></div>';
+    sheet.classList.add('on');const bind=()=>{$('#spX').onclick=close;$('#spAll').onclick=()=>{close();openLog('sel')}};bind();
+    let me=null;try{me=await myLocation()}catch(e){if(!$('#spAll'))return;sh.querySelector('.lab').textContent=(e.message||'No se pudo obtener tu ubicación')+'. Puedes elegir el pueblo en la lista.';return}
+    if(!$('#spAll'))return;const L=PMALL().map(p=>({p,d:kmXY([me.lon,me.lat],[p.lon,p.lat])})).sort((a,b)=>a.d-b.d);const c=L[0];if(!c)return;const has=!!SELF()[c.p.n];
+    if(c.d<=20){sh.innerHTML=`<h3>📸 ${esc(c.p.n)}</h3><p class="lab">Pueblo Mágico · ${esc(ST[c.p.s]||'')} · estás a ${c.d<1?'menos de 1':Math.round(c.d)} km${has?' · ya tienes selfie aquí':''}</p>
+      <div class="btns"><button class="pri" id="spGo">${has?'Cambiar mi selfie':'Subir selfie'}</button><button id="spAll">Ver todas las letras</button><button id="spX">Cerrar</button></div>`;
+      bind();$('#spGo').onclick=()=>{close();pickSelfie(c.p)}}
+    else{sh.querySelector('.lab').textContent='No estás en un Pueblo Mágico. El más cercano es '+c.p.n+' ('+(ST[c.p.s]||'')+'), a '+Math.round(c.d)+' km.'}}
   function openLog(f){if(!document.getElementById('plan').hidden)document.getElementById('planBtn').click();if(mode!='rutas')document.querySelector('.modes [data-m="rutas"]').click();
     const t=document.querySelector('[data-s="log"]');if(t)t.click();LF=f||'all';renderLog();navSync();
     setTimeout(()=>{const el=document.getElementById(f=='all'||!f?'vest':'logF');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60)}
@@ -3519,22 +3528,68 @@ function muroCount(id,delta){const b=FS.batch();b.set(FS.collection('leyendas').
 const REP_T={derrumbe:'🪨 Derrumbe',bache:'🕳️ Bache peligroso',neblina:'🌫️ Neblina cerrada',reten:'🚧 Retén',accidente:'🚑 Accidente',gas:'⛽ Gasolinera sin servicio',ganado:'🐄 Ganado en el camino',obra:'👷 Obra o un solo carril',otro:'⚠️ Otro peligro'};
 let REPS=[],REPT=0;
 async function repLoad(force){if(!force&&Date.now()-REPT<5*60e3)return REPS;try{const q=await FS.collection('reportes').where('t','>',Date.now()-48*3600e3).get();REPS=q.docs.map(d=>Object.assign({id:d.id},d.data()));REPT=Date.now()}catch(e){}return REPS}
-function repSheet(){sh.innerHTML=`<h3>⚠️ Reportar en la carretera</h3><p class="lab">Avisa a la banda lo que hay en el camino. Se marca donde estás ahora y dura 48 horas.</p>
+// ¿en qué carretera y dónde? La carretera sale de Valhalla (locate, varias a la vez) y el municipio de Nominatim (reverse, 1 por segundo); todo se guarda en caché
+const RPW_K='mmm.rpw';let RPW={};try{RPW=JSON.parse(localStorage.getItem(RPW_K)||'{}')}catch(e){}
+const rpwKey=(lat,lon)=>(+lat).toFixed(4)+','+(+lon).toFixed(4);
+function rpwSave(){try{const k=Object.keys(RPW);if(k.length>300)k.slice(0,k.length-300).forEach(x=>delete RPW[x]);localStorage.setItem(RPW_K,JSON.stringify(RPW))}catch(e){}}
+function rpwRoad(edges){const rank={motorway:0,trunk:1,primary:2,secondary:3,tertiary:4};let best=null;
+  for(const e of edges||[]){const nm=(e.edge_info&&e.edge_info.names)||[];if(!nm.length||(e.distance||0)>350)continue;const c=e.edge&&e.edge.classification&&e.edge.classification.classification;const r=rank[c]!=null?rank[c]:6;
+    if(!best||r<best.r||r==best.r&&(e.distance||0)<best.d)best={r,d:e.distance||0,nm,toll:!!(e.edge&&e.edge.toll)}}
+  if(!best)return '';const ref=best.nm.filter(n=>/^(MEX|[A-Z]{2,4})[ -]?\d/i.test(n)),txt=best.nm.filter(n=>!ref.includes(n));
+  return [ref.join(' / '),txt[0]||''].filter(Boolean).join(' · ')}
+async function rpwRoads(L){const need=L.filter(x=>!(RPW[rpwKey(x.lat,x.lon)]||{}).via&&!(RPW[rpwKey(x.lat,x.lon)]||{}).nv).slice(0,20);if(!need.length)return;
+  try{const w=VH_T+1100-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));VH_T=Date.now();
+    const r=await fetch(SRV.valhalla.replace(/route$/,'locate'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({locations:need.map(x=>({lat:+x.lat,lon:+x.lon})),costing:'motorcycle',verbose:true})});
+    if(!r.ok)return;const j=await r.json();j.forEach((o,i)=>{const k=rpwKey(need[i].lat,need[i].lon);RPW[k]=Object.assign(RPW[k]||{},{via:rpwRoad(o.edges)||'',nv:1})});rpwSave()}catch(e){}}
+async function rpwPlace(lat,lon){const k=rpwKey(lat,lon);if((RPW[k]||{}).lug!=null)return RPW[k].lug;
+  try{const w=NOMI_T+1100-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));NOMI_T=Date.now();
+    const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=es&lat='+lat+'&lon='+lon);if(!r.ok)return '';const j=await r.json();const a=j.address||{};
+    const st={'Ciudad de México':'CDMX','Estado de México':'Edomex'}[a.state]||a.state||'';
+    const lug=[a.city_district||a.borough||a.city||a.town||a.village||a.municipality||a.county,st].filter((v,i,x)=>v&&x.indexOf(v)==i).join(', ');RPW[k]=Object.assign(RPW[k]||{},{lug});rpwSave();return lug}catch(e){return ''}}
+async function rpWhere(lat,lon){await rpwRoads([{lat,lon}]);const lug=await rpwPlace(lat,lon);const via=(RPW[rpwKey(lat,lon)]||{}).via||'';return {via,lug}}
+const rpWhereTxt=w=>[w.via||'Camino sin nombre en el mapa',w.lug?'cerca de '+w.lug:''].filter(Boolean).join(' · ');
+function repSheet(){sh.innerHTML=`<h3>⚠️ Reportar en la carretera</h3><p class="lab">Avisa a la banda lo que hay en el camino. Se marca donde estás ahora (con la carretera y el municipio) y dura 48 horas.</p>
   <div class="repg">${Object.entries(REP_T).map(([k,t])=>`<button type="button" data-rp="${k}">${t}</button>`).join('')}</div>
-  <label>Nota (opcional)<input id="rpN" maxlength="140" placeholder="Ej. carril derecho, km 45"></label>
-  <div class="btns"><button id="rpC">Cancelar</button></div>`;sheet.classList.add('on');$('#rpC').onclick=close;
+  <div id="rpAct"></div>
+  <div class="btns"><button id="rpC">Cerrar</button></div>`;sheet.classList.add('on');$('#rpC').onclick=close;
   sh.querySelectorAll('[data-rp]').forEach(b=>b.onclick=async()=>{sh.querySelectorAll('[data-rp]').forEach(x=>x.disabled=true);b.textContent='Buscando tu ubicación…';
-    try{const p=NV.on&&NV.last?{lon:NV.last.show[0],lat:NV.last.show[1],acc:20}:await myLocation();
-      await FS.collection('reportes').add({tipo:b.dataset.rp,nota:$('#rpN').value.trim().slice(0,140),lon:+(+p.lon).toFixed(5),lat:+(+p.lat).toFixed(5),uid:ME.uid,name:comName(),t:Date.now()});
-      close();toast('Gracias: la banda ya ve tu reporte');repLoad(true).then(repDraw)}catch(e){toast('No se pudo reportar: '+(e.message||fbErr(e)));repSheet()}})}
+    try{const p=NV.on&&NV.last?{lon:NV.last.show[0],lat:NV.last.show[1],acc:20}:await myLocation();repConfirm(b.dataset.rp,{lon:+(+p.lon).toFixed(5),lat:+(+p.lat).toFixed(5),acc:p.acc||0})}
+    catch(e){toast(e.message||'No se pudo obtener tu ubicación');repSheet()}});
+  repList()}
+async function repConfirm(tipo,p){sh.innerHTML=`<h3>${REP_T[tipo]}</h3>
+  <div class="rpw"><b>📍 ¿Dónde?</b><span id="rpW">Buscando la carretera…</span><small>${p.acc?'Precisión del GPS: ±'+p.acc+' m':''}</small></div>
+  <label>Nota (opcional)<input id="rpN" maxlength="140" placeholder="Ej. carril derecho, km 45, sentido a Jalpan"></label>
+  <div class="btns"><button id="rpB">Atrás</button><button class="pri" id="rpS" disabled>Enviar reporte</button></div>`;sheet.classList.add('on');
+  $('#rpB').onclick=repSheet;
+  const w=await rpWhere(p.lat,p.lon);if(!$('#rpW'))return;$('#rpW').textContent=rpWhereTxt(w);$('#rpS').disabled=false;
+  $('#rpS').onclick=async()=>{const bt=$('#rpS');bt.disabled=true;bt.textContent='Enviando…';
+    try{await FS.collection('reportes').add({tipo,nota:$('#rpN').value.trim().slice(0,140),lon:p.lon,lat:p.lat,uid:ME.uid,name:comName(),t:Date.now()});
+      close();toast('Gracias: la banda ya ve tu reporte en '+(w.via||w.lug||'el mapa'));repLoad(true).then(repDraw)}
+    catch(e){toast('No se pudo reportar: '+(e.message||fbErr(e)));bt.disabled=false;bt.textContent='Enviar reporte'}}}
+// reportes activos, el más cercano primero, con su carretera
+async function repList(){const box=$('#rpAct');if(!box)return;box.innerHTML='<p class="lab">Cargando reportes de la banda…</p>';await repLoad(true);
+  let me=null;try{if(P2&&P2.loc)me=[P2.loc.lon,P2.loc.lat]}catch(e){}if(!me&&glMap&&glMap.getCenter){const c=glMap.getCenter();me=[c.lng,c.lat]}
+  const L=REPS.slice().sort((a,b)=>me?kmXY(me,[a.lon,a.lat])-kmXY(me,[b.lon,b.lat]):b.t-a.t).slice(0,12);
+  const draw=()=>{if(!$('#rpAct'))return;$('#rpAct').innerHTML=L.length?`<h4 class="rph">Reportes activos (${REPS.length})</h4><div class="rpl">${L.map(r=>{const w=RPW[rpwKey(r.lat,r.lon)]||{};const h=Math.max(1,Math.round((Date.now()-r.t)/3600e3));
+      return `<button type="button" data-rg="${r.id}"><b>${REP_T[r.tipo]||'⚠️ Reporte'}</b><span>${esc(w.nv?(w.via||'Camino sin nombre'):'Buscando la carretera…')}${w.lug?' · '+esc(w.lug):''}</span><small>${me?Math.round(kmXY(me,[r.lon,r.lat]))+' km · ':''}hace ${h} h · ${esc(r.name||'')}${r.nota?' · «'+esc(r.nota)+'»':''}</small></button>`}).join('')}</div>`:'<p class="lab">Ahorita no hay reportes activos. ¡Buen camino!</p>';
+    $('#rpAct').querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{const r=REPS.find(x=>x.id==b.dataset.rg);if(r)repGo(r)})};
+  draw();await rpwRoads(L);draw()}
+async function repGo(r){close();try{if($('#plan').hidden)document.querySelector('#bnav [data-nv=plan]').click()}catch(e){}try{if(!glOn)$('#glBtn').click();if(typeof p2View=='function')p2View('map',true);else glShow(true)}catch(e){}
+  try{await glEnsure()}catch(e){}if(!glMap)return;await new Promise(r=>setTimeout(r,400));try{glMap.resize()}catch(e){}
+  await repDraw();glMap.flyTo({center:[r.lon,r.lat],zoom:13,offset:[0,90]});const m=REPMK.find(x=>x._rid==r.id);if(m)setTimeout(()=>{try{m.togglePopup()}catch(e){}},900)}
 let REPMK=[];
+function repPopHTML(r){const w=RPW[rpwKey(r.lat,r.lon)]||{};const h=Math.max(1,Math.round((Date.now()-r.t)/3600e3));
+  return `<div class="rpop"><b>${esc(REP_T[r.tipo]||'Reporte')}</b><span>📍 ${esc(w.nv||w.lug!=null?rpWhereTxt(w):'Buscando la carretera…')}</span>${r.nota?`<span>«${esc(r.nota)}»</span>`:''}<small>hace ${h} h · ${esc(r.name||'')}</small>${ME&&(r.uid==ME.uid||isAdmin)?`<button type="button" data-rdel="${r.id}">Quitar reporte</button>`:''}</div>`}
 async function repDraw(){if(!window.maplibregl||!glMap)return;await repLoad();REPMK.forEach(m=>{try{m.remove()}catch(e){}});REPMK=[];
-  for(const r of REPS){const el=document.createElement('div');el.className='repmk';el.textContent=(REP_T[r.tipo]||'⚠️').split(' ')[0];
-    const h=Math.max(1,Math.round((Date.now()-r.t)/3600e3));const pop=new maplibregl.Popup({offset:14,closeButton:false}).setText((REP_T[r.tipo]||'Reporte')+(r.nota?': '+r.nota:'')+' · hace '+h+' h · '+(r.name||''));
-    REPMK.push(new maplibregl.Marker({element:el}).setLngLat([r.lon,r.lat]).setPopup(pop).addTo(glMap))}}
+  for(const r of REPS){const el=document.createElement('div');el.className='repmk';el.textContent=(REP_T[r.tipo]||'⚠️').split(' ')[0];el.title=REP_T[r.tipo]||'Reporte';
+    const pop=new maplibregl.Popup({offset:14,closeButton:false,maxWidth:'260px'}).setHTML(repPopHTML(r));
+    pop.on('open',async()=>{const bind=()=>{const d=pop.getElement()&&pop.getElement().querySelector('[data-rdel]');if(d)d.onclick=async()=>{d.disabled=true;try{await FS.collection('reportes').doc(r.id).delete();pop.remove();toast('Reporte quitado');REPT=0;repDraw()}catch(e){d.disabled=false;toast('No se pudo quitar: '+fbErr(e))}}};
+      bind();const w=RPW[rpwKey(r.lat,r.lon)]||{};if(!w.nv||w.lug==null){await rpWhere(r.lat,r.lon);pop.setHTML(repPopHTML(r));bind()}});
+    const mk=new maplibregl.Marker({element:el}).setLngLat([r.lon,r.lat]).setPopup(pop).addTo(glMap);mk._rid=r.id;REPMK.push(mk)}
+  rpwRoads(REPS)}
 // aviso con voz al acercarte a un reporte mientras navegas
 const REPSAID=new Set();
-function repNear(p){if(!REPS.length)return;for(const r of REPS){if(REPSAID.has(r.id))continue;const d=kmXY(p,[r.lon,r.lat]);if(d<1.2){REPSAID.add(r.id);const t=(REP_T[r.tipo]||'Peligro').replace(/^\S+\s/,'');nvSay('Atención: la banda reporta '+t.toLowerCase()+' adelante.');nvMsg('⚠️ '+t+' reportado a '+(d<.2?'unos metros':Math.round(d*1000)+' m')+(r.nota?': '+r.nota:''))}}}
+function repNear(p){if(!REPS.length)return;for(const r of REPS){if(REPSAID.has(r.id))continue;const d=kmXY(p,[r.lon,r.lat]);if(d<1.2){REPSAID.add(r.id);const t=(REP_T[r.tipo]||'Peligro').replace(/^\S+\s/,'');nvSay('Atención: la banda reporta '+t.toLowerCase()+' adelante.');const w=RPW[rpwKey(r.lat,r.lon)]||{};nvMsg('⚠️ '+t+' reportado a '+(d<.2?'unos metros':Math.round(d*1000)+' m')+(w.via?' en '+w.via:'')+(r.nota?': '+r.nota:''))}}}
 /* ---------- lugares de OpenStreetMap en el mapa detallado y «marcar lugar» con búsqueda ----------
    Los datos vienen de OpenStreetMap (licencia ODbL, capturados por su comunidad) dentro de los mosaicos de OpenFreeMap:
    se muestran con su atribución y no se copian a ningún otro lado. */
@@ -5611,6 +5666,10 @@ body.p2 #gl3d{top:268px!important}
 .gxsteps{margin:10px 0 12px;padding-left:22px;line-height:1.45;font-size:14.5px}.gxsteps li{margin:4px 0}.gxsteps i{color:var(--mut)}
 
 .p2me{width:18px;height:18px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 7px rgba(59,130,246,.25),0 2px 6px rgba(0,0,0,.4)}
+.rpw{display:flex;flex-direction:column;gap:3px;background:var(--card2,#ffffff0d);border-radius:12px;padding:10px 12px;margin:8px 0}.rpw small{opacity:.65}
+.rph{margin:14px 0 6px;font-size:14px}.rpl{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto}.rpl button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:48px}.rpl small,.rpop small{opacity:.65}
+.rpop{display:flex;flex-direction:column;gap:3px;color:#111;font-size:13px}.rpop button{margin-top:6px;font-size:12px;padding:6px 8px;min-height:32px;background:#f1f1f1;color:#b3261e;border:1px solid #ddd;border-radius:8px}
+#mapbox:has(#plcBar) #mxpTg,#mapbox:has(#plcBar) #mxpChips{display:none!important}
 </style>
 </body>
 </html>
