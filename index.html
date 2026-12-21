@@ -2644,7 +2644,7 @@ function navSheet(R,name){
   sh.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;try{localStorage.setItem('motoMX.nav',k)}catch(e){}
     lsSet(EXK,{name:name.replace(/ \(navegada\)$/,''),app:NAVS[k].n,plan:thinSegs(R.segs,.15),t:Date.now()});
     if(k=='osmand'&&isAdmin&&typeof gxSave=='function'&&gxFS()){gxSave(R,true);return}
-    if(k=='osmand'){const x=gpxNav({n:name,segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)});saveFile(safeName(name)+'.gpx',new Blob([x],{type:'application/gpx+xml'}),x).then(ok=>{if(ok)toast('Elige OsmAnd en el menú de compartir. En OsmAnd toca «Importar», luego Navegación › «Seguir pista»')});return}
+    if(k=='osmand'){const x=gpxNav({n:name,segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)});saveFile(safeName(name)+'.gpx',new Blob([x],{type:/iPhone|iPad|iPod/.test(navigator.userAgent)?'application/octet-stream':'application/gpx+xml'}),x).then(ok=>{if(ok)toast('Elige OsmAnd en el menú de compartir. Si no aparece, toca «Guardar en Archivos» y ábrelo desde OsmAnd › Mis lugares › Pistas › Importar')});return}
     const u=navURL(k,R,$('#nHere').checked);const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()});
 }
 function planSheet(id){const p=S.plans[id];if(!p)return;PL.sel=id;PL.res=null;PL.stops=p.stops.map(s=>Object.assign({},s));PL.pc=p.pref&&p.pref.c||'n';PL.pt=p.pref&&p.pref.t||'e';planUI();planDraw();zoomSegs(p.segs);$('#pRes').scrollIntoView({behavior:'smooth',block:'nearest'})}
