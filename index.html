@@ -2644,6 +2644,7 @@ function navSheet(R,name){
   sh.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;try{localStorage.setItem('motoMX.nav',k)}catch(e){}
     lsSet(EXK,{name:name.replace(/ \(navegada\)$/,''),app:NAVS[k].n,plan:thinSegs(R.segs,.15),t:Date.now()});
     if(k=='osmand'&&isAdmin&&typeof gxSave=='function'&&gxFS()){gxSave(R,true);return}
+    if(k=='osmand'&&isAdmin&&typeof gxIOS=='function'&&gxIOS()&&gxCfg().nav){gxIOSRun(R);return}
     if(k=='osmand'){const x=gpxNav({n:name,segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)});saveFile(safeName(name)+'.gpx',new Blob([x],{type:/iPhone|iPad|iPod/.test(navigator.userAgent)?'application/octet-stream':'application/gpx+xml'}),x).then(ok=>{if(ok)toast('Elige OsmAnd en el menú de compartir. Si no aparece, toca «Guardar en Archivos» y ábrelo desde OsmAnd › Mis lugares › Pistas › Importar')});return}
     const u=navURL(k,R,$('#nHere').checked);const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()});
 }
@@ -5004,8 +5005,9 @@ function gxSheet(){if(!isAdmin)return;const c=gxCfg();const ios=gxIOS(),fs=gxFS(
   ${ios?`<ol class="gxsteps"><li>Abre la app <b>Atajos</b> y crea un atajo nuevo llamado <b>${esc(c.sc)}</b>.</li>
     <li>En su información (ⓘ) activa que reciba <b>Texto</b>.</li>
     <li>Agrega la acción <b>Establecer nombre</b>: archivo = <i>Entrada del atajo</i>, nombre = <i>Ruta MMM</i> + <i>Fecha actual</i> + <i>.gpx</i>.</li>
-    <li>Agrega <b>Guardar archivo</b>: desactiva «Preguntar dónde guardar» y elige <b>iCloud Drive › OsmAnd</b>.</li>
-    <li>Opcional: agrega <b>Abrir app › OsmAnd</b> para que se abra al terminar.</li></ol>
+    <li>Agrega <b>Guardar archivo</b>: desactiva «Preguntar dónde guardar» y elige <b>iCloud Drive › OsmAnd</b> (así queda tu respaldo).</li>
+    <li>Agrega <b>Compartir</b> con el archivo de <i>Establecer nombre</i>. Como el atajo crea un archivo <b>.gpx</b> de verdad, en ese menú sí aparece <b>OsmAnd</b>: tócalo y se abre con tu ruta.</li></ol>
+    <label class="vchk" style="margin:6px 0 4px;font-size:15px"><input type="checkbox" id="gxNav" ${c.nav?'checked':''}> Usar este atajo al tocar <b>Navegar con › OsmAnd</b></label>
     <label class="lab" for="gxSc">Nombre de tu atajo</label><input id="gxSc" value="${esc(c.sc)}" autocomplete="off">`
    :fs?`<p class="lab">Elige una vez la carpeta <b>iCloud Drive › OsmAnd</b> de esta computadora. Cuando Chrome pregunte, elige <b>«Permitir en cada visita»</b> para que guarde sin volver a preguntar.</p>
     <button id="gxDir">📁 Elegir carpeta</button><p class="lab" id="gxDirN">Buscando carpeta…</p>`
@@ -5014,6 +5016,7 @@ function gxSheet(){if(!isAdmin)return;const c=gxCfg();const ios=gxIOS(),fs=gxFS(
   ${ios?'<p class="lab">Al trazar, el iPhone abre el atajo un momento y regresa. Si pregunta «¿Abrir en Atajos?», toca Abrir.</p>':''}
   <div class="btns"><button class="pri" id="gxTry" ${plR()?'':'disabled'}>Probar con la ruta actual</button><button id="fC">Cerrar</button></div>`;
   sheet.classList.add('on');$('#fC').onclick=close;
+  if($('#gxNav'))$('#gxNav').onchange=e=>{gxSetCfg({nav:e.target.checked});toast(e.target.checked?'Listo: Navegar con › OsmAnd usará tu atajo':'Navegar con › OsmAnd usará el menú de compartir')};
   $('#gxOn').onchange=e=>{gxSetCfg({on:e.target.checked});toast(e.target.checked?'Listo: cada ruta que traces se guardará para OsmAnd':'GPX automático desactivado')};
   if($('#gxSc'))$('#gxSc').onchange=e=>gxSetCfg({sc:e.target.value.trim()||'MMM a OsmAnd'});
   $('#gxTry').onclick=()=>{const R=plR();if(R)gxSave(R,true)};
