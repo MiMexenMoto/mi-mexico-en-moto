@@ -2644,10 +2644,23 @@ function navSheet(R,name){
   sh.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;try{localStorage.setItem('motoMX.nav',k)}catch(e){}
     lsSet(EXK,{name:name.replace(/ \(navegada\)$/,''),app:NAVS[k].n,plan:thinSegs(R.segs,.15),t:Date.now()});
     if(k=='osmand'&&isAdmin&&typeof gxSave=='function'&&gxFS()){gxSave(R,true);return}
-    if(k=='osmand'&&isAdmin&&typeof gxIOS=='function'&&gxIOS()&&gxCfg().nav){gxIOSRun(R);return}
+    if(k=='osmand'&&/iPhone|iPad|iPod/.test(navigator.userAgent)||k=='osmand'&&navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1){osmSheet(R,name);return}
     if(k=='osmand'){const x=gpxNav({n:name,segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)});saveFile(safeName(name)+'.gpx',new Blob([x],{type:/iPhone|iPad|iPod/.test(navigator.userAgent)?'application/octet-stream':'application/gpx+xml'}),x).then(ok=>{if(ok)toast('Elige OsmAnd en el menú de compartir. Si no aparece, toca «Guardar en Archivos» y ábrelo desde OsmAnd › Mis lugares › Pistas › Importar')});return}
     const u=navURL(k,R,$('#nHere').checked);const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()});
 }
+function osmGPX(R,name){const x=gpxNav({n:name,segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)});saveFile(safeName(name)+'.gpx',new Blob([x],{type:'application/octet-stream'}),x).then(ok=>{if(ok)toast('Toca «Guardar en Archivos». Luego en OsmAnd: Menú › Mis lugares › Pistas › Importar')})}
+function osmSheet(R,name){const st=(R.stops||[]).filter(q=>q&&!q.via);const D=st[st.length-1];
+  const dn=D?stopName(D):'tu destino';
+  sh.innerHTML=`<h3>Navegar con OsmAnd</h3><span class="lab">${esc(name)}</span>
+  <div class="navl" style="margin-top:10px">
+  <button id="oDst"><b>📍 Ir a ${esc(dn)} en OsmAnd</b><span>Abre OsmAnd directo en tu destino. Toca «Cómo llegar» y OsmAnd traza la ruta con tu perfil de moto. Funciona sin internet con tus mapas descargados.</span></button>
+  <button id="oGpx"><b>🧭 Llevar la ruta completa (GPX)</b><span>Para seguir exactamente este trazo, con tus cambios y paradas. Guárdalo en Archivos y lo importas en OsmAnd.</span></button>
+  </div><div class="btns"><button id="fC">Cerrar</button></div>`;
+  sheet.classList.add('on');$('#fC').onclick=close;
+  $('#oDst').onclick=()=>{if(!D){toast('No encontré el destino');return}close();
+    const u='https://osmand.net/go?lat='+(+D.lat).toFixed(6)+'&lon='+(+D.lon).toFixed(6)+'&z=15';
+    const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+  $('#oGpx').onclick=()=>{close();osmGPX(R,name)}}
 function planSheet(id){const p=S.plans[id];if(!p)return;PL.sel=id;PL.res=null;PL.stops=p.stops.map(s=>Object.assign({},s));PL.pc=p.pref&&p.pref.c||'n';PL.pt=p.pref&&p.pref.t||'e';planUI();planDraw();zoomSegs(p.segs);$('#pRes').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function planDraw(){
   const R=PL.open?(PL.sel?S.plans[PL.sel]:PL.res):null;if(glMap)try{glDraw(R)}catch(e){}
