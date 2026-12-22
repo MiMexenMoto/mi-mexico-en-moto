@@ -1484,7 +1484,8 @@ function parseGPX(txt,fname){
   const wpts=kids(x,'wpt').map(w=>{const p=pt(w);return p&&{lon:p[0],lat:p[1],n:kid(w,'name')||'Punto'}}).filter(Boolean);
   const meta=x.getElementsByTagNameNS('*','metadata')[0];
   let name=(meta&&kid(meta,'name'))||(kids(x,'trk')[0]&&kid(kids(x,'trk')[0],'name'))||fname.replace(/\.gpx$/i,'');
-  return {name,segs,wpts,date:firstTime?firstTime.slice(0,10):'',t0:firstTime};
+  const cr=(x.documentElement&&x.documentElement.getAttribute('creator'))||'';
+  return {name,segs,wpts,date:firstTime?firstTime.slice(0,10):'',t0:firstTime,osm:/osmand/i.test(cr)||/^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}/.test(fname)};
 }
 function prepSegs(raw){
   // km con todos los puntos; trazo simplificado (máx. ~5000 puntos por ruta)
@@ -1501,6 +1502,7 @@ async function importFiles1(files){
   for(const f of files){
     try{const g=parseGPX(await f.text(),f.name);
       if(!g.segs.length){toast(f.name+': no trae tracks ni rutas');continue}
+      if(Object.values(S.routes||{}).some(r=>r&&r.file==f.name&&(r.d||'')==g.date)){toast('Ya tenías importada '+f.name+' en tu bitácora');continue}
       const gs=gpxStats(g.segs.flatMap(s=>s.pts));
       let raw=g.segs,cov=null;
       if(raw.some(s=>s.guess))raw.forEach(s=>s.t=s.guess||'libre');
@@ -1514,7 +1516,9 @@ async function importFiles1(files){
       // puntos guardados en el archivo (gasolineras, hoteles…) que coinciden con una localidad
       for(const w of g.wpts){const l=LOC.find(l=>kmXY([w.lon,w.lat],[l.lon,l.lat])<radius(l)&&!dt.pass.includes(l));if(l&&!dt.pass.some(p=>p.n==l.n))dt.pass.push(Object.assign({},l,{at:1e8}))}
       const lk=linkPlaces(id,dt.pass,g.date);
-      write('routes',id,{n:g.name,d:g.date,o:'',segs,st,src:'gpx',file:f.name,stats:gs.stats,prof:gs.prof,auto:cov!=null?Math.round(cov*100):null,ini:dt.ini?{n:dt.ini.n,k:dt.ini.k}:null,fin:dt.fin?{n:dt.fin.n,k:dt.fin.k}:null,pl:lk.ids});
+      const looksFile=/^(\d{4}-\d{2}-\d{2}[ _T]?[\d-:]*|track|pista|rec\w*|\d+)$/i.test(String(g.name).trim());
+      if(looksFile&&dt.ini&&dt.fin)g.name=dt.ini.n==dt.fin.n?'Rodada por '+dt.ini.n:dt.ini.n+' → '+dt.fin.n;
+      write('routes',id,{n:g.name,d:g.date,o:'',segs,st,src:g.osm?'osmand':'gpx',file:f.name,stats:gs.stats,prof:gs.prof,auto:cov!=null?Math.round(cov*100):null,ini:dt.ini?{n:dt.ini.n,k:dt.ini.k}:null,fin:dt.fin?{n:dt.fin.n,k:dt.fin.k}:null,pl:lk.ids});
       const newSt=markStates(st.concat(dt.pass.map(l=>l.s).filter(Boolean)).filter((c,i,a)=>ST[c]&&a.indexOf(c)==i));
       added.push({id,newSt,g,segs,lk});wishDone();
     }catch(e){toast(f.name+': '+e.message)}
@@ -1838,7 +1842,12 @@ const iniFin=r=>(r.ini||r.fin)?`${esc(r.ini?r.ini.n:'?')} → ${esc(r.fin?r.fin.
 function importSheet(rid,wpts,nSt,undo,ach){
   const r=S.routes[rid];if(!r)return;const sg=segsOf(r);
   const ps=(r.pl||[]).map(i=>[i,S.places[i]]).filter(x=>x[1]);
-  sh.innerHTML=`<h3>Ruta importada</h3>${achHTML(ach)}<span class="lab">${fmt(kmR(r))} km · ${sg.length} tramo(s) · ${(r.st||[]).length} estado(s)${nSt?' ('+nSt+' nuevo(s))':''}</span>
+  const rs=r.stats||{};const rec=r.src=='osmand'||!!rs.tTot;const kmT=k=>sg.filter(x=>x.t==k).reduce((a,x)=>a+(x.km||0),0);const KT=kmR(r)||1;
+  const hhmm=t=>new Date(t).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});
+  const recH=rec?`<div class="rdst"><div><b>${rs.tMov?hm(rs.tMov).replace(' min',''):'—'}</b><small>en movimiento</small></div><div><b>${fmt(kmR(r))}</b><small>km</small></div><div><b>${nSt?'+'+nSt:(r.st||[]).length}</b><small>${nSt?'estado(s) nuevo(s)':'estado(s)'}</small></div></div>
+    <div class="rdbar">${['cuota','libre','terra'].map(k=>`<b style="width:${kmT(k)/KT*100}%;background:${RT[k].c}"></b>`).join('')}</div>
+    <p class="lab" style="margin:4px 0 0">${['cuota','libre','terra'].map(k=>RT[k].l+' '+fmt(kmT(k))+' km').join(' · ')}${rs.vAvg?' · prom. '+Math.round(rs.vAvg)+' km/h':''}${rs.vMax?' · máx. '+rs.vMax+' km/h':''}</p>`:'';
+  sh.innerHTML=`<h3>${r.src=='osmand'?'Rodada importada de OsmAnd 🏍️':rec?'Rodada importada 🏍️':'Ruta importada'}</h3>${achHTML(ach)}<span class="lab">${rec&&rs.t0?esc(new Date(rs.t0).toLocaleDateString('es-MX',{day:'numeric',month:'long'}))+' · '+hhmm(rs.t0)+(rs.tTot?' a '+hhmm(Date.parse(rs.t0)+rs.tTot*1000):'')+' · trazo real del GPS':`${fmt(kmR(r))} km · ${sg.length} tramo(s) · ${(r.st||[]).length} estado(s)${nSt?' ('+nSt+' nuevo(s))':''}`}</span>${recH}
   ${r.auto!=null?`<p class="lab" style="margin:6px 0 0">Tipo de camino detectado con OpenStreetMap: ${r.auto}% de la ruta coincide con caminos conocidos. Revisa los tramos y corrige si hace falta.</p>`:''}
   <label>Nombre<input id="fN" value="${esc(r.n)}"></label>
   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><label>Inicio<input id="fI" value="${esc(r.ini?r.ini.n:'')}"></label><label>Destino<input id="fF" value="${esc(r.fin?r.fin.n:'')}"></label></div>
@@ -2925,7 +2934,7 @@ function glShow(on){const box=$('#mapbox');const want=on&&glOn;box.classList.tog
     sh.innerHTML=`<h3>¿Qué quieres agregar?</h3><div class="plusm">
       <button type="button" data-pa="rep"><span>⚠️</span><b>Reportar en la carretera</b><small>Derrumbe, bache, neblina, retén… dura 48 horas</small></button>
       <button type="button" data-pa="sos" class="pasos"><span>SOS</span><b>Emergencia</b><small>Números, tu ubicación, tu ficha y tu QR para el casco</small></button>
-      <button type="button" data-pa="gpx"><span>GPX</span><b>Subir GPX</b><small>Agrega una rodada a tu bitácora</small></button>
+      <button type="button" data-pa="gpx"><span>GPX</span><b>Importar rodada</b><small>La que grabó OsmAnd u otro GPX</small></button>
       <button type="button" data-pa="lugar"><span>PIN</span><b>Marcar lugar</b><small>Un pueblo o lugar que visitaste</small></button>
       <button type="button" data-pa="camp"><span>CMP</span><b>Registrar acampada</b><small>Toca en el mapa dónde pasaste la noche</small></button>
       <button type="button" data-pa="selfie"><span>FOTO</span><b>Selfie con las letras</b><small>Del Pueblo Mágico donde estás</small></button>
@@ -5165,6 +5174,32 @@ document.addEventListener('paste',e=>{const t=e.target;if(!t||!t.matches||!t.mat
   if(c){setStop(i,{n:name||coordTxt(c.lat,c.lon),lat:+c.lat.toFixed(6),lon:+c.lon.toFixed(6)},'Lugar de Google Maps');return}
   const q=txt.slice(0,2).join(', ');if(!q){toast('Ese enlace no trae el nombre del lugar: comparte el lugar desde Google Maps con «Compartir» o pega sus coordenadas');return}
   t.value=q;t.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(()=>p2Enter(t),50)},true);
+/* ---------- rodadas grabadas por OsmAnd ---------- */
+const RDK='mmm.rdhoy',OSMK='mmm.osmok';
+const isIOSd=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
+function osmGuide(){const ios=isIOSd();
+  sh.innerHTML=`<h3>🎥 Que tus rodadas se graben solas</h3><p class="lab">Se hace una sola vez. OsmAnd graba tu recorrido en segundo plano, aunque navegues con Google Maps o Waze o bloquees el teléfono.</p>
+  <ol class="osmg">
+  <li><b>Activa la grabación de viaje</b><span>En OsmAnd: Menú › Complementos (Plugins) › «Grabación de viaje» y enciéndelo.</span></li>
+  <li><b>Que grabe sola al navegar</b><span>En los ajustes de Grabación de viaje, activa la grabación automática durante la navegación. Si vas a navegar con otra app, toca ⏺ en OsmAnd al salir.</span></li>
+  <li><b>Intervalo de 5 segundos</b><span>Buen trazo sin gastar mucha batería.</span></li>
+  <li><b>Al llegar</b><span>En OsmAnd detén o guarda la grabación. Luego aquí: Bitácora › «Importar rodada» (o ＋ › Importar rodada) y eliges el archivo de hoy.</span></li></ol>
+  <p class="lab">💡 ${ios?'El archivo suele estar en Archivos › En mi iPhone › OsmAnd Maps (carpeta de pistas). Si no lo ves, en OsmAnd: Mis lugares › Pistas › compartir › «Guardar en Archivos».':'En OsmAnd: Mis lugares › Pistas › compartir, y guarda el archivo .gpx donde lo encuentres.'}</p>
+  <div class="btns">${ios?'<button id="ogO">Abrir OsmAnd</button>':''}<button class="pri" id="ogK">Ya lo configuré</button><button id="ogX">Cerrar</button></div>`;
+  sheet.classList.add('on');$('#ogX').onclick=close;$('#ogK').onclick=()=>{try{localStorage.setItem(OSMK,'1')}catch(e){}close();rdCard();toast('Listo: al llegar, importa tu rodada desde la Bitácora')};
+  if($('#ogO'))$('#ogO').onclick=()=>{location.href='osmandmaps://'}}
+function rdCard(){const top=$('#bmTop');if(!top)return;let c=$('#rdHoy');
+  let hide=false;try{hide=localStorage.getItem(RDK)==today()}catch(e){}
+  if(!hide)hide=Object.values(S.routes||{}).some(r=>r&&r.d==today());
+  if(hide){if(c)c.remove();return}
+  let ok=false;try{ok=localStorage.getItem(OSMK)=='1'}catch(e){}
+  const h=`<div class="rdi"><span aria-hidden="true">🏍️</span><div><b>¿Rodaste hoy?</b><small>Trae la rodada que grabó OsmAnd y queda en tu bitácora con km, tipo de camino y pueblos.</small></div><button type="button" class="rdx" aria-label="Ocultar por hoy">✕</button></div>
+    <button type="button" class="pri rdgo">📥 Importar rodada de OsmAnd</button><button type="button" class="rdhow">${ok?'Cómo hacer que OsmAnd grabe solo':'Primero: haz que OsmAnd grabe tus rodadas solo ›'}</button>`;
+  if(!c){top.insertAdjacentHTML('beforebegin','<div id="rdHoy"></div>');c=$('#rdHoy')}c.innerHTML=h;
+  c.querySelector('.rdgo').onclick=()=>$('#gpxIn').click();c.querySelector('.rdhow').onclick=osmGuide;
+  c.querySelector('.rdx').onclick=()=>{try{localStorage.setItem(RDK,today())}catch(e){}c.remove()}}
+{const _bc=bmCards;bmCards=function(){const r=_bc.apply(this,arguments);try{rdCard()}catch(e){}return r}}
+{const _as=acctSheet;acctSheet=function(){const r=_as.apply(this,arguments);try{if(!$('#aOsg')){const b=$('#aGx')||$('#aAdm')||$('#aPw');if(b){b.insertAdjacentHTML('afterend','<button id="aOsg">🎥 Grabar rodadas con OsmAnd</button>');$('#aOsg').onclick=osmGuide}}}catch(e){}return r}}
 /* ---------- arranque ---------- */
 setMode('rutas');
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem('motoMX.guia')}catch(e){}if(!seen&&!Object.keys(S.routes).length&&!sheet.classList.contains('on'))guideSheet(0)},1500);
@@ -5670,6 +5705,12 @@ body.p2 #gl3d{top:268px!important}
 .rph{margin:14px 0 6px;font-size:14px}.rpl{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto}.rpl button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:48px}.rpl small,.rpop small{opacity:.65}
 .rpop{display:flex;flex-direction:column;gap:3px;color:#111;font-size:13px}.rpop button{margin-top:6px;font-size:12px;padding:6px 8px;min-height:32px;background:#f1f1f1;color:#b3261e;border:1px solid #ddd;border-radius:8px}
 #mapbox:has(#plcBar) #mxpTg,#mapbox:has(#plcBar) #mxpChips{display:none!important}
+#rdHoy{margin:0 0 12px;padding:14px;border-radius:18px;background:linear-gradient(135deg,rgba(255,122,26,.2),rgba(255,198,26,.1));border:1px solid #ff7a1a;display:flex;flex-direction:column;gap:10px}
+#rdHoy .rdi{display:flex;gap:12px;align-items:flex-start}#rdHoy .rdi>span{font-size:30px}#rdHoy .rdi>div{flex:1;display:flex;flex-direction:column;gap:2px}#rdHoy .rdi b{font-size:17px}#rdHoy small{opacity:.85}
+#rdHoy .rdx{min-width:36px;min-height:36px;padding:0;background:transparent;border:0;opacity:.7}#rdHoy .rdgo{min-height:48px;font-weight:700}#rdHoy .rdhow{background:transparent;border:0;text-decoration:underline;font-size:13.5px;min-height:36px}
+.rdst{display:flex;margin:12px 0 8px}.rdst>div{flex:1;text-align:center;display:flex;flex-direction:column}.rdst b{font-size:26px;line-height:1.1}.rdst small{opacity:.7;font-size:12px}
+.rdbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#2b2e30}.rdbar b{display:block;height:100%}
+.osmg{padding-left:22px;margin:10px 0}.osmg li{margin:0 0 10px}.osmg li b{display:block}.osmg li span{opacity:.8;font-size:14px}
 </style>
 </body>
 </html>

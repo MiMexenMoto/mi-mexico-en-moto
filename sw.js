@@ -1,6 +1,6 @@
 // Mi México en moto: funciona sin señal guardando en el teléfono los archivos de la app.
 // Al publicar una versión nueva, sube el número de VERSION para que todos la reciban.
-const VERSION = 'mmm-v61';
+const VERSION = 'mmm-v62';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'd3.min.js', 'mexico.json',
   'casetas.json', 'gasolina.json', 'places.txt', 'pm-info.json',
