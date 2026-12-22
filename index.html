@@ -1900,7 +1900,7 @@ function routeSheet(id){
   bindFotos('routes',id,()=>routeSheet(id));
   $('#fP').onclick=()=>{close();window.scrollTo({top:0,behavior:'smooth'});playRoute(id)};
   $('#fPub').onclick=()=>pubSheet(id);
-  $('#fG').onclick=()=>{const x=gpxOf(S.routes[id]);saveFile(safeName(r.n)+'.gpx',new Blob([x],{type:'application/gpx+xml'}),x)};
+  $('#fG').onclick=()=>{const x=gpxOf(S.routes[id]);osmSave(safeName(r.n)+'.gpx',x)};
   $('#gEst').onclick=()=>{const c=CFG();$('#gGas').value=Math.round(kmR(r)/c.rend*c.lit);$('#gCas').value=Math.round(calcTolls(r).total)};
   $('#fC').onclick=close;
   $('#fS').onclick=()=>{const prev=S.routes[id];write('routes',id,Object.assign({},prev,{n:$('#fN').value.trim()||prev.n,d:$('#fD').value,o:$('#fO').value.trim(),g:readGastos(),mo:($('#fMo')?$('#fMo').value.trim().slice(0,60):prev.mo)||null}));close();toast('Ruta actualizada',()=>write('routes',id,prev))};
@@ -2641,7 +2641,7 @@ function planResult(){
   $('#pNav').onclick=()=>navSheet(R.navStops?Object.assign({},R,{stops:R.navStops}):R,name);
   if($('#pDone'))$('#pDone').onclick=()=>rideSave({name,plan:R.segs,arrived:true});
   if($('#pGrp'))$('#pGrp').onclick=()=>rodForm(R,name);
-  $('#pGpx').onclick=()=>{const x=gpxOf({n:name,segs:R.segs});saveFile(safeName(name)+'.gpx',new Blob([x],{type:'application/gpx+xml'}),x)};
+  $('#pGpx').onclick=()=>{const x=gpxOf({n:name,segs:R.segs});osmSave(safeName(name)+'.gpx',x)};
   e.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{PL.res=PL.alts[+b.dataset.alt];try{if(PL.res.opt)localStorage.setItem('mmm.ropt',PL.res.opt)}catch(er){}planResult();planDraw();if(glMap)glFit(PL.res.segs)});
   e.querySelectorAll('[data-man]').forEach(b=>b.onclick=()=>{const m=R.man[+b.dataset.man];if(glMap&&$('#mapbox').classList.contains('glon')&&m.p){glMap.flyTo({center:m.p,zoom:15.5,duration:700});$('#mapbox').scrollIntoView({behavior:'smooth',block:'start'})}});
   poisAlong(R.segs).then(list=>{const box=$('#pPoi');if(!box)return;glPois(list);const cats=[...new Set(list.map(p=>p.c))];let f='';
@@ -2696,10 +2696,10 @@ function navSheet(R,name){
     lsSet(EXK,{name:name.replace(/ \(navegada\)$/,''),app:NAVS[k].n,plan:thinSegs(R.segs,.15),t:Date.now()});
     if(k=='osmand'&&isAdmin&&typeof gxSave=='function'&&gxFS()){gxSave(R,true);return}
     if(k=='osmand'&&/iPhone|iPad|iPod/.test(navigator.userAgent)||k=='osmand'&&navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1){osmSheet(R,name);return}
-    if(k=='osmand'){const x=gpxNav({n:name,segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)});saveFile(safeName(name)+'.gpx',new Blob([x],{type:/iPhone|iPad|iPod/.test(navigator.userAgent)?'application/octet-stream':'application/gpx+xml'}),x).then(ok=>{if(ok)toast('Elige OsmAnd en el menú de compartir. Si no aparece, toca «Guardar en Archivos» y ábrelo desde OsmAnd › Mis lugares › Pistas › Importar')});return}
+    if(k=='osmand'){const x=gpxNav({n:name,segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)});osmSave(safeName(name)+'.gpx',x);return}
     const u=navURL(k,R,$('#nHere').checked);const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()});
 }
-function osmGPX(R,name){const x=gpxNav({n:name,segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)});saveFile(safeName(name)+'.gpx',new Blob([x],{type:'application/octet-stream'}),x).then(ok=>{if(ok)toast('Toca «Guardar en Archivos». Luego en OsmAnd: Menú › Mis lugares › Pistas › Importar')})}
+function osmGPX(R,name){const x=gpxNav({n:name,segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)});osmSave(safeName(name)+'.gpx',x).then(ok=>{if(ok)setTimeout(()=>toast('Luego en OsmAnd: Menú › Mis lugares › Pistas › Importar'),2500)})}
 function osmSheet(R,name){const st=(R.stops||[]).filter(q=>q&&!q.via);const D=st[st.length-1];
   const dn=D?stopName(D):'tu destino';
   sh.innerHTML=`<h3>Navegar con OsmAnd</h3><span class="lab">${esc(name)}</span>
@@ -5121,7 +5121,7 @@ async function gxSave(R,gesture){if(!isAdmin||!R||!R.segs)return false;
     if(r=='perm')gxToast('Falta permiso para guardar el GPX en tu carpeta de OsmAnd',()=>gxSave(R,true),'Guardar');
     else if(r=='nodir')gxToast('Elige primero la carpeta iCloud Drive › OsmAnd',()=>gxSheet(),'Elegir');
     else toast('No pude guardar el GPX en la carpeta');return false}
-  const x=gpxNav({n:gxTitle(R),segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)});return saveFile(gxName(R),new Blob([x],{type:'application/gpx+xml'}),x)}
+  const x=gpxNav({n:gxTitle(R),segs:R.segs,stops:(R.stops||[]).filter(q=>q&&!q.via)});return gesture?osmSave(gxName(R),x):false}
 function gxSheet(){if(!isAdmin)return;const c=gxCfg();const ios=gxIOS(),fs=gxFS();
   sh.innerHTML=`<h3>GPX directo a OsmAnd</h3><span class="lab">Solo en tu cuenta de administrador. Cada ruta que traces se guarda como GPX en <b>iCloud Drive › OsmAnd</b>.</span>
   ${ios?`<ol class="gxsteps"><li>Abre la app <b>Atajos</b> y crea un atajo nuevo llamado <b>${esc(c.sc)}</b>.</li>
@@ -5174,6 +5174,28 @@ document.addEventListener('paste',e=>{const t=e.target;if(!t||!t.matches||!t.mat
   if(c){setStop(i,{n:name||coordTxt(c.lat,c.lon),lat:+c.lat.toFixed(6),lon:+c.lon.toFixed(6)},'Lugar de Google Maps');return}
   const q=txt.slice(0,2).join(', ');if(!q){toast('Ese enlace no trae el nombre del lugar: comparte el lugar desde Google Maps con «Compartir» o pega sus coordenadas');return}
   t.value=q;t.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(()=>p2Enter(t),50)},true);
+/* ---------- archivos para OsmAnd: siempre a iCloud Drive › OsmAnd ---------- */
+const OSMD='mmm.osmdir';
+async function osmDir(gesture){if(!gxFS())return null;let h=await gxGetH();
+  if(!h){if(!gesture)return null;try{h=await window.showDirectoryPicker({id:'osmand',mode:'readwrite',startIn:'documents'})}catch(e){return null}
+    try{await gxPutH(h)}catch(e){console.warn(e)}if(!/osmand/i.test(h.name))toast('Elegiste «'+h.name+'». Lo ideal es iCloud Drive › OsmAnd; puedes cambiarla en Mi cuenta')}
+  let p=await h.queryPermission({mode:'readwrite'});if(p!='granted'){if(!gesture)return null;p=await h.requestPermission({mode:'readwrite'});if(p!='granted')return null}return h}
+async function osmSave(name,x){name=/\.gpx$/i.test(name)?name:name+'.gpx';
+  if(gxFS()){const h=await osmDir(true);
+    if(h){try{const fh=await h.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(x);await w.close();toast('GPX guardado en '+h.name+' › '+name);return true}catch(e){console.warn(e)}}
+    toast('No se guardó en la carpeta de OsmAnd; se descarga normal');return saveFile(name,new Blob([x],{type:'application/gpx+xml'}),x)}
+  if(gxIOS()){const go=async()=>{const ok=await saveFile(name,new Blob([x],{type:'application/octet-stream'}),x);if(ok)toast('Toca «Guardar en Archivos» › iCloud Drive › OsmAnd');return ok};
+    let seen=false;try{seen=localStorage.getItem(OSMD)=='1'}catch(e){}
+    if(seen)return go();
+    sh.innerHTML=`<h3>📁 Tus GPX en iCloud Drive › OsmAnd</h3><p class="lab">En el menú que se abre toca <b>«Guardar en Archivos»</b>, entra a <b>iCloud Drive</b> y elige (o crea) la carpeta <b>OsmAnd</b>. El iPhone recuerda esa carpeta para las siguientes veces.</p>
+      <div class="btns"><button class="pri" id="odG">Entendido</button><button id="odX">Cancelar</button></div>`;sheet.classList.add('on');
+    return new Promise(res=>{$('#odX').onclick=()=>{close();res(false)};$('#odG').onclick=async()=>{try{localStorage.setItem(OSMD,'1')}catch(e){}close();res(await go())}})}
+  const ok=await saveFile(name,new Blob([x],{type:'application/gpx+xml'}),x);if(ok)toast('Descargado: muévelo a iCloud Drive › OsmAnd (o pon esa carpeta como destino de descargas)');return ok}
+window.__osmSave=(n,x)=>osmSave(n,x);
+function osmDirSheet(){sh.innerHTML=`<h3>📁 Carpeta de OsmAnd</h3><p class="lab">${gxFS()?'Los GPX que haga la app se guardan directo en la carpeta que elijas. Elige <b>iCloud Drive › OsmAnd</b>.':gxIOS()?'En el iPhone, al guardar eliges «Guardar en Archivos › iCloud Drive › OsmAnd» y queda recordada.':'Este navegador no deja elegir carpeta: los GPX se descargan y los mueves a iCloud Drive › OsmAnd. En Chrome o Edge sí se guardan directo.'}</p>
+  <div class="btns">${gxFS()?'<button class="pri" id="odC">Elegir carpeta</button>':''}<button id="odX">Cerrar</button></div>`;sheet.classList.add('on');$('#odX').onclick=close;
+  if($('#odC'))$('#odC').onclick=async()=>{try{const h=await window.showDirectoryPicker({id:'osmand',mode:'readwrite',startIn:'documents'});await gxPutH(h);close();toast('Listo: los GPX irán a '+h.name)}catch(e){}}}
+{const _as=acctSheet;acctSheet=function(){const r=_as.apply(this,arguments);try{if(!$('#aOsd')){const b=$('#aOsg')||$('#aGx')||$('#aAdm')||$('#aPw');if(b){b.insertAdjacentHTML('afterend','<button id="aOsd">📁 Carpeta de OsmAnd (iCloud Drive)</button>');$('#aOsd').onclick=osmDirSheet}}}catch(e){}return r}}
 /* ---------- rodadas grabadas por OsmAnd ---------- */
 const RDK='mmm.rdhoy',OSMK='mmm.osmok';
 const isIOSd=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
