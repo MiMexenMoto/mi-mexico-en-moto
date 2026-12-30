@@ -2865,7 +2865,7 @@ function glLoad(){if(glReady)return glReady;glReady=new Promise((ok,ko)=>{const 
   const s=document.createElement('script');s.src=SRV.glJs;s.onload=()=>window.maplibregl?ok(window.maplibregl):ko(new Error('mapa'));s.onerror=()=>{glReady=null;ko(new Error('Sin conexión para el mapa detallado'))};document.head.appendChild(s)});return glReady}
 async function glEnsure(){
   if(glMap)return glMap;const ml=await glLoad();
-  glMap=new ml.Map({container:'gl',style:SRV.style,center:[-101.5,23.4],zoom:3.9,attributionControl:{compact:true},cooperativeGestures:false});
+  glMap=new ml.Map({container:'gl',style:SRV.style,center:[-101.5,23.4],zoom:3.9,attributionControl:{compact:true},cooperativeGestures:false,pixelRatio:Math.min(window.devicePixelRatio||1,2),fadeDuration:0,refreshExpiredTiles:false,maxTileCacheSize:300});
   glMap.addControl(new ml.NavigationControl({showCompass:true,visualizePitch:true}),'top-right');
   glMap.addControl(new ml.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true}),'top-right');
   glMap.addControl(new ml.ScaleControl({unit:'metric'}),'bottom-left');
@@ -4890,7 +4890,7 @@ function p2Sync(){const on=p2On(),b=document.body,was=b.classList.contains('p2')
 /* alturas del panel en el teléfono */
 function p2H(k){const vh=window.innerHeight,card=(document.querySelector('#pStops')||{}).getBoundingClientRect?$('#pStops').getBoundingClientRect().bottom:120;
   return k=='min'?Math.min(190,vh*.26):k=='full'?Math.max(300,vh-70-card-12):Math.round(vh*.38)}
-function p2Snap(k,quiet){P2.snap=k;const pl=$('#plan');if(!pl)return;if(p2Desk()){pl.style.height='';document.documentElement.style.setProperty('--p2h','0px');return}
+function p2Snap(k,quiet){P2.snap=k;document.body.classList.toggle('p5full',k=='full');const pl=$('#plan');if(!pl)return;if(p2Desk()){pl.style.height='';document.documentElement.style.setProperty('--p2h','0px');return}
   const h=p2H(k);pl.style.height=h+'px';document.documentElement.style.setProperty('--p2h',h+'px');if(!quiet)setTimeout(p2Fit,280)}
 function p2Fit(){try{const R=plR&&plR();if(R&&glMap&&$('#mapbox').classList.contains('glon'))glFit(R.segs)}catch(e){}}
 function p2Pad(){const card=$('#pStops');const top=card?card.getBoundingClientRect().bottom+14:90;
@@ -5239,11 +5239,13 @@ function p5Name(lon,lat){return (online()&&typeof photonReverse=='function'?phot
 function p5Card(){const box=$('#plan');let c=$('#p5c');if(!p5On()||!box){if(c)c.remove();return}
   if(!c){box.insertAdjacentHTML('afterbegin','<div id="p5c"></div>');c=$('#p5c')}else if(c.parentNode!==box||box.firstElementChild!==c)box.prepend(c);
   const st=PL.stops,n=st.length;const row=i=>{const s=st[i];return `<div class="p5r" data-i="${i}">${n>2&&P5.exp?'<span class="p5dg" aria-label="Arrastra para cambiar el orden">⠿</span>':''}<button type="button" class="p5b" data-p5="${i}"><span class="p5l p5l${i==0?'a':i==n-1?'b':'s'}">${p5Ltr(i)}</span><span class="p5t"><small>${p5Lab(i)}</small><b class="${s?'':'ph'}">${s?esc(stopName(s)):i==0?'Mi ubicación':i==n-1?'¿A dónde rodamos?':'Elegir parada'}</b></span></button>${n>2&&P5.exp?`<button type="button" class="p5x" data-p5x="${i}" aria-label="Quitar ${p5Lab(i)}">✕</button>`:''}</div>`};
-  let rows;
+  let rows;const compact=!!(PL.res||PL.sel)&&!P5.open&&!P5.exp&&st[0]&&st[n-1];c.classList.toggle('cmp',!!compact);
+  if(compact){c.innerHTML=`<button type="button" id="p5open" class="p5cmp" aria-label="Cambiar origen, destino o paradas"><span class="p5l p5la">A</span><b>${esc(stopName(st[0]))}</b><span class="p5ar">→</span>${n>2?`<em>${n-2} parada${n>3?'s':''} →</em>`:''}<span class="p5l p5lb">B</span><b>${esc(stopName(st[n-1]))}</b><span class="p5ed">✎</span></button>`;
+    $('#p5open').onclick=()=>{P5.open=true;p5Card()};p5Hint();setTimeout(p2C,30);return}
   if(n>2&&!P5.exp)rows=`<button type="button" class="p5col" id="p5col"><span class="p5l p5la">A</span><span class="p5t"><small>${n-2} parada${n>3?'s':''} · toca para ver y ordenar</small><b>${esc(st[0]?stopName(st[0]):'Mi ubicación')} → <em>${n-2} parada${n>3?'s':''}</em> → ${esc(st[n-1]?stopName(st[n-1]):'¿A dónde?')}</b></span><span class="p5cv">▾</span></button>`;
   else rows=st.map((s,i)=>row(i)).join('')+(n>2?`<div class="p5ex"><button type="button" id="p5add2">＋ Agregar parada</button><button type="button" class="pri" id="p5ok">Listo</button></div><p class="p5hl">Arrastra ⠿ para ordenar · ✕ para quitar</p>`:'');
   const noRoute=!PL.res&&!PL.sel;
-  c.innerHTML=`<div class="p5main"><div class="p5rows">${rows}</div><div class="p5side"><button type="button" id="p5rev" aria-label="Intercambiar Desde y Hasta" title="Intercambiar">⇅</button><button type="button" id="p5add" aria-label="Agregar parada" title="Agregar parada">＋</button></div></div>
+  c.innerHTML=`<div class="p5main"><div class="p5rows">${rows}</div><div class="p5side">${(PL.res||PL.sel)?'<button type="button" id="p5fold" aria-label="Plegar" title="Plegar">▴</button>':''}<button type="button" id="p5rev" aria-label="Intercambiar Desde y Hasta" title="Intercambiar">⇅</button><button type="button" id="p5add" aria-label="Agregar parada" title="Agregar parada">＋</button></div></div>
    <div class="p5chips">${noRoute?`<button type="button" data-p5c="casa">🏠 ${FAVS().casa?'Casa':'Guardar casa'}</button><button type="button" data-p5c="fav">★ Favoritos</button><button type="button" data-p5c="rec">🕘 Recientes</button><button type="button" data-p5c="pm">✨ PM cerca</button>`:''}${st.some(Boolean)?'<button type="button" data-p5c="clr">🧹 Limpiar</button>':''}<button type="button" data-p5c="menu">⋯ Más</button></div>`;
   c.querySelectorAll('[data-p5]').forEach(b=>b.onclick=()=>p5Search(+b.dataset.p5));
   c.querySelectorAll('[data-p5x]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p5x;const old=p5Snap();st.splice(i,1);if(st.length<3)P5.exp=false;p5Reset();planUI();planDraw();try{p2Auto()}catch(e){}toast('Quitaste '+(old[i]?stopName(old[i]):'la parada'),()=>p5Restore(old))});
@@ -5251,6 +5253,7 @@ function p5Card(){const box=$('#plan');let c=$('#p5c');if(!p5On()||!box){if(c)c.
   if($('#p5ok'))$('#p5ok').onclick=()=>{P5.exp=false;p5Card();p2C()};
   if($('#p5add2'))$('#p5add2').onclick=()=>p5AddStop();
   $('#p5add').onclick=()=>p5AddStop();
+  if($('#p5fold'))$('#p5fold').onclick=()=>{P5.open=false;P5.exp=false;p5Card()};
   $('#p5rev').onclick=()=>{if(!st.some(Boolean))return;const old=p5Snap();if(!st[0]&&P2.loc)st[0]=Object.assign({},P2.loc);st.reverse();p5Reset();planUI();planDraw();try{p2Auto()}catch(e){}toast('Intercambiaste Desde y Hasta',()=>p5Restore(old))};
   c.querySelectorAll('[data-p5c]').forEach(b=>b.onclick=()=>{const k=b.dataset.p5c;
     if(k=='casa'){const h=FAVS().casa;if(!h){favSheet();return}p5Set(st[n-1]?0:n-1,h,'Casa como '+(st[n-1]?'salida':'destino'))}
@@ -5358,7 +5361,12 @@ function p5Pins(){if(!glMap||!p5On())return;try{glMk.forEach(m=>m.remove());glMk
 {const _pc5=p2C;p2C=function(){const c=$('#p5c');if(c&&p5On()&&!p2Desk()){document.documentElement.style.setProperty('--p2c',Math.round(c.getBoundingClientRect().bottom)+'px');return}return _pc5.apply(this,arguments)}}
 {const _pr5=planResult;planResult=function(){const r=_pr5.apply(this,arguments);try{if(p5On())p5Card()}catch(e){}return r}}
 try{glEnsure&&setTimeout(()=>{},0)}catch(e){}
-{const hook=m=>{if(m._p5)return;m._p5=1;m.on('click',p5Tap);m.on('dragstart',()=>{const h=$('#p5hint');if(h)h.classList.add('fade')})};
+{const hook=m=>{if(m._p5)return;m._p5=1;m.on('click',p5Tap);
+    m.on('dragstart',()=>{const h=$('#p5hint');if(h)h.classList.add('fade');if(P5.open&&!P5.exp){P5.open=false;try{p5Card()}catch(e){}}});
+    // un gesto de dos dedos o un arrastre nunca debe convertirse en pulsación larga (eso trababa el zoom)
+    m.on('movestart',e=>{if(!e.originalEvent)return;try{if(RE.lp){clearTimeout(RE.lp.t);RE.lp=null}}catch(x){}try{if(P2.lp){clearTimeout(P2.lp.t);P2.lp=null}}catch(x){}});
+    m.on('touchstart',e=>{if(e.points&&e.points.length>1){try{if(RE.lp){clearTimeout(RE.lp.t);RE.lp=null}if(RE.drag&&!RE.drag.moved){RE.drag=null;reSet('re-drag',[]);m.dragPan.enable()}}catch(x){}}});
+    if(!p2Desk()&&matchMedia('(pointer:coarse)').matches){try{m.touchZoomRotate.disableRotation()}catch(x){}try{m.touchPitch&&m.touchPitch.disable()}catch(x){}}};
   const _ge5=glEnsure;glEnsure=function(){return _ge5.apply(this,arguments).then(m=>{try{hook(m)}catch(e){}return m})}}
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){const o=$('#p5s');if(o&&o.classList.contains('on')){$('#p5sb').click()}else if(P5.mira){try{$('#p5mx').click()}catch(x){}}else if(P5.pt)p5PtClose()}});
 /* ---------- arranque ---------- */
@@ -5900,6 +5908,13 @@ body.p5mira #plan,body.p5mira #p5c,body.p5mira #p5hint{visibility:hidden}
 .glpin.p5pin{cursor:grab;touch-action:none}.glpin.p5pin.a{background:#3ccf7a;color:#1c1e1f}.glpin.p5pin.drag{transform:scale(1.25);box-shadow:0 0 0 10px rgba(255,255,255,.18)}
 @media (min-width:1000px){#p5c{position:sticky;top:0;left:auto;right:auto;margin:0 -14px 12px;border-radius:0 0 20px 20px;padding:12px 14px 10px;z-index:5}
  #p5s{inset:auto;padding:14px;border-right:1px solid rgba(255,255,255,.1)}#p5mc,#p5pt{left:auto;right:80px;width:420px;bottom:24px}#p5mt{left:auto;right:80px;width:420px}#p5hint{bottom:24px;left:calc(50% + 230px)}}
+#p5c.cmp{padding:6px}.p5cmp{display:flex;align-items:center;gap:7px;width:100%;min-height:48px;padding:0 10px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);color:inherit;font:inherit;text-align:left}
+.p5cmp b{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.p5cmp .p5l{width:22px;height:22px;font-size:11px}.p5ar{opacity:.6}.p5cmp em{font-style:normal;color:#ffc61a;font-weight:700;font-size:13px;white-space:nowrap}.p5ed{margin-left:auto;opacity:.75;padding-left:6px}
+@media(max-width:999px){body.p5full #p5c{display:none}
+ body.p5.p2:not(.p2s) #mapbox .maplibregl-ctrl-top-right{top:calc(env(safe-area-inset-top) + 10px)!important}
+ body.p5.p2:not(.p2s) #glBtn{top:calc(env(safe-area-inset-top) + 62px)!important}
+ body.p5.p2:not(.p2s) #gl3d{top:calc(env(safe-area-inset-top) + 112px)!important}
+ body.p5.p2:not(.p2s) #mapbox:not(.glon) .zoom{top:calc(env(safe-area-inset-top) + 10px)!important}}
 </style>
 </body>
 </html>
